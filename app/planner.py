@@ -67,6 +67,24 @@ def _parse_trim_seconds(instruction: str, dur: float):
         return None
     return min(secs, dur)
 
+class UnsupportedInstruction(ValueError):
+    """The offline planner cannot honor this instruction; the bot must say so
+    instead of silently returning a default edit."""
+
+_CAPTION_WORDS = ("כתוביות", "כתובית", "תרגום", "caption", "subtitle")
+_MUSIC_WORDS = ("מוזיקה", "מוסיקה", "שיר", "פסקול", "music")
+_NO_MUSIC_WORDS = ("בלי מוזיקה", "להסיר מוזיקה", "להוריד מוזיקה", "בלי שיר", "no music")
+
+def _instruction_supported(instruction: str) -> bool:
+    t = (instruction or "").strip()
+    if not t:
+        return True  # no instruction: default captioned pass-through
+    if any(w in t for w in _CAPTION_WORDS + _MUSIC_WORDS + _NO_MUSIC_WORDS):
+        return True
+    if any(w in t for w in _TRIM_WORDS) and _parse_trim_seconds(t, 10**9):
+        return True
+    return False
+
 def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
                   library: Library, recipe=None) -> EditDecisionList:
     dur = max(source_duration, 1.0)
@@ -83,8 +101,11 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
     segments = [Segment(source_start=st, source_end=en) for st, en in _speech_segments(transcript, dur)]
     if not segments:
         segments = [Segment(source_start=0.0, source_end=dur)]
-    mood = list(getattr(recipe, "music_mood_tags", None) or []) or ["background", "chill"]
-    music = library.pick_music(mood) or library.pick_music(["background", "chill"])
+    wants_music = any(w in (instruction or "") for w in _MUSIC_WORDS) and not any(w in (instruction or "") for w in _NO_MUSIC_WORDS)
+    mood = list(getattr(recipe, "music_mood_tags", None) or [])
+    music = None
+    if wants_music or mood:
+        music = library.pick_music(mood or ["background", "chill"]) or library.pick_music(["background", "chill"])
     audio = AudioPlan(music_id=music.id if music else None)
     return EditDecisionList(project_id=project_id,
                             segments=segments,
@@ -101,6 +122,8 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
          scene_cuts=None, recipe=None) -> EditDecisionList:
     if not api_key:
+        if not _instruction_supported(instruction):
+            raise UnsupportedInstruction(instruction[:120])
         return _offline_plan(project_id, source_duration, transcript, instruction, library, recipe), None
     manifest = json.dumps([{"id": m.id, "type": m.type, "tags": m.tags, "description": m.description}
                            for m in library.items], ensure_ascii=False)
