@@ -3,17 +3,34 @@
 Status: restore-tested 2026-11-27. Two layers, neither is the Contabo
 Auto Backup addon (not purchased):
 
-1. **Drive backup (off-server)** — the files below. Refreshed by the editor's
-   build agent on a 6-hourly wake while that agent exists (expires
-   2026-11-28 04:45 IST); after expiry, Drive copies freeze at their last
-   refresh unless ownership is handed over. Last Drive refresh: 2026-11-27
+1. **Drive backup (off-server)** — the files below. Currently refreshed by
+   the editor's build agent on a 6-hourly wake (agent expires 2026-11-28
+   04:45 IST); ownership handoff for continuity past expiry is being
+   arranged by main — treat Drive copies as frozen at their last verified
+   refresh until that handoff lands. Last Drive refresh: 2026-11-27
    07:22 IST (restore-tested).
+
+   Refresh protocol (ordering matters — a failed refresh must never destroy
+   the previous known-good set):
+   a. snapshot + split into parts of at most 24MB (upload tool cap is 25MB;
+      part count is dynamic, never assumed)
+   b. write a manifest of part names + byte sizes + md5 of each part
+   c. upload all parts + the manifest under a dated name prefix
+   d. read back EVERY uploaded part from Drive and compare size + md5
+      against the manifest
+   e. only after every part verifies, trash the superseded dated set
+   f. record the refresh time + manifest hash here and in last-success
 2. **On-server snapshots** — cron `/etc/cron.d/wa-editor-backup` runs
    `/root/wa-backup.sh` daily at 04:17 server time into `/root/backups/`,
    7-file rotation, same slim scope. Last success is appended to
    `/root/backups/last-success.txt` after each run; check that file to
    confirm protection is actually live. Protects state on-server only;
    does not survive server loss.
+
+   Retention separation: the rotation deletes ONLY its own disposable
+   copies under `/root/backups/`. Original sources and projects under
+   `/var/lib/wa-editor/` are permanent per the user's no-auto-delete rule
+   and are never rotated, pruned or touched by the backup job.
 
 ## Drive folder
 
