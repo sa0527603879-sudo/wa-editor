@@ -89,6 +89,10 @@ async def handle_telegram_event(ev: dict) -> dict:
         return {"sent": "help"}
     if ev.get("media") == "audio" or ev.get("text"):
         video = _pending_video.pop(chat_id, None)
+        if not video:
+            inbox = Path(settings.data_dir) / "inbox"
+            cands = sorted(inbox.glob("*.mp4"), key=lambda p: p.stat().st_mtime) if inbox.exists() else []
+            video = cands[-1] if cands else None
         if video:
             _aio.create_task(_process_tg(chat_id, video, ev))
             return {"started": True}
