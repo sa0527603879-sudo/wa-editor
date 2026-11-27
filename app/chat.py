@@ -16,7 +16,12 @@ CHAT_SYSTEM = ("You are the owner's personal AI video editor chatting in Hebrew.
                "user asks you to edit but you have no video in this chat, tell them to send the video again.")
 
 def answer(question: str) -> str:
-    """Return a Hebrew answer, or '' when unavailable (caller sends HELP)."""
+    """Return a Hebrew answer, or '' when unavailable (caller sends HELP).
+    Fail-closed while the key's billing tier is unverified: requires
+    GEMINI_VERIFIED_FREE=1 in the env after the free tier is confirmed."""
+    import os
+    if os.getenv("GEMINI_VERIFIED_FREE") != "1":
+        return ""
     if not settings.gemini_key:
         return ""
     try:

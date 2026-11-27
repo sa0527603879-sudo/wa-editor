@@ -98,8 +98,15 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
             continue
         for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip(), phrase_max):
             captions.append(Caption(start=st, end=en, text=txt))
-    segments = [Segment(source_start=st, source_end=en) for st, en in _speech_segments(transcript, dur)]
-    if not segments:
+    shorten_requested = bool(trim_to) or any(w in (instruction or "") for w in _TRIM_WORDS + ("שקטים", "דד-אייר", "dead air"))
+    style_autocut = bool(getattr(recipe, "auto_cut_silence", False))
+    if shorten_requested or style_autocut:
+        segments = [Segment(source_start=st, source_end=en) for st, en in _speech_segments(transcript, dur)]
+        if not segments:
+            segments = [Segment(source_start=0.0, source_end=dur)]
+    else:
+        # preserve the full source: an isolated captions/music request must not
+        # silently shorten the video (same intent-preservation rule as music)
         segments = [Segment(source_start=0.0, source_end=dur)]
     wants_music = any(w in (instruction or "") for w in _MUSIC_WORDS) and not any(w in (instruction or "") for w in _NO_MUSIC_WORDS)
     mood = list(getattr(recipe, "music_mood_tags", None) or [])
