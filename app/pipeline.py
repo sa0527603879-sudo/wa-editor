@@ -108,14 +108,18 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
     # quota/error NEVER falls through to paid Claude (separate branches, no catch).
     if settings.anthropic_key and settings.claude_spend_approved:
         from .spend import DollarSpendCap
-        cap = DollarSpendCap(data_dir)
+        cap = DollarSpendCap(data_dir, daily_cap_usd=settings.claude_daily_cap_usd,
+                             total_cap_usd=settings.claude_total_cap_usd)
         cap.gate(settings.claude_model)
         _prog("edit")
         edl, usage = plan(project.name, dur, transcript, instruction_text, library,
                           api_key=settings.anthropic_key, model=settings.claude_model, scene_cuts=cuts, recipe=recipe)
         planner_source = f"claude:{settings.claude_model}"
         if usage:
-            spend_info = {"usd": cap.record(settings.claude_model, usage.get("input_tokens", 0), usage.get("output_tokens", 0))}
+            spend_info = {"nominal_usd": cap.record(settings.claude_model, usage.get("input_tokens", 0), usage.get("output_tokens", 0)),
+                          "credit_scope": settings.claude_credit_scope or "unspecified",
+                          "caps": {"daily_usd": settings.claude_daily_cap_usd,
+                                   "total_usd": settings.claude_total_cap_usd}}
     elif settings.gemini_key and _os.getenv("GEMINI_VERIFIED_FREE") == "1":
         # free-tier path: allowed only post-verification (flag set by whoever
         # verified the owning account's tier); usage tracked, zero expected cost

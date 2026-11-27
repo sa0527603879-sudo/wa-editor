@@ -13,6 +13,14 @@ class Settings:
     # Paid Claude planning requires BOTH the key AND an explicit per-approval env
     # flag set after the user approves specific spend. Key presence alone never pays.
     claude_spend_approved: bool = field(default_factory=lambda: os.getenv("CLAUDE_SPEND_APPROVED") == "1")
+    # Nominal-USD caps for the Claude branch, set at activation to the exact amount
+    # the user approved. Total cap is set strictly below the promotional credit
+    # balance observed at activation, so the app stops before promo exhaustion and
+    # never depends on the absence of a payment method as the only control.
+    claude_daily_cap_usd: float = field(default_factory=lambda: float(os.getenv("CLAUDE_DAILY_CAP_USD", "3.0")))
+    claude_total_cap_usd: float = field(default_factory=lambda: float(os.getenv("CLAUDE_TOTAL_CAP_USD", "90.0")))
+    # Audit label for the credit scope the approval covered (e.g. "promotional-only").
+    claude_credit_scope: str = field(default_factory=lambda: os.getenv("CLAUDE_CREDIT_SCOPE", ""))
     whisper_model: str = field(default_factory=lambda: os.getenv("WHISPER_MODEL", "ivrit-ai/whisper-large-v3-ct2"))
     whisper_compute: str = field(default_factory=lambda: os.getenv("WHISPER_COMPUTE", "int8"))
     editor_chat_id: str = field(default_factory=lambda: os.getenv("EDITOR_CHAT_ID", ""))
