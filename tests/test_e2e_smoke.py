@@ -19,8 +19,8 @@ def test_full_pipeline_offline(tmp_path):
     assert result["qc_passed"], f"QC failed: {result['failures']}"
     out = Path(result["output"])
     assert out.exists() and out.stat().st_size > 100_000
-    # expected duration = source 10s
-    assert abs(result["qc"]["duration"] - 10.0) < 0.6
+    # auto-cut trims to padded speech regions: 0-8.85s (dead tail removed)
+    assert abs(result["qc"]["duration"] - 8.9) < 0.6
     # extract a mid-caption frame for visual RTL inspection
     frame = tmp_path / "frame.png"
     subprocess.run(["ffmpeg", "-y", "-ss", "3.5", "-i", str(out), "-frames:v", "1", str(frame)],
