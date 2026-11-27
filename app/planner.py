@@ -96,8 +96,8 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
     phrase_max = PHRASE_BY_PACING.get(getattr(recipe, "pacing", "medium"), PHRASE_MAX)
     captions = []
     for s in transcript.segments:
-        if not s.text.strip():
-            continue
+        if not s.text.strip() or s.start >= dur:
+            continue  # nothing to caption at/after the trim point
         for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip(), phrase_max):
             captions.append(Caption(start=st, end=en, text=txt))
     shorten_requested = bool(trim_to) or any(w in (instruction or "") for w in _TRIM_WORDS + ("שקטים", "דד-אייר", "dead air"))
