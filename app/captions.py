@@ -20,7 +20,7 @@ Style: overlay-tr,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0
 Style: overlay-tl,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,7,60,60,60,1
 Style: overlay-c,Noto Sans,64,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,18,0,8,60,60,60,1
 Style: overlay-b,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,2,60,60,300,1
-Style: lower-third,Noto Sans,44,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,16,0,1,60,60,260,1
+Style: lower-third,Noto Sans,44,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,16,0,1,60,60,430,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -72,7 +72,7 @@ def build_ass(edl: EditDecisionList, out_path: Path) -> Path:
         txt = _clean(o.text)
         if o.animate and o.position == "lower-third":
             # slide in from off-screen left over 350ms, then hold
-            y = edl.target_height - 260
+            y = edl.target_height - 430  # above the 3-line caption zone (170 + ~3x70)
             txt = "{\\move(-700,%d,60,%d,0,350)\\fad(100,150)}" % (y, y) + txt
         elif o.animate:
             txt = "{\\fad(180,220)\\t(0,180,\\fscx112\\fscy112)\\t(180,320,\\fscx100\\fscy100)}" + txt
