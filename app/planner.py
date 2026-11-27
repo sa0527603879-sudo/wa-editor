@@ -185,7 +185,7 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
     wants_music = any(w in (instruction or "") for w in _MUSIC_WORDS) and not any(w in (instruction or "") for w in _NO_MUSIC_WORDS)
     mood = list(getattr(recipe, "music_mood_tags", None) or [])
     music = None
-    if wants_music or mood:
+    if wants_music or (mood and style_apply):
         music = library.pick_music(mood or ["background", "chill"]) or library.pick_music(["background", "chill"])
     audio = AudioPlan(music_id=music.id if music else None)
     return EditDecisionList(project_id=project_id,
@@ -207,11 +207,12 @@ _SFX_WORDS = ("אפקט", "אפקטים", "סאונד", "צליל", "sfx", "soun
 def enforce_intent(edl, instruction: str, recipe=None):
     """Post-validate model output against the user's instruction: the model may
     not add music or sound effects nobody asked for (nondeterministic drift
-    seen in caption-only proofs). Style-recipe mood tags count as a request."""
+    seen in caption-only proofs). Remembered style mood tags count only when this request explicitly applies the style."""
     ins = instruction or ""
     wants_music = any(w in ins for w in _MUSIC_WORDS) and not any(w in ins for w in _NO_MUSIC_WORDS)
     mood = list(getattr(recipe, "music_mood_tags", None) or [])
-    if not (wants_music or mood):
+    style_apply = any(w in ins for w in _STYLE_APPLY_WORDS)
+    if not (wants_music or (mood and style_apply)):
         edl.audio.music_id = None
     if not any(w in ins.lower() for w in _SFX_WORDS):
         edl.audio.sfx = []

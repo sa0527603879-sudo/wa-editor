@@ -20,3 +20,15 @@ def test_music_requested_kept():
 
 def test_no_music_wins():
     assert enforce_intent(_edl(), "בלי מוזיקה").audio.music_id is None
+
+
+class _R:
+    music_mood_tags = ["chill"]
+
+
+def test_loaded_mood_caption_only_no_music():
+    assert enforce_intent(_edl(), "ערוך עם כתוביות", _R()).audio.music_id is None
+
+
+def test_explicit_style_apply_keeps_music():
+    assert enforce_intent(_edl(), "ערוך בסגנון שלמדת", _R()).audio.music_id == "m1"
