@@ -16,10 +16,10 @@ WrapStyle: 2
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: phrase,Noto Sans,58,&H00FFFFFF,&H000019FF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1,2,60,60,170,1
-Style: overlay-tr,Noto Sans,40,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2,0,9,60,60,60,1
-Style: overlay-tl,Noto Sans,40,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2,0,7,60,60,60,1
-Style: overlay-c,Noto Sans,64,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2.5,0,8,60,60,60,1
-Style: overlay-b,Noto Sans,40,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2,0,2,60,60,300,1
+Style: overlay-tr,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,9,60,60,60,1
+Style: overlay-tl,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,7,60,60,60,1
+Style: overlay-c,Noto Sans,64,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,18,0,8,60,60,60,1
+Style: overlay-b,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,2,60,60,300,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -70,7 +70,7 @@ def build_ass(edl: EditDecisionList, out_path: Path) -> Path:
         style = OVERLAY_STYLE[o.position]
         txt = _clean(o.text)
         if o.animate:
-            txt = "\\fad(180,220)\\t(0,180,\\fscx112\\fscy112)\\t(180,320,\\fscx100\\fscy100)" + txt
+            txt = "{\\fad(180,220)\\t(0,180,\\fscx112\\fscy112)\\t(180,320,\\fscx100\\fscy100)}" + txt
         lines.append(f"Dialogue: 1,{_ts(o.start)},{_ts(o.end)},{style},,0,0,0,,{txt}\n")
     out_path.write_text("".join(lines), encoding="utf-8")
     return out_path
