@@ -31,3 +31,13 @@ def reply_for(log):
         det = "; ".join(f"{m['script']} / {m['heard']}" for m in mm)
         return None, f"הקריינות לא תאמה את התסריט, לכן לא שלחתי סרטון. פערים (תסריט / נשמע): {det}"
     return log["out"], log.get("caption", "")
+
+
+def claim_message(data_dir, chat_id, message_id):
+    """Idempotence: True exactly once per (chat, message). Telegram retries / duplicate deliveries return False."""
+    d = Path(data_dir) / "anim" / "seen"; d.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(d / f"{chat_id}-{message_id}", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        return False
+    os.close(fd); return True

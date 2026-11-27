@@ -170,6 +170,8 @@ async def handle_telegram_event(ev: dict) -> dict:
     if ev.get("text") and ev.get("media") is None:
         from . import anim_bot
         _ar = anim_bot.parse(ev["text"]) if anim_bot.enabled() else None
+        if _ar and not anim_bot.claim_message(settings.data_dir, chat_id, ev.get("message_id")):
+            return {"ignored": "duplicate animation request"}
         if _ar:
             async def _anim(req, scr):
                 try:
