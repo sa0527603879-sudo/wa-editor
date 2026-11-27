@@ -201,6 +201,22 @@ def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
 
 CLAUDE_MAX_OUTPUT_TOKENS = 4096
 
+_SFX_WORDS = ("אפקט", "אפקטים", "סאונד", "צליל", "sfx", "sound effect")
+
+
+def enforce_intent(edl, instruction: str, recipe=None):
+    """Post-validate model output against the user's instruction: the model may
+    not add music or sound effects nobody asked for (nondeterministic drift
+    seen in caption-only proofs). Style-recipe mood tags count as a request."""
+    ins = instruction or ""
+    wants_music = any(w in ins for w in _MUSIC_WORDS) and not any(w in ins for w in _NO_MUSIC_WORDS)
+    mood = list(getattr(recipe, "music_mood_tags", None) or [])
+    if not (wants_music or mood):
+        edl.audio.music_id = None
+    if not any(w in ins.lower() for w in _SFX_WORDS):
+        edl.audio.sfx = []
+    return edl
+
 
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
@@ -250,6 +266,7 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         raise RuntimeError("planner returned no JSON")
     # our project_id wins even if the model echoes one back
     edl = EditDecisionList(**{**json.loads(m.group(0)), "project_id": project_id})
+    edl = enforce_intent(edl, instruction, recipe)
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)
     return edl.remap_to_output(), usage
