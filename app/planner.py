@@ -43,6 +43,8 @@ def _speech_segments(transcript: Transcript, dur: float, pad: float = 0.35, merg
         if not s.text.strip():
             continue
         st, en = max(0.0, s.start - pad), min(dur, s.end + pad)
+        if en <= st:
+            continue  # speech region entirely past the trim point
         if regions and st - regions[-1][1] <= merge_gap:
             regions[-1][1] = max(regions[-1][1], en)
         else:

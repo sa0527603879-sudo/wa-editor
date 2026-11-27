@@ -49,3 +49,12 @@ def test_trim_still_shortens(tmp_path):
     lib = Library(Path(__file__).parent.parent / "library")
     edl = _offline_plan("p6", 14.8, Transcript(language="he", segments=[]), "תחתוך ל-5 השניות הראשונות", lib)
     assert abs(edl.segments[0].source_end - 5.0) < 0.01
+
+def test_trim_past_last_speech_region_ok(tmp_path):
+    from pathlib import Path
+    from app.transcribe import Segment as TSeg
+    lib = Library(Path(__file__).parent.parent / "library")
+    tr = Transcript(language="he", segments=[TSeg(start=1.0, end=3.0, text="א"), TSeg(start=10.0, end=12.0, text="ב")])
+    edl = _offline_plan("p7", 14.8, tr, "תחתוך ל-5 השניות הראשונות", lib)
+    assert all(seg.source_end > seg.source_start for seg in edl.segments)
+    assert max(seg.source_end for seg in edl.segments) <= 5.0
