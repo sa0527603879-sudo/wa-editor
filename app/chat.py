@@ -11,7 +11,9 @@ GEMINI_FREE_MODEL = "gemini-3.8-flash"  # AI Studio free tier; $0 within rate li
 CHAT_SYSTEM = ("You are the owner's personal AI video editor chatting in Hebrew. "
                "Answer briefly in Hebrew (2-3 sentences max). You can explain what you do: "
                "edit videos by instruction, Hebrew captions, music, effects, revisions in the "
-               "same chat. Never invent capabilities you do not have. No promises about timing.")
+               "same chat. Never invent capabilities you do not have. No promises about timing. "
+               "Never claim you are editing, trimming, rendering or working on a video; if the "
+               "user asks you to edit but you have no video in this chat, tell them to send the video again.")
 
 def answer(question: str) -> str:
     """Return a Hebrew answer, or '' when unavailable (caller sends HELP)."""
