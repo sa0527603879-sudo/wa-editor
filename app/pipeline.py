@@ -29,10 +29,13 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
 
     if transcript_override is not None:
         transcript = transcript_override
+        transcript_source = "manual-override"  # corrected by hand; NOT model accuracy evidence
     else:
         transcript = transcribe(src, settings.whisper_model, settings.whisper_compute)
+        transcript_source = f"model:{settings.whisper_model}"
     store.save_json(project, "transcript.json",
                     {"language": transcript.language,
+                     "transcript_source": transcript_source,
                      "segments": [{"start": s.start, "end": s.end, "text": s.text} for s in transcript.segments]})
 
     dur = probe_duration(src)
