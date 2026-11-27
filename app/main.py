@@ -63,11 +63,55 @@ async def webhook(req: Request, secret: str = ""):
         return {"started": True}
     return {"ignored": True}
 
+_last_project: dict = {}  # chat_id -> last completed project path (for revisions)
+
+async def handle_telegram_event(ev: dict) -> dict:
+    """Shared Telegram logic for webhook and polling modes. Pairing: video then
+    instruction; a later instruction revises the last project in the same chat."""
+    import asyncio as _aio
+    from . import conversation as convo
+    from .telegram import TelegramClient
+    tg = TelegramClient()
+    chat_id = str(ev["chat_id"])
+    if settings.telegram_editor_chat_id and chat_id != settings.telegram_editor_chat_id:
+        return {"ignored": "not the editor chat"}
+    if ev.get("media") == "video":
+        dest = Path(settings.data_dir) / "inbox" / f"tg-{ev['message_id']}.mp4"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        await tg.download_file(ev["file_id"], dest)
+        _pending_video[chat_id] = dest
+        if settings.telegram_ready:
+            await tg.send_text(chat_id, convo.ASK_INSTRUCTION)
+        return {"received": "video"}
+    if ev.get("text", "").strip() in ("/start", "/help"):
+        if settings.telegram_ready:
+            await tg.send_text(chat_id, convo.HELP)
+        return {"sent": "help"}
+    if ev.get("media") == "audio" or ev.get("text"):
+        video = _pending_video.pop(chat_id, None)
+        if video:
+            _aio.create_task(_process_tg(chat_id, video, ev))
+            return {"started": True}
+        last = _last_project.get(chat_id)
+        if last:
+            _aio.create_task(_process_tg_revision(chat_id, Path(last), ev))
+            return {"started": "revision"}
+        # free-form question with nothing to edit: actually answer (Gemini free
+        # tier when configured), else ask for a video
+        if ev.get("text") and settings.telegram_ready:
+            from .chat import answer
+            reply = answer(ev["text"])
+            await tg.send_text(chat_id, reply or convo.ASK_VIDEO)
+            return {"answered": bool(reply)}
+        if settings.telegram_ready:
+            await tg.send_text(chat_id, convo.ASK_VIDEO)
+        return {"waiting_for": "video"}
+    return {"ignored": True}
+
 @app.post("/telegram-webhook")
 async def telegram_webhook(req: Request):
     import os
-    from .telegram import TelegramClient, parse_update
-    # official verification: secret_token set at setWebhook arrives in this header
+    from .telegram import parse_update
     expected = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
     if expected and req.headers.get("x-telegram-bot-api-secret-token", "") != expected:
         return {"ignored": "bad secret"}
@@ -79,30 +123,24 @@ async def telegram_webhook(req: Request):
     from pathlib import Path as _P
     if not Idempotency(_P(settings.data_dir)).is_new(f"tg-{ev['message_id']}"):
         return {"ignored": "duplicate"}
-    chat_id = str(ev["chat_id"])
-    if settings.telegram_editor_chat_id and chat_id != settings.telegram_editor_chat_id:
-        return {"ignored": "not the editor chat"}
+    return await handle_telegram_event(ev)
+
+def _tg_progress(chat_id: str):
+    """Sync callback factory usable from the pipeline thread: schedules Hebrew
+    progress messages on the event loop."""
+    loop = asyncio.get_event_loop()
+    from . import conversation as convo
+    from .telegram import TelegramClient
     tg = TelegramClient()
-    if ev.get("media") == "video":
-        dest = Path(settings.data_dir) / "inbox" / f"tg-{ev['message_id']}.mp4"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        await tg.download_file(ev["file_id"], dest)
-        _pending_video[chat_id] = dest
-        if settings.telegram_ready:
-            await tg.send_text(chat_id, "קיבלתי את הסרטון. שלח הקלטה או טקסט עם ההוראות.")
-        return {"received": "video"}
-    if ev.get("media") == "audio" or ev.get("text"):
-        video = _pending_video.pop(chat_id, None)
-        if not video:
-            if settings.telegram_ready:
-                await tg.send_text(chat_id, "קודם שלח סרטון, ואחריו את ההוראה.")
-            return {"waiting_for": "video"}
-        asyncio.create_task(_process_tg(chat_id, video, ev))
-        return {"started": True}
-    return {"ignored": True}
+    msgs = {"transcribe": convo.PROGRESS_TRANSCRIBING, "edit": convo.PROGRESS_EDITING, "qc": convo.PROGRESS_QC}
+    def cb(stage: str):
+        if settings.telegram_ready and stage in msgs:
+            loop.call_soon_threadsafe(lambda: asyncio.create_task(tg.send_text(chat_id, msgs[stage])))
+    return cb
 
 async def _process_tg(chat_id: str, video: Path, ev: dict):
     from .security import JobJournal
+    from . import conversation as convo
     from .telegram import TelegramClient
     tg = TelegramClient()
     job_id = f"tg-{ev.get('message_id', 'job')}"
@@ -116,20 +154,53 @@ async def _process_tg(chat_id: str, video: Path, ev: dict):
             from .transcribe import transcribe
             instruction = transcribe(voice, settings.whisper_model, settings.whisper_compute).text
         if settings.telegram_ready:
-            await tg.send_text(chat_id, "עובד על זה.")
-        result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir))
+            await tg.send_text(chat_id, convo.WORKING)
+        result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir), None, _tg_progress(chat_id))
+        _last_project[chat_id] = result["project"]
         if settings.telegram_ready:
             if result["qc_passed"]:
                 out = Path(result["output"])
                 big = out.stat().st_size > 45 * 1024 * 1024  # cloud sendVideo caps at 50MB
-                await tg.send_video(chat_id, out, caption="מוכן", as_document=big)
+                await tg.send_video(chat_id, out, caption=convo.DONE_CAPTION, as_document=big)
             else:
-                await tg.send_text(chat_id, "הבדיקה האוטומטית מצאה בעיה: " + "; ".join(result["failures"][:3]))
+                await tg.send_text(chat_id, convo.QC_FAILED.format(failures="; ".join(result["failures"][:3])))
         journal.write(job_id, "done" if result["qc_passed"] else "qc_failed")
     except Exception as e:
         journal.write(job_id, "failed", {"error": str(e)[:300]})
         if settings.telegram_ready:
-            await tg.send_text(chat_id, "משהו נכשל בעיבוד. השגיאה נשמרה לבדיקה.")
+            await tg.send_text(chat_id, convo.FAILED)
+
+async def _process_tg_revision(chat_id: str, project_dir: Path, ev: dict):
+    from .security import JobJournal
+    from . import conversation as convo
+    from .telegram import TelegramClient
+    from .pipeline import run_edit_revision
+    tg = TelegramClient()
+    job_id = f"tg-rev-{ev.get('message_id', 'job')}"
+    journal = JobJournal(Path(settings.data_dir))
+    journal.write(job_id, "running", {"chat": chat_id, "revision_of": str(project_dir)})
+    try:
+        instruction = ev.get("text", "")
+        if ev.get("media") == "audio":
+            voice = Path(settings.data_dir) / "inbox" / f"{job_id}.ogg"
+            await tg.download_file(ev["file_id"], voice)
+            from .transcribe import transcribe
+            instruction = transcribe(voice, settings.whisper_model, settings.whisper_compute).text
+        if settings.telegram_ready:
+            await tg.send_text(chat_id, convo.REVISION_START)
+        result = await asyncio.to_thread(run_edit_revision, project_dir, instruction, Path(settings.data_dir))
+        if settings.telegram_ready:
+            if result["qc_passed"]:
+                out = Path(result["output"])
+                big = out.stat().st_size > 45 * 1024 * 1024
+                await tg.send_video(chat_id, out, caption=convo.DONE_CAPTION, as_document=big)
+            else:
+                await tg.send_text(chat_id, convo.QC_FAILED.format(failures="; ".join(result["failures"][:3])))
+        journal.write(job_id, "done" if result["qc_passed"] else "qc_failed")
+    except Exception as e:
+        journal.write(job_id, "failed", {"error": str(e)[:300]})
+        if settings.telegram_ready:
+            await tg.send_text(chat_id, convo.FAILED)
 
 async def _process(chat_id: str, video: Path, instruction: str, ev: dict, job_id: str = "job"):
     from .security import JobJournal

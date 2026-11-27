@@ -88,3 +88,41 @@ def test_duplicate_message_ignored(client):
     assert c.post("/telegram-webhook", json=payload, headers=h).json() == {"received": "video"}
     assert c.post("/telegram-webhook", json=payload, headers=h).json() == {"ignored": "duplicate"}
     assert stub.downloads == ["F2"]  # downloaded once only
+
+def test_revision_after_completed_project(client, monkeypatch):
+    c, stub = client
+    import app.main as main
+    revised = []
+    async def fake_rev(chat_id, project_dir, ev):
+        revised.append((chat_id, str(project_dir), ev.get("text")))
+    monkeypatch.setattr(main, "_process_tg_revision", fake_rev)
+    monkeypatch.setattr(main, "_last_project", {"42": "/data/projects/edit-1"})
+    h = {"x-telegram-bot-api-secret-token": "s3cret"}
+    r = c.post("/telegram-webhook", json={"message": {"message_id": 9, "chat": {"id": 42},
+                                                      "text": "תקצר את הפתיח"}}, headers=h)
+    assert r.json() == {"started": "revision"}
+    import asyncio
+    asyncio.get_event_loop()  # task scheduled; presence of revision call is enough
+
+def test_freeform_question_answered(client, monkeypatch):
+    c, stub = client
+    from app import config
+    monkeypatch.setattr(config.settings, "telegram_token", "t")  # telegram_ready
+    monkeypatch.setattr("app.chat.answer", lambda q: "אני עורך וידאו עם כתוביות בעברית.")
+    h = {"x-telegram-bot-api-secret-token": "s3cret"}
+    r = c.post("/telegram-webhook", json={"message": {"message_id": 10, "chat": {"id": 42},
+                                                      "text": "מה אתה יודע לעשות?"}}, headers=h)
+    assert r.json() == {"answered": True}
+    assert stub.sent[-1][1] == "אני עורך וידאו עם כתוביות בעברית."
+
+def test_freeform_falls_back_when_no_key(client, monkeypatch):
+    c, stub = client
+    from app import config
+    monkeypatch.setattr(config.settings, "telegram_token", "t")
+    monkeypatch.setattr("app.chat.answer", lambda q: "")  # no key / failure
+    from app import conversation as convo
+    h = {"x-telegram-bot-api-secret-token": "s3cret"}
+    r = c.post("/telegram-webhook", json={"message": {"message_id": 11, "chat": {"id": 42},
+                                                      "text": "ערוך לי משהו"}}, headers=h)
+    assert r.json() == {"answered": False}
+    assert stub.sent[-1][1] == convo.ASK_VIDEO

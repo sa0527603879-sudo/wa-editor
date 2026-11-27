@@ -18,8 +18,52 @@ def probe_duration(path: Path) -> float:
                         "-of", "default=noprint_wrappers=1:nokey=1", str(path)], capture_output=True, text=True)
     return float(r.stdout.strip())
 
+def run_edit_revision(project_dir: Path, instruction_text: str, data_dir: Path) -> dict:
+    """Re-edit an EXISTING project with a new instruction. Reuses the project's
+    source and its stored transcript (no re-transcription), saves edl-rN.json,
+    renders output-rN.mp4. Original artifacts are never deleted."""
+    import json as _json
+    from .transcribe import Transcript, Segment as TSeg
+    project_dir = Path(project_dir)
+    store = Store(data_dir)
+    library = Library(Path(__file__).parent.parent / "library")
+    srcs = list(project_dir.glob("source.*"))
+    if not srcs:
+        raise RuntimeError("project has no source")
+    src = srcs[0]
+    tpath = project_dir / "transcript.json"
+    if tpath.exists():
+        t = _json.loads(tpath.read_text())
+        transcript = Transcript(language=t.get("language", "he"),
+                                segments=[TSeg(start=x["start"], end=x["end"], text=x["text"])
+                                          for x in t.get("segments", [])])
+    else:
+        transcript = transcribe(src, settings.whisper_model, settings.whisper_compute)
+        store.save_json(project_dir, "transcript.json",
+                        {"language": transcript.language, "transcript_source": f"model:{settings.whisper_model}",
+                         "segments": [{"start": s.start, "end": s.end, "text": s.text} for s in transcript.segments]})
+    revision = len(list(project_dir.glob("edl*.json")))
+    dur = probe_duration(src)
+    from .reference import detect_cuts
+    cuts = detect_cuts(src)
+    recipe = None
+    recipe_path = data_dir / "prefs" / "style-templates" / "default.json"
+    if recipe_path.exists():
+        from .reference import StyleRecipe
+        recipe = StyleRecipe(**_json.loads(recipe_path.read_text()))
+    edl, _ = plan(project_dir.name, dur, transcript, instruction_text, library,
+                  scene_cuts=cuts, recipe=recipe)
+    store.save_json(project_dir, f"edl-r{revision}.json", _json.loads(edl.model_dump_json()))
+    out = project_dir / f"output-r{revision}.mp4"
+    render(edl, src, project_dir / "work", library, out)
+    report = qc(out, edl.expected_duration)
+    store.save_json(project_dir, f"qc-r{revision}.json",
+                    report.checks | {"failures": report.failures, "passed": report.passed})
+    return {"project": str(project_dir), "output": str(out), "qc_passed": report.passed,
+            "failures": report.failures, "revision": revision}
+
 def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
-             transcript_override: Transcript = None) -> dict:
+             transcript_override: Transcript = None, progress_cb=None) -> dict:
     store = Store(data_dir)
     library = Library(Path(__file__).parent.parent / "library")
     project = store.new_project()
@@ -27,10 +71,17 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
     src = project / ("source" + source_video.suffix)
     src.write_bytes(Path(source_video).read_bytes())
 
+    def _prog(stage):
+        if progress_cb:
+            try:
+                progress_cb(stage)
+            except Exception:
+                pass  # progress messaging must never break an edit
     if transcript_override is not None:
         transcript = transcript_override
         transcript_source = "manual-override"  # corrected by hand; NOT model accuracy evidence
     else:
+        _prog("transcribe")
         transcript = transcribe(src, settings.whisper_model, settings.whisper_compute)
         transcript_source = f"model:{settings.whisper_model}"
     store.save_json(project, "transcript.json",
@@ -52,16 +103,19 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
         from .spend import DollarSpendCap
         cap = DollarSpendCap(data_dir)
         cap.gate(settings.claude_model)
+        _prog("edit")
         edl, usage = plan(project.name, dur, transcript, instruction_text, library,
                           api_key=settings.anthropic_key, model=settings.claude_model, scene_cuts=cuts, recipe=recipe)
         if usage:
             spend_info = {"usd": cap.record(settings.claude_model, usage.get("input_tokens", 0), usage.get("output_tokens", 0))}
     else:
-        edl, _ = plan(project.name, dur, transcript, instruction_text, library)
+        _prog("edit")
+    edl, _ = plan(project.name, dur, transcript, instruction_text, library)
     store.save_json(project, "edl.json", json.loads(edl.model_dump_json()))
 
     out = project / "output.mp4"
     render(edl, src, project / "work", library, out)
+    _prog("qc")
     report = qc(out, edl.expected_duration)
     store.save_json(project, "qc.json", report.checks | {"failures": report.failures, "passed": report.passed})
     return {"project": str(project), "output": str(out), "qc_passed": report.passed,
