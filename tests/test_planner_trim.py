@@ -101,3 +101,11 @@ def test_unsupported_clause_rejected(tmp_path):
 
 def test_supported_compound_accepted(tmp_path):
     assert _instruction_supported("תחתוך ל-10 השניות הראשונות, תוסיף כתוביות, תשים מוזיקה")
+
+def test_partial_caption_clipped_not_dropped(tmp_path):
+    edl = _mk(tmp_path, "תחתוך מ-2 עד 4 ואז מ-8 עד 10, תוסיף כתוביות",
+              segs=[(1.0, 3.0, "משפט ראשון"), (8.2, 9.5, "משפט שני")])
+    assert len(edl.captions) == 2
+    # first caption clipped to kept part of speech: output-time starts at 0
+    assert abs(edl.captions[0].start - 0.0) < 0.01
+    assert abs(edl.captions[0].end - 1.0) < 0.01
