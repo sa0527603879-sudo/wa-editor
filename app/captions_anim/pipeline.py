@@ -21,7 +21,11 @@ def make_video(request, script, workdir, audio=None, spec=None):
         audio = j("narration.wav")
         subprocess.run([PIPER, "-m", VOICE, "-f", audio], input=script.encode(), check=True, capture_output=True)
     subprocess.run([BOT_PY, "-m", "app.captions_anim.transcribe_cli", audio, j("asr.json")], check=True, cwd=CWD)
-    words = C.align_correct(json.load(open(j("asr.json"))), script)
+    asr = json.load(open(j("asr.json")))
+    rep = C.align_report(asr, script)
+    log["audio_vs_script"] = rep
+    log["captions_verified_exact"] = bool(rep["ok"])  # False: narration differs from script; do not call captions exact
+    words = C.align_correct(asr, script) if rep["ok"] else asr  # on mismatch show what was HEARD, never the intended text
     json.dump(words, open(j("words.json"), "w"), ensure_ascii=False)
     dur = _dur(audio) + 0.3
     spec = spec or planner.plan_offline(request, script)

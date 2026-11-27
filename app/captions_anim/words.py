@@ -124,3 +124,18 @@ def align_correct(words, script):
                 out.append({"w": sw[j1 + k], "s": round(s0 + k * step, 3), "e": round(s0 + (k + 1) * step, 3)})
         # delete: recognised words not in script are dropped
     return out
+
+
+def align_report(asr_words, script):
+    """Conservative check of what the audio actually said vs the intended script.
+    Returns {"matched","total","mismatches":[{"script","heard"}], "ok": bool}. Never edits the audio claim:
+    a non-ok report means the narration has pronunciation/omission defects (or ASR errors) that need
+    regeneration or independent listening before the captions may be called exact."""
+    sw = script.split()
+    a = [_norm(w["w"]) for w in asr_words]; b = [_norm(t) for t in sw]
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    mism, matched = [], 0
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal": matched += j2 - j1
+        else: mism.append({"script": " ".join(sw[j1:j2]), "heard": " ".join(w["w"] for w in asr_words[i1:i2])})
+    return {"matched": matched, "total": len(sw), "mismatches": mism, "ok": not mism}
