@@ -29,7 +29,12 @@ def make_video(request, script, workdir, audio=None, spec=None):
     json.dump(words, open(j("words.json"), "w"), ensure_ascii=False)
     dur = _dur(audio) + 0.3
     spec = spec or planner.plan_offline(request, script)
-    SP.resolve(spec, words, dur)  # validate before the expensive render
+    try:
+        SP.resolve(spec, words, dur)  # validate before the expensive render
+    except SP.SpecError as e:
+        if rep["ok"]: raise
+        log.update(error=f"spec anchors not found in what was heard: {e}", out=None)  # audio defect: no render
+        json.dump(log, open(j("log.json"), "w"), ensure_ascii=False); return log
     json.dump(spec, open(j("spec.json"), "w"), ensure_ascii=False)
     out = j("out.mp4")
     subprocess.run([RENDER_PY, "-m", "app.captions_anim.render", "all", j("words.json"), j("spec.json"), audio, out, str(dur)],
