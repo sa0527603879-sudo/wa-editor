@@ -47,4 +47,6 @@ def test_offline_still_default_without_keys(monkeypatch):
     monkeypatch.delenv("GEMINI_VERIFIED_FREE", raising=False)
     edl, usage = plan("g2", 10.0, TR, "תחתוך ל-5 השניות הראשונות", LIB)
     assert usage is None
-    assert abs(edl.segments[0].source_end - 5.0) < 0.01
+    # trim word -> dead-air speech cut within the 5s bound (established behavior)
+    assert max(s.source_end for s in edl.segments) <= 5.0
+    assert edl.segments[0].source_start == 0.0

@@ -241,7 +241,8 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise RuntimeError("planner returned no JSON")
-    edl = EditDecisionList(project_id=project_id, **json.loads(m.group(0)))
+    # our project_id wins even if the model echoes one back
+    edl = EditDecisionList(**{**json.loads(m.group(0)), "project_id": project_id})
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)
     return edl.remap_to_output(), usage
