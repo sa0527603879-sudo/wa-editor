@@ -113,6 +113,15 @@ async def handle_telegram_event(ev: dict) -> dict:
             if saved and Path(saved).exists():
                 video = Path(saved)
         if video:
+            instr_probe = ev.get("text", "")
+            if not instr_probe and ev.get("media") != "audio":
+                instr_probe = ""
+            if instr_probe:
+                from .reference import is_style_learn
+                if is_style_learn(instr_probe):
+                    _save_chat_state(chat_id, pending="")
+                    _aio.create_task(_process_tg_learn_style(chat_id, Path(video), ev))
+                    return {"started": "style-learn"}
             _save_chat_state(chat_id, pending="")
             _aio.create_task(_process_tg(chat_id, Path(video), ev))
             return {"started": True}
@@ -204,6 +213,31 @@ async def _process_tg(chat_id: str, video: Path, ev: dict):
         journal.write(job_id, "failed", {"error": str(e)[:300]})
         if settings.telegram_ready:
             await tg.send_text(chat_id, convo.FAILED)
+
+async def _process_tg_learn_style(chat_id: str, video: Path, ev: dict):
+    """Learn the editing style from a reference video (offline analysis) and
+    save it as the standing default recipe used by future edits."""
+    from .security import JobJournal
+    from . import conversation as convo
+    from .telegram import TelegramClient
+    from .reference import learn_reference_offline
+    tg = TelegramClient()
+    job_id = f"tg-style-{ev.get('message_id', 'job')}"
+    journal = JobJournal(Path(settings.data_dir))
+    journal.write(job_id, "running", {"chat": chat_id, "kind": "style-learn"})
+    try:
+        def _learn():
+            return learn_reference_offline(video, Path(settings.data_dir) / "prefs", "default")
+        recipe = await asyncio.to_thread(_learn)
+        if settings.telegram_ready:
+            pacing_he = {"fast": "מהיר", "medium": "בינוני", "slow": "רגוע"}.get(recipe.pacing, recipe.pacing)
+            await tg.send_text(chat_id, convo.LEARNED_STYLE.format(
+                pacing=pacing_he, avg=recipe.avg_shot_seconds, cuts=recipe.cut_rate_per_minute))
+        journal.write(job_id, "done", {"recipe": recipe.name, "pacing": recipe.pacing})
+    except Exception as e:
+        journal.write(job_id, "failed", {"error": str(e)[:300]})
+        if settings.telegram_ready:
+            await tg.send_text(chat_id, convo.STYLE_LEARN_FAILED)
 
 async def _process_tg_revision(chat_id: str, project_dir: Path, ev: dict):
     from .security import JobJournal
