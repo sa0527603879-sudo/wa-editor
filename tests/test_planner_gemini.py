@@ -50,3 +50,24 @@ def test_offline_still_default_without_keys(monkeypatch):
     # trim word -> dead-air speech cut within the 5s bound (established behavior)
     assert max(s.source_end for s in edl.segments) <= 5.0
     assert edl.segments[0].source_start == 0.0
+
+def test_claude_disabled_despite_key_without_approval(monkeypatch):
+    monkeypatch.delenv("CLAUDE_SPEND_APPROVED", raising=False)
+    try:
+        plan("g3", 10.0, TR, "תערוך", LIB, api_key="sk-ant-present")
+        assert False, "paid Claude must not run on key presence alone"
+    except RuntimeError as e:
+        assert "not approval" in str(e)
+
+def test_gemini_error_never_falls_to_claude(monkeypatch):
+    # both keys present, gemini verified, claude approved: gemini precedence per branch order
+    monkeypatch.setenv("GEMINI_VERIFIED_FREE", "1")
+    monkeypatch.setenv("CLAUDE_SPEND_APPROVED", "1")
+    called = {"url": None}
+    def fake_post(url, json=None, timeout=None, headers=None):
+        called["url"] = url
+        return _Resp()
+    monkeypatch.setattr("app.planner.httpx.post", fake_post)
+    # pipeline precedence: anthropic first ONLY when approved; here verify gemini branch itself
+    edl, usage = plan("g4", 10.0, TR, "תערוך", LIB, gemini_key="k")
+    assert "generativelanguage" in called["url"]

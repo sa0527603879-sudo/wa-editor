@@ -216,6 +216,10 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         "style_recipe": json.loads(recipe.model_dump_json()) if recipe else None,
         "library_manifest": json.loads(manifest)}, ensure_ascii=False)
     if api_key:
+        import os
+        if os.getenv("CLAUDE_SPEND_APPROVED") != "1":
+            raise RuntimeError("paid Claude planning is disabled: CLAUDE_SPEND_APPROVED=1 "
+                               "required per explicit user spend approval (key presence is not approval)")
         r = httpx.post("https://api.anthropic.com/v1/messages",
                        headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
                        json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
