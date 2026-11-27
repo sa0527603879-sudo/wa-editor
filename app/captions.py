@@ -35,10 +35,18 @@ def _ts(t: float) -> str:
 MAX_LINE = 34  # chars per caption line at phrase style on 1080w
 
 def _wrap(text: str) -> str:
-    """Split long captions into balanced ASS lines (\\N). Prevents frame-edge overflow."""
+    """Split long captions into balanced ASS lines (\\N). Prevents frame-edge
+    overflow and one-word orphan lines: for two lines pick the split that
+    minimizes the longer line."""
     if len(text) <= MAX_LINE:
         return text
     words = text.split(" ")
+    if len(text) <= 2 * MAX_LINE and len(words) >= 2:
+        best = min(range(1, len(words)),
+                   key=lambda i: max(len(" ".join(words[:i])), len(" ".join(words[i:]))))
+        a, b = " ".join(words[:best]), " ".join(words[best:])
+        if max(len(a), len(b)) <= MAX_LINE + 6:
+            return a + "\\N" + b
     lines, cur = [], ""
     for w in words:
         if cur and len(cur) + 1 + len(w) > MAX_LINE:
