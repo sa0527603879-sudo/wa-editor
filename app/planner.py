@@ -49,9 +49,30 @@ def _speech_segments(transcript: Transcript, dur: float, pad: float = 0.35, merg
             regions.append([st, en])
     return regions
 
+_TRIM_RE = re.compile(r"(?:תחתוך|חתוך|קצץ|תקצץ|קצר|תקצר)?[^\d]{0,25}?(\d+(?:\.\d+)?)\s*(?:השניות|שניות|שנ׳|שנ)")
+_TRIM_WORDS = ("תחתוך", "חתוך", "קצץ", "תקצץ", "קצר", "תקצר", "trim", "cut")
+
+def _parse_trim_seconds(instruction: str, dur: float):
+    """Deterministic trim: 'תחתוך ל-5 השניות הראשונות', 'קצץ ל-30 שניות', 'trim to 5 seconds'.
+    Returns seconds capped to (0, dur], or None when no trim was requested."""
+    if not any(w in instruction for w in _TRIM_WORDS):
+        return None
+    m = _TRIM_RE.search(instruction)
+    if not m:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(?:seconds|secs|s\b)", instruction)
+    if not m:
+        return None
+    secs = float(m.group(1))
+    if secs <= 0:
+        return None
+    return min(secs, dur)
+
 def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
                   library: Library, recipe=None) -> EditDecisionList:
     dur = max(source_duration, 1.0)
+    trim_to = _parse_trim_seconds(instruction, dur)
+    if trim_to:
+        dur = trim_to
     phrase_max = PHRASE_BY_PACING.get(getattr(recipe, "pacing", "medium"), PHRASE_MAX)
     captions = []
     for s in transcript.segments:
