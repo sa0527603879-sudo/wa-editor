@@ -14,9 +14,16 @@ class Settings:
     editor_chat_id: str = field(default_factory=lambda: os.getenv("EDITOR_CHAT_ID", ""))
     data_dir: str = field(default_factory=lambda: os.getenv("DATA_DIR", "./data"))
     claude_model: str = field(default_factory=lambda: os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5"))
+    telegram_token: str = field(default_factory=lambda: os.getenv("TELEGRAM_BOT_TOKEN", ""))
+    telegram_api_base: str = field(default_factory=lambda: os.getenv("TELEGRAM_API_BASE", "https://api.telegram.org"))
+    telegram_editor_chat_id: str = field(default_factory=lambda: os.getenv("TELEGRAM_EDITOR_CHAT_ID", ""))
 
     @property
     def greenapi_ready(self) -> bool:
         return bool(self.greenapi_instance and self.greenapi_token)
+
+    @property
+    def telegram_ready(self) -> bool:
+        return bool(self.telegram_token)
 
 settings = Settings()

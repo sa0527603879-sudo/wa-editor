@@ -1,0 +1,79 @@
+"""Telegram client: webhook intake + media download + delivery.
+Bot token comes from env only — never hardcoded, never logged, never sent in chat.
+api_base is configurable: the official cloud API (default) or a LOCAL Bot API
+server (http://127.0.0.1:8081) which raises download/upload limits from
+20MB/50MB to unlimited/2000MB (https://core.telegram.org/bots/features)."""
+from pathlib import Path
+import httpx
+from .config import settings
+from .security import check_media_url
+
+class TelegramClient:
+    def __init__(self):
+        self.token = settings.telegram_token
+        # e.g. https://api.telegram.org or http://127.0.0.1:8081 (local Bot API server)
+        self.base = settings.telegram_api_base.rstrip("/")
+
+    def _api(self, method: str) -> str:
+        return f"{self.base}/bot{self.token}/{method}"
+
+    def _file_url(self, file_path: str) -> str:
+        return f"{self.base}/file/bot{self.token}/{file_path}"
+
+    async def get_file_path(self, file_id: str) -> str:
+        async with httpx.AsyncClient(timeout=60) as c:
+            r = await c.get(self._api("getFile"), params={"file_id": file_id})
+            r.raise_for_status()
+            return r.json()["result"]["file_path"]
+
+    async def download_file(self, file_id: str, out_path: Path) -> Path:
+        file_path = await self.get_file_path(file_id)
+        url = self._file_url(file_path)
+        if self.base.startswith("https://api.telegram.org"):
+            check_media_url(url)  # SSRF guard for the cloud path; local server is loopback
+        async with httpx.AsyncClient(timeout=600) as c:
+            async with c.stream("GET", url) as resp:
+                resp.raise_for_status()
+                with open(out_path, "wb") as f:
+                    async for chunk in resp.aiter_bytes(1 << 20):
+                        f.write(chunk)
+        return out_path
+
+    async def send_text(self, chat_id, text: str):
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.post(self._api("sendMessage"), json={"chat_id": chat_id, "text": text})
+            r.raise_for_status()
+
+    async def send_video(self, chat_id, path: Path, caption: str = "", as_document: bool = False):
+        # as_document preserves original quality (no client-side recompression)
+        method = "sendDocument" if as_document else "sendVideo"
+        async with httpx.AsyncClient(timeout=600) as c:
+            with open(path, "rb") as f:
+                r = await c.post(self._api(method),
+                                 data={"chat_id": str(chat_id), "caption": caption},
+                                 files={("document" if as_document else "video"): (path.name, f, "video/mp4")})
+            r.raise_for_status()
+
+def parse_update(payload: dict):
+    """Extract (chat_id, message_id, media, file_id, text) from a Telegram update.
+    Returns None for anything we do not handle (edits, channels, stickers...)."""
+    msg = payload.get("message")
+    if not isinstance(msg, dict):
+        return None
+    chat_id = msg.get("chat", {}).get("id")
+    message_id = msg.get("message_id")
+    if chat_id is None or message_id is None:
+        return None
+    base = {"chat_id": chat_id, "message_id": str(message_id)}
+    if "video" in msg:
+        return {**base, "media": "video", "file_id": msg["video"]["file_id"]}
+    doc = msg.get("document")
+    if doc and str(doc.get("mime_type", "")).startswith("video/"):
+        return {**base, "media": "video", "file_id": doc["file_id"]}
+    if "voice" in msg:
+        return {**base, "media": "audio", "file_id": msg["voice"]["file_id"]}
+    if "audio" in msg:
+        return {**base, "media": "audio", "file_id": msg["audio"]["file_id"]}
+    if "text" in msg:
+        return {**base, "media": None, "text": msg["text"]}
+    return None
