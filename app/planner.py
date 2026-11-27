@@ -43,27 +43,150 @@ def _speech_segments(transcript: Transcript, dur: float, pad: float = 0.35, merg
         if not s.text.strip():
             continue
         st, en = max(0.0, s.start - pad), min(dur, s.end + pad)
+        if en <= st:
+            continue  # speech region entirely past the trim point
         if regions and st - regions[-1][1] <= merge_gap:
             regions[-1][1] = max(regions[-1][1], en)
         else:
             regions.append([st, en])
     return regions
 
+_TRIM_RE = re.compile(r"(?:תחתוך|חתוך|קצץ|תקצץ|קצר|תקצר)?[^\d]{0,25}?(\d+(?:\.\d+)?)\s*(?:השניות|שניות|שנ׳|שנ)")
+_TRIM_WORDS = ("תחתוך", "חתוך", "קצץ", "תקצץ", "קצר", "תקצר", "trim", "cut")
+
+def _parse_trim_seconds(instruction: str, dur: float):
+    """Deterministic trim: 'תחתוך ל-5 השניות הראשונות', 'קצץ ל-30 שניות', 'trim to 5 seconds'.
+    Returns seconds capped to (0, dur], or None when no trim was requested."""
+    if not any(w in instruction for w in _TRIM_WORDS):
+        return None
+    m = _TRIM_RE.search(instruction)
+    if not m:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(?:seconds|secs|s\b)", instruction)
+    if not m:
+        return None
+    secs = float(m.group(1))
+    if secs <= 0:
+        return None
+    return min(secs, dur)
+
+class UnsupportedInstruction(ValueError):
+    """The offline planner cannot honor this instruction; the bot must say so
+    instead of silently returning a default edit."""
+
+_CAPTION_WORDS = ("כתוביות", "כתובית", "תרגום", "caption", "subtitle")
+_MUSIC_WORDS = ("מוזיקה", "מוסיקה", "שיר", "פסקול", "music")
+_NO_MUSIC_WORDS = ("בלי מוזיקה", "להסיר מוזיקה", "להוריד מוזיקה", "בלי שיר", "no music")
+
+_CLAUSE_SPLIT = re.compile(r"[,.;\n]| ואז | וגם ")
+_RANGE_RE = re.compile(r"(?:מהשניי[הה]|מ-|from\s+)\s*(\d+(?:\.\d+)?)\s*(?:עד(?:\s+השנייה)?|ל-?|to)\s*(\d+(?:\.\d+)?)")
+_BETWEEN_RE = re.compile(r"בין\s*(?:שנייה\s*)?(\d+(?:\.\d+)?)\s*ל-?\s*(\d+(?:\.\d+)?)")
+_LAST_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:השניות|שניות|שנ׳|שנ)\s*האחרונות")
+_FIRST_HALF = ("מחצית ראשונה", "החצי הראשון", "חצי ראשון")
+_SECOND_HALF = ("מחצית שנייה", "החצי השני", "חצי שני")
+_SPEED_RE = re.compile(r"(?:פי|מהירות)\s*(\d+(?:\.\d+)?)|x(\d+(?:\.\d+)?)")
+_DEAD_AIR_WORDS = ("שקטים", "דד-אייר", "dead air")
+_STYLE_APPLY_WORDS = ("בסגנון", "כמו הסגנון", "הסגנון שלמדת", "בסטייל של", "apply the style")
+
+def _clause_known(cl: str) -> bool:
+    """One instruction clause -> at least one deterministic operation?"""
+    if any(w in cl for w in _CAPTION_WORDS + _MUSIC_WORDS + _NO_MUSIC_WORDS):
+        return True
+    if any(w in cl for w in _DEAD_AIR_WORDS):
+        return True
+    if any(w in cl for w in _TRIM_WORDS) and _parse_trim_seconds(cl, 10**9):
+        return True
+    if any(w in cl for w in _TRIM_WORDS) and not re.search(r"\d", cl):
+        return True  # bare 'קצר' -> dead-air speech cut
+    if _RANGE_RE.search(cl) or _BETWEEN_RE.search(cl) or _LAST_RE.search(cl):
+        return True
+    if any(w in cl for w in _FIRST_HALF + _SECOND_HALF):
+        return True
+    if any(w in cl for w in _STYLE_APPLY_WORDS):
+        return True
+    if _SPEED_RE.search(cl):
+        return True
+    return False
+
+def _instruction_supported(instruction: str) -> bool:
+    t = (instruction or "").strip()
+    if not t:
+        return True  # no instruction: default captioned pass-through
+    clauses = [c.strip() for c in _CLAUSE_SPLIT.split(t) if c.strip()]
+    return bool(clauses) and all(_clause_known(c) for c in clauses)
+
 def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
                   library: Library, recipe=None) -> EditDecisionList:
     dur = max(source_duration, 1.0)
+    # multi-clause grammar: explicit kept intervals (range / last-N / halves)
+    clauses = [c.strip() for c in _CLAUSE_SPLIT.split(instruction or "") if c.strip()]
+    intervals = []
+    speed = 1.0
+    for cl in clauses:
+        m = _RANGE_RE.search(cl) or _BETWEEN_RE.search(cl)
+        if m:
+            intervals.append((float(m.group(1)), float(m.group(2))))
+        m = _LAST_RE.search(cl)
+        if m:
+            intervals.append((max(0.0, dur - float(m.group(1))), dur))
+        if any(w in cl for w in _FIRST_HALF):
+            intervals.append((0.0, dur / 2))
+        if any(w in cl for w in _SECOND_HALF):
+            intervals.append((dur / 2, dur))
+        m = _SPEED_RE.search(cl)
+        if m:
+            speed = float(m.group(1) or m.group(2))
+    trim_to = _parse_trim_seconds(instruction, dur)
+    if trim_to:
+        dur = trim_to
     phrase_max = PHRASE_BY_PACING.get(getattr(recipe, "pacing", "medium"), PHRASE_MAX)
     captions = []
     for s in transcript.segments:
-        if not s.text.strip():
-            continue
+        if not s.text.strip() or s.start >= dur:
+            continue  # nothing to caption at/after the trim point
         for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip(), phrase_max):
             captions.append(Caption(start=st, end=en, text=txt))
-    segments = [Segment(source_start=st, source_end=en) for st, en in _speech_segments(transcript, dur)]
-    if not segments:
-        segments = [Segment(source_start=0.0, source_end=dur)]
-    mood = list(getattr(recipe, "music_mood_tags", None) or []) or ["background", "chill"]
-    music = library.pick_music(mood) or library.pick_music(["background", "chill"])
+    deadair_requested = any(w in (instruction or "") for w in _DEAD_AIR_WORDS)
+    bare_trim = any(w in (instruction or "") for w in _TRIM_WORDS) and not trim_to and not intervals
+    shorten_requested = bool(trim_to) or deadair_requested or bare_trim
+    style_apply = any(w in (instruction or "") for w in _STYLE_APPLY_WORDS)
+    # learned-style dead-air cutting fires ONLY when the user explicitly asks to
+    # apply the learned style — never implicitly on a caption-only/trim request
+    style_autocut = bool(getattr(recipe, "auto_cut_silence", False)) and style_apply
+    if intervals:
+        # explicit kept ranges, clamped/merged; dead-air words intersect them with speech
+        spans = sorted((max(0.0, a), min(dur, b)) for a, b in intervals if b > a and a < dur)
+        spans = [(a, b) for a, b in spans if b > a]
+        merged = []
+        for a, b in spans:
+            if merged and a <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+            else:
+                merged.append((a, b))
+        if deadair_requested or style_autocut:
+            speech = _speech_segments(transcript, dur)
+            cut = []
+            for a, b in merged:
+                for sa, sb in speech:
+                    lo, hi = max(a, sa), min(b, sb)
+                    if hi > lo:
+                        cut.append((lo, hi))
+            merged = cut
+        if not merged:
+            merged = [(0.0, dur)]
+        segments = [Segment(source_start=a, source_end=b, speed=speed) for a, b in merged]
+    elif shorten_requested or style_autocut:
+        segments = [Segment(source_start=st, source_end=en, speed=speed) for st, en in _speech_segments(transcript, dur)]
+        if not segments:
+            segments = [Segment(source_start=0.0, source_end=dur, speed=speed)]
+    else:
+        # preserve the full source: an isolated captions/music request must not
+        # silently shorten the video (same intent-preservation rule as music)
+        segments = [Segment(source_start=0.0, source_end=dur, speed=speed)]
+    wants_music = any(w in (instruction or "") for w in _MUSIC_WORDS) and not any(w in (instruction or "") for w in _NO_MUSIC_WORDS)
+    mood = list(getattr(recipe, "music_mood_tags", None) or [])
+    music = None
+    if wants_music or mood:
+        music = library.pick_music(mood or ["background", "chill"]) or library.pick_music(["background", "chill"])
     audio = AudioPlan(music_id=music.id if music else None)
     return EditDecisionList(project_id=project_id,
                             segments=segments,
@@ -78,8 +201,10 @@ def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
 
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
-         scene_cuts=None, recipe=None) -> EditDecisionList:
-    if not api_key:
+         scene_cuts=None, recipe=None, gemini_key: str = "", gemini_model: str = "gemini-2.5-flash") -> EditDecisionList:
+    if not api_key and not gemini_key:
+        if not _instruction_supported(instruction):
+            raise UnsupportedInstruction(instruction[:120])
         return _offline_plan(project_id, source_duration, transcript, instruction, library, recipe), None
     manifest = json.dumps([{"id": m.id, "type": m.type, "tags": m.tags, "description": m.description}
                            for m in library.items], ensure_ascii=False)
@@ -90,18 +215,38 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         "scene_cuts_seconds": [round(c, 2) for c in (scene_cuts or [])],
         "style_recipe": json.loads(recipe.model_dump_json()) if recipe else None,
         "library_manifest": json.loads(manifest)}, ensure_ascii=False)
-    r = httpx.post("https://api.anthropic.com/v1/messages",
-                   headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                   json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
-                         "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
-    r.raise_for_status()
-    body = r.json()
-    text = body["content"][0]["text"]
+    if api_key:
+        import os
+        if os.getenv("CLAUDE_SPEND_APPROVED") != "1":
+            raise RuntimeError("paid Claude planning is disabled: CLAUDE_SPEND_APPROVED=1 "
+                               "required per explicit user spend approval (key presence is not approval)")
+        r = httpx.post("https://api.anthropic.com/v1/messages",
+                       headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                       json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
+                             "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
+        r.raise_for_status()
+        body = r.json()
+        text = body["content"][0]["text"]
+        usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
+    else:
+        import os
+        if os.getenv("GEMINI_VERIFIED_FREE") != "1":
+            raise RuntimeError("Gemini billing tier unverified; planner is fail-closed")
+        r = httpx.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent?key={gemini_key}",
+            json={"system_instruction": {"parts": [{"text": PLANNER_SYSTEM}]},
+                  "contents": [{"parts": [{"text": user_msg}]}]}, timeout=120)
+        r.raise_for_status()
+        body = r.json()
+        text = body["candidates"][0]["content"]["parts"][0]["text"]
+        um = body.get("usageMetadata", {})
+        usage = {"input_tokens": um.get("promptTokenCount", 0),
+                 "output_tokens": um.get("candidatesTokenCount", 0)}
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise RuntimeError("planner returned no JSON")
-    usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
-    edl = EditDecisionList(project_id=project_id, **json.loads(m.group(0)))
+    # our project_id wins even if the model echoes one back
+    edl = EditDecisionList(**{**json.loads(m.group(0)), "project_id": project_id})
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)
     return edl.remap_to_output(), usage

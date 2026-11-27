@@ -18,6 +18,7 @@ class StyleRecipe(BaseModel):
     music_mood_tags: List[str] = []
     notes: str = ""
     source: str = "offline"          # offline | gemini
+    auto_cut_silence: bool = False   # dead-air cutting ONLY when user explicitly applies the style
 
 def detect_cuts(video: Path, scene_threshold: float = 0.3) -> List[float]:
     """Return scene-cut timestamps (seconds) via ffmpeg scene-score analysis."""
@@ -42,6 +43,9 @@ def analyze_offline(video: Path, name: str) -> StyleRecipe:
                        cut_rate_per_minute=round(rate, 1), pacing=pacing, source="offline")
 
 def analyze_with_gemini(video: Path, name: str, api_key: str) -> StyleRecipe:
+    import os
+    if os.getenv("GEMINI_VERIFIED_FREE") != "1":
+        raise RuntimeError("Gemini billing tier unverified; analysis is fail-closed (use analyze_offline)")
     import httpx
     data = video.read_bytes()
     import base64
@@ -65,3 +69,32 @@ def save_recipe(recipe: StyleRecipe, prefs_dir: Path) -> Path:
     out = prefs_dir / "style-templates" / f"{recipe.name}.json"
     out.write_text(recipe.model_dump_json(indent=2), encoding="utf-8")
     return out
+
+_STYLE_LEARN_WORDS = ("סגנון", "סטייל", "style")
+
+def is_style_learn(text: str) -> bool:
+    """Instruction asks to LEARN the style from the sent video (not edit it)."""
+    t = (text or "").strip()
+    if not t:
+        return False
+    return any(w in t for w in _STYLE_LEARN_WORDS) and any(
+        w in t for w in ("תלמד", "למד", "לימוד", "קח", "העתק", "כמו", "copy", "learn"))
+
+def learn_reference_offline(video: Path, prefs_dir: Path, name: str = "default") -> StyleRecipe:
+    """Analyze a reference video offline and save it as the standing style recipe.
+    The previous recipe of the same name is versioned into history/ first, and the
+    reference video itself is copied next to the recipe (nothing auto-deleted)."""
+    import shutil
+    from datetime import datetime
+    target = prefs_dir / "style-templates" / f"{name}.json"
+    if target.exists():
+        hist = target.parent / "history"
+        hist.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(target, hist / f"{name}-{datetime.now():%Y%m%d-%H%M%S}.json")
+    recipe = analyze_offline(video, name)
+    out = save_recipe(recipe, prefs_dir)
+    keep = out.parent / ("reference-source" + video.suffix)
+    shutil.copy2(video, keep)
+    recipe.notes = f"learned offline from {keep.name}"
+    out.write_text(recipe.model_dump_json(indent=2), encoding="utf-8")
+    return recipe

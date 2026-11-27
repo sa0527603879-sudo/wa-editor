@@ -65,6 +65,24 @@ async def webhook(req: Request, secret: str = ""):
 
 _last_project: dict = {}  # chat_id -> last completed project path (for revisions)
 
+def _chat_state_path(chat_id: str) -> Path:
+    return Path(settings.data_dir) / f"chat-state-{chat_id}.json"
+
+def _save_chat_state(chat_id: str, pending: str | None = None, last_project: str | None = None):
+    import json as _j
+    p = _chat_state_path(chat_id)
+    st = _j.loads(p.read_text()) if p.exists() else {}
+    if pending is not None:
+        st["pending_video"] = pending
+    if last_project is not None:
+        st["last_project"] = last_project
+    p.write_text(_j.dumps(st))
+
+def _load_chat_state(chat_id: str) -> dict:
+    import json as _j
+    p = _chat_state_path(chat_id)
+    return _j.loads(p.read_text()) if p.exists() else {}
+
 async def handle_telegram_event(ev: dict) -> dict:
     """Shared Telegram logic for webhook and polling modes. Pairing: video then
     instruction; a later instruction revises the last project in the same chat."""
@@ -80,6 +98,7 @@ async def handle_telegram_event(ev: dict) -> dict:
         dest.parent.mkdir(parents=True, exist_ok=True)
         await tg.download_file(ev["file_id"], dest)
         _pending_video[chat_id] = dest
+        _save_chat_state(chat_id, pending=str(dest))
         if settings.telegram_ready:
             await tg.send_text(chat_id, convo.ASK_INSTRUCTION)
         return {"received": "video"}
@@ -89,10 +108,28 @@ async def handle_telegram_event(ev: dict) -> dict:
         return {"sent": "help"}
     if ev.get("media") == "audio" or ev.get("text"):
         video = _pending_video.pop(chat_id, None)
+        if not video:
+            saved = _load_chat_state(chat_id).get("pending_video")
+            if saved and Path(saved).exists():
+                video = Path(saved)
         if video:
-            _aio.create_task(_process_tg(chat_id, video, ev))
+            instr_probe = ev.get("text", "")
+            if not instr_probe and ev.get("media") != "audio":
+                instr_probe = ""
+            if instr_probe:
+                from .reference import is_style_learn
+                if is_style_learn(instr_probe):
+                    _save_chat_state(chat_id, pending="")
+                    _aio.create_task(_process_tg_learn_style(chat_id, Path(video), ev))
+                    return {"started": "style-learn"}
+            _save_chat_state(chat_id, pending="")
+            _aio.create_task(_process_tg(chat_id, Path(video), ev))
             return {"started": True}
         last = _last_project.get(chat_id)
+        if not last:
+            saved = _load_chat_state(chat_id).get("last_project")
+            if saved and Path(saved).exists():
+                last = saved
         if last:
             _aio.create_task(_process_tg_revision(chat_id, Path(last), ev))
             return {"started": "revision"}
@@ -157,6 +194,7 @@ async def _process_tg(chat_id: str, video: Path, ev: dict):
             await tg.send_text(chat_id, convo.WORKING)
         result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir), None, _tg_progress(chat_id))
         _last_project[chat_id] = result["project"]
+        _save_chat_state(chat_id, last_project=str(result["project"]))
         if settings.telegram_ready:
             if result["qc_passed"]:
                 out = Path(result["output"])
@@ -166,9 +204,40 @@ async def _process_tg(chat_id: str, video: Path, ev: dict):
                 await tg.send_text(chat_id, convo.QC_FAILED.format(failures="; ".join(result["failures"][:3])))
         journal.write(job_id, "done" if result["qc_passed"] else "qc_failed")
     except Exception as e:
+        from .planner import UnsupportedInstruction
+        if isinstance(e, UnsupportedInstruction):
+            journal.write(job_id, "unsupported", {"instruction": str(e)[:120]})
+            if settings.telegram_ready:
+                await tg.send_text(chat_id, convo.UNSUPPORTED)
+            return
         journal.write(job_id, "failed", {"error": str(e)[:300]})
         if settings.telegram_ready:
             await tg.send_text(chat_id, convo.FAILED)
+
+async def _process_tg_learn_style(chat_id: str, video: Path, ev: dict):
+    """Learn the editing style from a reference video (offline analysis) and
+    save it as the standing default recipe used by future edits."""
+    from .security import JobJournal
+    from . import conversation as convo
+    from .telegram import TelegramClient
+    from .reference import learn_reference_offline
+    tg = TelegramClient()
+    job_id = f"tg-style-{ev.get('message_id', 'job')}"
+    journal = JobJournal(Path(settings.data_dir))
+    journal.write(job_id, "running", {"chat": chat_id, "kind": "style-learn"})
+    try:
+        def _learn():
+            return learn_reference_offline(video, Path(settings.data_dir) / "prefs", "default")
+        recipe = await asyncio.to_thread(_learn)
+        if settings.telegram_ready:
+            pacing_he = {"fast": "מהיר", "medium": "בינוני", "slow": "רגוע"}.get(recipe.pacing, recipe.pacing)
+            await tg.send_text(chat_id, convo.LEARNED_STYLE.format(
+                pacing=pacing_he, avg=recipe.avg_shot_seconds, cuts=recipe.cut_rate_per_minute))
+        journal.write(job_id, "done", {"recipe": recipe.name, "pacing": recipe.pacing})
+    except Exception as e:
+        journal.write(job_id, "failed", {"error": str(e)[:300]})
+        if settings.telegram_ready:
+            await tg.send_text(chat_id, convo.STYLE_LEARN_FAILED)
 
 async def _process_tg_revision(chat_id: str, project_dir: Path, ev: dict):
     from .security import JobJournal
@@ -198,6 +267,12 @@ async def _process_tg_revision(chat_id: str, project_dir: Path, ev: dict):
                 await tg.send_text(chat_id, convo.QC_FAILED.format(failures="; ".join(result["failures"][:3])))
         journal.write(job_id, "done" if result["qc_passed"] else "qc_failed")
     except Exception as e:
+        from .planner import UnsupportedInstruction
+        if isinstance(e, UnsupportedInstruction):
+            journal.write(job_id, "unsupported", {"instruction": str(e)[:120]})
+            if settings.telegram_ready:
+                await tg.send_text(chat_id, convo.UNSUPPORTED)
+            return
         journal.write(job_id, "failed", {"error": str(e)[:300]})
         if settings.telegram_ready:
             await tg.send_text(chat_id, convo.FAILED)

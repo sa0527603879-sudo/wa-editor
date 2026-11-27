@@ -71,6 +71,14 @@ class EditDecisionList(BaseModel):
             acc += (s.source_end - s.source_start) / s.speed
         return None
 
+    def _clip_to_segments(self, a: float, b: float):
+        """Overlap of [a,b] with kept segments as (first_start, last_end), else None."""
+        ov = [(max(a, s.source_start), min(b, s.source_end)) for s in self.segments]
+        ov = [(x, y) for x, y in ov if y > x]
+        if not ov:
+            return None
+        return (ov[0][0], ov[-1][1])
+
     def remap_to_output(self):
         """Rewrite caption/overlay/sfx times from source-time to output-time.
         Items landing fully inside removed regions are dropped."""
@@ -78,6 +86,15 @@ class EditDecisionList(BaseModel):
             kept = []
             for it in items:
                 st, en = self.source_to_output(it.start), self.source_to_output(it.end)
+                if st is None or en is None:
+                    # partially kept: clamp into the kept region instead of dropping
+                    clipped = self._clip_to_segments(it.start, it.end)
+                    if clipped is None:
+                        continue
+                    if st is None:
+                        st = self.source_to_output(clipped[0])
+                    if en is None:
+                        en = self.source_to_output(clipped[1])
                 if st is None or en is None or en <= st:
                     continue
                 it.start, it.end = st, en

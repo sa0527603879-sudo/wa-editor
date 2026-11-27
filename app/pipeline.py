@@ -53,6 +53,7 @@ def run_edit_revision(project_dir: Path, instruction_text: str, data_dir: Path) 
         recipe = StyleRecipe(**_json.loads(recipe_path.read_text()))
     edl, _ = plan(project_dir.name, dur, transcript, instruction_text, library,
                   scene_cuts=cuts, recipe=recipe)
+    store.save_json(project_dir, "planner.json", {"planner_source": "offline"})
     store.save_json(project_dir, f"edl-r{revision}.json", _json.loads(edl.model_dump_json()))
     out = project_dir / f"output-r{revision}.mp4"
     render(edl, src, project_dir / "work", library, out)
@@ -99,18 +100,37 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
     cuts = detect_cuts(src)
     store.save_json(project, "scene_cuts.json", {"cuts": cuts})
     spend_info = None
-    if settings.anthropic_key:
+    import os as _os
+    edl = None
+    planner_source = "offline"
+    # Precedence is approval-gated, never key-gated: paid Claude only with an
+    # explicit approval flag; Gemini free only after tier verification. A Gemini
+    # quota/error NEVER falls through to paid Claude (separate branches, no catch).
+    if settings.anthropic_key and settings.claude_spend_approved:
         from .spend import DollarSpendCap
         cap = DollarSpendCap(data_dir)
         cap.gate(settings.claude_model)
         _prog("edit")
         edl, usage = plan(project.name, dur, transcript, instruction_text, library,
                           api_key=settings.anthropic_key, model=settings.claude_model, scene_cuts=cuts, recipe=recipe)
+        planner_source = f"claude:{settings.claude_model}"
         if usage:
             spend_info = {"usd": cap.record(settings.claude_model, usage.get("input_tokens", 0), usage.get("output_tokens", 0))}
-    else:
+    elif settings.gemini_key and _os.getenv("GEMINI_VERIFIED_FREE") == "1":
+        # free-tier path: allowed only post-verification (flag set by whoever
+        # verified the owning account's tier); usage tracked, zero expected cost
         _prog("edit")
-    edl, _ = plan(project.name, dur, transcript, instruction_text, library)
+        edl, usage = plan(project.name, dur, transcript, instruction_text, library,
+                          scene_cuts=cuts, recipe=recipe,
+                          gemini_key=settings.gemini_key, gemini_model=settings.gemini_model)
+        planner_source = f"gemini:{settings.gemini_model}"
+        if usage:
+            spend_info = {"gemini_tokens": usage, "usd": 0.0,
+                          "free_tier_verified": _os.getenv("GEMINI_VERIFIED_FREE")}
+    if edl is None:
+        _prog("edit")
+        edl, _ = plan(project.name, dur, transcript, instruction_text, library)
+    store.save_json(project, "planner.json", {"planner_source": planner_source})
     store.save_json(project, "edl.json", json.loads(edl.model_dump_json()))
 
     out = project / "output.mp4"
@@ -120,4 +140,4 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
     store.save_json(project, "qc.json", report.checks | {"failures": report.failures, "passed": report.passed})
     return {"project": str(project), "output": str(out), "qc_passed": report.passed,
             "qc": report.checks, "failures": report.failures, "edl": json.loads(edl.model_dump_json()),
-            "spend": spend_info}
+            "spend": spend_info, "planner_source": planner_source}
