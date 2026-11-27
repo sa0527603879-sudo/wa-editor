@@ -77,6 +77,9 @@ _CAPTION_WORDS = ("כתוביות", "כתובית", "תרגום", "caption", "su
 _MUSIC_WORDS = ("מוזיקה", "מוסיקה", "שיר", "פסקול", "music")
 _NO_MUSIC_WORDS = ("בלי מוזיקה", "להסיר מוזיקה", "להוריד מוזיקה", "בלי שיר", "no music")
 
+_ANIM_WORDS = ("כתוביות מונפשות", "כתוביות קינטיות", "אנימציית כתוביות", "אנימציה לכתוביות", "kinetic", "animated caption", "pop-in", "popin")
+_ZOOM_WORDS = ("זום", "פאנץ", "punch-in", "punch in", "zoom")
+
 _CLAUSE_SPLIT = re.compile(r"[,.;\n]| ואז | וגם ")
 _RANGE_RE = re.compile(r"(?:מהשניי[הה]|מ-|from\s+)\s*(\d+(?:\.\d+)?)\s*(?:עד(?:\s+השנייה)?|ל-?|to)\s*(\d+(?:\.\d+)?)")
 _BETWEEN_RE = re.compile(r"בין\s*(?:שנייה\s*)?(\d+(?:\.\d+)?)\s*ל-?\s*(\d+(?:\.\d+)?)")
@@ -89,7 +92,10 @@ _STYLE_APPLY_WORDS = ("בסגנון", "כמו הסגנון", "הסגנון של�
 
 def _clause_known(cl: str) -> bool:
     """One instruction clause -> at least one deterministic operation?"""
-    if any(w in cl for w in _CAPTION_WORDS + _MUSIC_WORDS + _NO_MUSIC_WORDS):
+    if any(w in cl for w in _CAPTION_WORDS + _MUSIC_WORDS + _NO_MUSIC_WORDS + _ANIM_WORDS):
+        return True
+    # centered punch-in only; a targeted zoom ("זום על הפנים") needs face tracking: unsupported
+    if any(w in cl.lower() for w in _ZOOM_WORDS) and " על " not in cl:
         return True
     if any(w in cl for w in _DEAD_AIR_WORDS):
         return True
@@ -282,3 +288,27 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)
     return edl.remap_to_output(), usage
+
+
+def _longest_word(text: str) -> str:
+    words = [w.strip(".,!?:;…-\u200f") for w in text.split()]
+    words = [w for w in words if len(w) >= 4]
+    return max(words, key=len) if words else ""
+
+
+def apply_motion(edl, instruction: str):
+    """Opt-in motion, applied ONLY when this request explicitly asks for it
+    (animated captions / zoom). Caption-only requests stay static. Operates on
+    output-time EDL. Emphasis word choice is a simple heuristic (longest word),
+    not semantic understanding."""
+    ins = (instruction or "").lower()
+    if any(w in ins for w in _ANIM_WORDS):
+        for c in edl.captions:
+            c.animate = "pop"
+            if not c.emphasis:
+                c.emphasis = _longest_word(c.text) or None
+    if any(w in ins for w in _ZOOM_WORDS):
+        from .edl import Zoom
+        caps = sorted(edl.captions, key=lambda c: c.start)
+        edl.zooms = [Zoom(start=c.start, duration=0.6, amount=0.08) for c in caps[::2]]
+    return edl

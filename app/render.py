@@ -32,6 +32,17 @@ def render(edl: EditDecisionList, source: Path, workdir: Path, library: Library,
     video = workdir / "video_base.mp4"
     _run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(video)])
 
+    # 1b) optional punch-in zooms (only when the EDL has them), BEFORE captions
+    # so on-screen text never scales with the picture
+    if edl.zooms:
+        zexpr = "+".join(f"{z.amount}*between(t,{z.start},{z.start + z.duration})*max(0,1-(t-{z.start})/{z.duration})" for z in edl.zooms)
+        zoomed = workdir / "video_zoomed.mp4"
+        W, H = edl.target_width, edl.target_height
+        _run(["ffmpeg", "-y", "-i", str(video), "-vf",
+              f"scale=w='trunc({W}*(1+{zexpr})/2)*2':h='trunc({H}*(1+{zexpr})/2)*2':eval=frame,crop={W}:{H}",
+              "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "copy", str(zoomed)])
+        video = zoomed
+
     # 2) burn captions/overlays
     captioned = workdir / "video_captioned.mp4"
     _run(["ffmpeg", "-y", "-i", str(video), "-vf", f"ass={ass}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "copy", str(captioned)])

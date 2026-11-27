@@ -181,6 +181,8 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
     if edl is None:
         _prog("edit")
         edl, _ = plan(project.name, dur, transcript, instruction_text, library)
+    from .planner import apply_motion
+    edl = apply_motion(edl, instruction_text)
     store.save_json(project, "planner.json", {"planner_source": planner_source})
     store.save_json(project, "edl.json", json.loads(edl.model_dump_json()))
 

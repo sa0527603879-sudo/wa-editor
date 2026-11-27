@@ -14,6 +14,8 @@ class Caption(BaseModel):
     end: float = Field(gt=0)
     text: str = Field(min_length=1)
     style: str = "phrase"  # style name from prefs/style-templates
+    animate: Optional[str] = None  # None | "pop": scale-in entrance
+    emphasis: Optional[str] = None  # one word from the caption text, highlighted
 
 class Overlay(BaseModel):
     start: float = Field(ge=0)
@@ -21,6 +23,12 @@ class Overlay(BaseModel):
     text: str = Field(min_length=1)
     position: Literal["top-right", "top-left", "center", "bottom", "lower-third"] = "top-right"
     animate: bool = True  # fade+slide entrance via libass transforms
+
+class Zoom(BaseModel):
+    """Punch-in: jumps to 1+amount at start, eases back to 1.0 over duration."""
+    start: float = Field(ge=0)
+    duration: float = Field(default=0.6, gt=0.1, le=3.0)
+    amount: float = Field(default=0.08, gt=0, le=0.25)
 
 class SfxPlacement(BaseModel):
     sfx_id: str
@@ -39,6 +47,7 @@ class EditDecisionList(BaseModel):
     segments: List[Segment] = Field(min_length=1)
     captions: List[Caption] = []
     overlays: List[Overlay] = []
+    zooms: List[Zoom] = []
     audio: AudioPlan = AudioPlan()
     target_width: int = 1080
     target_height: int = 1920

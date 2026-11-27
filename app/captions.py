@@ -71,10 +71,28 @@ def _clean(text: str) -> str:
 
 OVERLAY_STYLE = {"top-right": "overlay-tr", "top-left": "overlay-tl", "center": "overlay-c", "bottom": "overlay-b", "lower-third": "lower-third"}
 
+EMPHASIS_TAG = "{\\c&H0000D7FF&\\fscx118\\fscy118}"   # gold, slightly larger (BGR)
+EMPHASIS_END = "{\\c&H00FFFFFF&\\fscx100\\fscy100}"
+POP_TAG = "{\\fad(70,90)\\fscx82\\fscy82\\t(0,140,\\fscx100\\fscy100)}"
+
+
+def _animate_caption(text: str, c) -> str:
+    """Pop-in entrance and optional single-word emphasis, all via libass tags.
+    Emphasis only applies to a word that is literally in the caption text
+    (never invents text); the word is highlighted, not split off."""
+    if c.emphasis:
+        e = _clean(c.emphasis).rstrip("\u200f")
+        if e and e in text:
+            text = text.replace(e, EMPHASIS_TAG + e + EMPHASIS_END, 1)
+    if c.animate == "pop":
+        text = POP_TAG + text
+    return text
+
+
 def build_ass(edl: EditDecisionList, out_path: Path) -> Path:
     lines = [HEADER.format(w=edl.target_width, h=edl.target_height)]
     for c in sorted(edl.captions, key=lambda x: x.start):
-        lines.append(f"Dialogue: 0,{_ts(c.start)},{_ts(c.end)},{c.style},,0,0,0,,{_wrap(_clean(c.text))}\n")
+        lines.append(f"Dialogue: 0,{_ts(c.start)},{_ts(c.end)},{c.style},,0,0,0,,{_animate_caption(_wrap(_clean(c.text)), c)}\n")
     for o in sorted(edl.overlays, key=lambda x: x.start):
         style = OVERLAY_STYLE[o.position]
         txt = _clean(o.text)
