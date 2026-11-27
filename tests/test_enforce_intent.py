@@ -32,3 +32,17 @@ def test_loaded_mood_caption_only_no_music():
 
 def test_explicit_style_apply_keeps_music():
     assert enforce_intent(_edl(), "ערוך בסגנון שלמדת", _R()).audio.music_id == "m1"
+
+
+def test_caption_only_restores_full_source():
+    e = _edl()
+    e.segments = [Segment(source_start=0, source_end=4.5)]
+    out = enforce_intent(e, "ערוך עם כתוביות", None, 4.8)
+    assert len(out.segments) == 1 and out.segments[0].source_end == 4.8
+
+
+def test_explicit_trim_keeps_model_segments():
+    e = _edl()
+    e.segments = [Segment(source_start=1, source_end=3)]
+    out = enforce_intent(e, "תקצר את הסרטון", None, 4.8)
+    assert out.segments[0].source_start == 1

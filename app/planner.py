@@ -205,7 +205,12 @@ GEMINI_MAX_OUTPUT_TOKENS = 4096  # includes thinking tokens; the reservation use
 _SFX_WORDS = ("אפקט", "אפקטים", "סאונד", "צליל", "sfx", "sound effect")
 
 
-def enforce_intent(edl, instruction: str, recipe=None):
+def _cut_requested(ins: str) -> bool:
+    return bool(any(w in ins for w in _TRIM_WORDS + _DEAD_AIR_WORDS + _FIRST_HALF + _SECOND_HALF + _STYLE_APPLY_WORDS)
+                or _RANGE_RE.search(ins) or _BETWEEN_RE.search(ins) or _LAST_RE.search(ins) or _SPEED_RE.search(ins))
+
+
+def enforce_intent(edl, instruction: str, recipe=None, source_duration: float = None):
     """Post-validate model output against the user's instruction: the model may
     not add music or sound effects nobody asked for (nondeterministic drift
     seen in caption-only proofs). Remembered style mood tags count only when this request explicitly applies the style."""
@@ -217,6 +222,10 @@ def enforce_intent(edl, instruction: str, recipe=None):
         edl.audio.music_id = None
     if not any(w in ins.lower() for w in _SFX_WORDS):
         edl.audio.sfx = []
+    # caption/music-only requests keep the full source: the model may not trim
+    # (seen: 0.3s trailing cut on a caption-only proof)
+    if source_duration and not _cut_requested(ins) and any(w in ins for w in _CAPTION_WORDS + _MUSIC_WORDS):
+        edl.segments = [Segment(source_start=0.0, source_end=float(source_duration), speed=1.0)]
     return edl
 
 
@@ -269,7 +278,7 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         raise RuntimeError("planner returned no JSON")
     # our project_id wins even if the model echoes one back
     edl = EditDecisionList(**{**json.loads(m.group(0)), "project_id": project_id})
-    edl = enforce_intent(edl, instruction, recipe)
+    edl = enforce_intent(edl, instruction, recipe, source_duration)
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)
     return edl.remap_to_output(), usage
