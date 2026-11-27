@@ -32,6 +32,10 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(tgmod, "TelegramClient", lambda: stub)
     import app.main as main
     monkeypatch.setattr(main, "_pending_video", {})
+    started = []
+    async def fake_process(chat_id, video, ev):
+        started.append((chat_id, ev.get("text"), ev.get("media")))
+    monkeypatch.setattr(main, "_process_tg", fake_process)  # route test, not pipeline (e2e covers that)
     # stub TelegramClient inside main's local import path too
     import app.main
     main_tg = type(main)
