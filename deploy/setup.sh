@@ -29,7 +29,9 @@ print("whisper model cached")
 PY
 
 # Runtime env lives in /etc/wa-editor.env (chmod 600): TELEGRAM_BOT_TOKEN,
-# TELEGRAM_EDITOR_CHAT_ID, ANTHROPIC_API_KEY/GEMINI_API_KEY, DATA_DIR...
+# TELEGRAM_EDITOR_CHAT_ID (owner's verified Telegram user id: 8589910216 - grounded
+# 2026-11-27 from the owner's authenticated web.telegram.org session, user_auth.id;
+#  private-chat chat_id equals the user id), ANTHROPIC_API_KEY/GEMINI_API_KEY, DATA_DIR...
 # Never commit it, never paste secrets in chat.
 cat > /etc/systemd/system/wa-editor.service <<UNIT
 [Unit]
