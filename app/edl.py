@@ -20,6 +20,7 @@ class Overlay(BaseModel):
     end: float = Field(gt=0)
     text: str = Field(min_length=1)
     position: Literal["top-right", "top-left", "center", "bottom"] = "top-right"
+    animate: bool = True  # fade+slide entrance via libass transforms
 
 class SfxPlacement(BaseModel):
     sfx_id: str

@@ -12,9 +12,35 @@ PLANNER_SYSTEM = """You are the planning brain of a video editor. Output ONLY a 
 {segments:[{source_start,source_end,speed?}], captions:[{start,end,text,style?}], overlays:[{start,end,text,position?}], audio:{music_id?,music_gain_db?,sfx:[{sfx_id,at,gain_db?}]}}
 Rules: Hebrew captions are phrase-level (a full stable sentence or phrase per caption, never single jumping words). Overlays are short labels. Pick music_id/sfx_id only from the provided library manifest ids. Never invent text the user did not say. Cut timestamps must stay inside the source duration you are given."""
 
+PHRASE_MAX = 60  # chars per caption phrase; longer segments are split with proportional timing
+
+def _split_segment(start: float, end: float, text: str):
+    words = text.split()
+    if len(text) <= PHRASE_MAX or len(words) < 2:
+        return [(start, end, text)]
+    chunks, cur = [], ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > PHRASE_MAX:
+            chunks.append(cur); cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    if cur:
+        chunks.append(cur)
+    total = sum(len(c) for c in chunks)
+    out, t = [], start
+    for c in chunks:
+        dt = (end - start) * (len(c) / total)
+        out.append((t, t + dt, c)); t += dt
+    return out
+
 def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str, library: Library) -> EditDecisionList:
     dur = max(source_duration, 1.0)
-    captions = [Caption(start=s.start, end=min(s.end, dur), text=s.text.strip()) for s in transcript.segments if s.text.strip()]
+    captions = []
+    for s in transcript.segments:
+        if not s.text.strip():
+            continue
+        for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip()):
+            captions.append(Caption(start=st, end=en, text=txt))
     music = library.pick_music(["background", "chill"])
     audio = AudioPlan(music_id=music.id if music else None)
     return EditDecisionList(project_id=project_id,

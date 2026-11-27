@@ -3,6 +3,7 @@ Instance and token come from env only — never hardcoded, never logged."""
 from pathlib import Path
 import httpx
 from .config import settings
+from .security import check_media_url
 
 class GreenApiClient:
     def __init__(self):
@@ -19,6 +20,7 @@ class GreenApiClient:
             r = await c.post(self._url("downloadFile"), json={"chatId": chat_id, "idMessage": message_id})
             r.raise_for_status()
             link = r.json()["downloadUrl"]
+            check_media_url(link)
             async with c.stream("GET", link) as resp:
                 resp.raise_for_status()
                 with open(out_path, "wb") as f:

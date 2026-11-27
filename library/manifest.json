@@ -1,20 +1,47 @@
 [
   {
-    "id": "music-test-tone",
+    "id": "music-chill-104",
     "type": "music",
-    "file": "music-test-tone.wav",
-    "tags": ["background", "chill", "test"],
-    "description": "Synthetic placeholder tone for tests ONLY - replace with licensed track",
-    "license": "test-placeholder",
-    "source_url": "local-synthetic"
+    "file": "mixkit-music-104.mp3",
+    "tags": ["background", "chill", "calm"],
+    "description": "Chill background track (Mixkit music item 104)",
+    "license": "Mixkit Stock Music Free License (commercial use allowed, no attribution)",
+    "source_url": "https://mixkit.co/free-stock-music/tag/chill/ (asset https://assets.mixkit.co/music/104/104.mp3), license: https://mixkit.co/license/#musicFree"
   },
   {
-    "id": "sfx-test-whoosh",
+    "id": "music-chill-109",
+    "type": "music",
+    "file": "mixkit-music-109.mp3",
+    "tags": ["background", "upbeat"],
+    "description": "Upbeat background track (Mixkit music item 109)",
+    "license": "Mixkit Stock Music Free License (commercial use allowed, no attribution)",
+    "source_url": "https://mixkit.co/free-stock-music/tag/chill/ (asset https://assets.mixkit.co/music/109/109.mp3), license: https://mixkit.co/license/#musicFree"
+  },
+  {
+    "id": "sfx-whoosh-1489",
     "type": "sfx",
-    "file": "sfx-test-whoosh.wav",
-    "tags": ["whoosh", "transition", "test"],
-    "description": "Synthetic placeholder sweep for tests ONLY - replace with licensed SFX",
-    "license": "test-placeholder",
-    "source_url": "local-synthetic"
+    "file": "mixkit-whoosh-1489.mp3",
+    "tags": ["whoosh", "transition"],
+    "description": "Transition whoosh (Mixkit SFX 1489)",
+    "license": "Mixkit Sound Effects Free License (commercial use allowed, no attribution)",
+    "source_url": "https://mixkit.co/free-sound-effects/whoosh/ (asset https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3), license: https://mixkit.co/license/#sfxFree"
+  },
+  {
+    "id": "sfx-short-1485",
+    "type": "sfx",
+    "file": "mixkit-sfx-1485.mp3",
+    "tags": ["pop", "hit"],
+    "description": "Short accent hit (Mixkit SFX 1485)",
+    "license": "Mixkit Sound Effects Free License (commercial use allowed, no attribution)",
+    "source_url": "https://mixkit.co/free-sound-effects/whoosh/ (asset https://assets.mixkit.co/active_storage/sfx/1485/1485-preview.mp3), license: https://mixkit.co/license/#sfxFree"
+  },
+  {
+    "id": "sfx-sweep-1490",
+    "type": "sfx",
+    "file": "mixkit-sfx-1490.mp3",
+    "tags": ["sweep", "riser"],
+    "description": "Sweep riser (Mixkit SFX 1490)",
+    "license": "Mixkit Sound Effects Free License (commercial use allowed, no attribution)",
+    "source_url": "https://mixkit.co/free-sound-effects/whoosh/ (asset https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3), license: https://mixkit.co/license/#sfxFree"
   }
 ]

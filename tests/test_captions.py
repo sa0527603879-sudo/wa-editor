@@ -18,3 +18,9 @@ def test_no_karaoke_word_splitting(tmp_path):
                          captions=[Caption(start=0, end=1, text="משפט שלם נשאר שלם")])
     ass = build_ass(e, tmp_path / "c.ass").read_text(encoding="utf-8")
     assert "\\k" not in ass  # no karaoke tags that trigger RTL word reversal
+
+def test_long_caption_wraps(tmp_path):
+    e = EditDecisionList(project_id="p", segments=[Segment(source_start=0, source_end=9)],
+                         captions=[Caption(start=0, end=4, text="משפט ארוך מאוד בעברית שאמור להתפצל לשתי שורות כדי שלא יצא מהמסך")])
+    ass = build_ass(e, tmp_path / "w.ass").read_text(encoding="utf-8")
+    assert "\\N" in ass

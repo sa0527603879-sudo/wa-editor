@@ -17,12 +17,29 @@ def health():
     return {"ok": True, "greenapi_configured": settings.greenapi_ready,
             "claude_configured": bool(settings.anthropic_key)}
 
+@app.on_event("startup")
+def startup():
+    from .security import JobJournal
+    from pathlib import Path as _P
+    interrupted = JobJournal(_P(settings.data_dir)).interrupted()
+    if interrupted:
+        import logging
+        logging.getLogger("wa-editor").warning("interrupted jobs marked: %s", [j["id"] for j in interrupted])
+
 @app.post("/webhook")
-async def webhook(req: Request):
+async def webhook(req: Request, secret: str = ""):
+    import os
+    expected = os.getenv("GREENAPI_WEBHOOK_SECRET", "")
+    if expected and secret != expected:
+        return {"ignored": "bad secret"}
     payload = await req.json()
     ev = parse_webhook(payload)
     if not ev:
         return {"ignored": True}
+    from .security import Idempotency
+    from pathlib import Path as _P
+    if ev.get("message_id") and not Idempotency(_P(settings.data_dir)).is_new(ev["message_id"]):
+        return {"ignored": "duplicate"}
     chat_id = ev["chat_id"]
     if settings.editor_chat_id and chat_id != settings.editor_chat_id:
         return {"ignored": "not the editor chat"}
@@ -41,11 +58,15 @@ async def webhook(req: Request):
                 await client.send_text(chat_id, "קודם שלח סרטון, ואחריו את ההוראה.")
             return {"waiting_for": "video"}
         instruction = ev.get("text", "")
-        asyncio.create_task(_process(chat_id, video, instruction, ev))
+        job_id = ev.get("message_id", "job")
+        asyncio.create_task(_process(chat_id, video, instruction, ev, job_id))
         return {"started": True}
     return {"ignored": True}
 
-async def _process(chat_id: str, video: Path, instruction: str, ev: dict):
+async def _process(chat_id: str, video: Path, instruction: str, ev: dict, job_id: str = "job"):
+    from .security import JobJournal, SpendCap
+    journal = JobJournal(Path(settings.data_dir))
+    journal.write(job_id, "running", {"chat": chat_id})
     try:
         # voice instruction transcription happens inside run_edit via transcript flow;
         # for voice instructions we transcribe the voice note first
@@ -56,13 +77,18 @@ async def _process(chat_id: str, video: Path, instruction: str, ev: dict):
             instruction = transcribe(voice, settings.whisper_model, settings.whisper_compute).text
         if settings.greenapi_ready:
             await client.send_text(chat_id, "עובד על זה.")
+        if settings.anthropic_key:
+            import os
+            SpendCap(Path(settings.data_dir), int(os.getenv("MAX_CLAUDE_CALLS_PER_DAY", "50"))).consume()
         result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir))
         if settings.greenapi_ready:
             if result["qc_passed"]:
                 await client.send_file(chat_id, Path(result["output"]), caption="מוכן")
             else:
                 await client.send_text(chat_id, "הבדיקה האוטומטית מצאה בעיה: " + "; ".join(result["failures"][:3]))
+        journal.write(job_id, "done" if result["qc_passed"] else "qc_failed")
     except Exception as e:
+        journal.write(job_id, "failed", {"error": str(e)[:300]})
         if settings.greenapi_ready:
             await client.send_text(chat_id, "משהו נכשל בעיבוד. השגיאה נשמרה לבדיקה.")
         raise

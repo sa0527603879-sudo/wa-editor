@@ -31,6 +31,23 @@ def _ts(t: float) -> str:
     h = int(t // 3600); m = int((t % 3600) // 60); s = t % 60
     return f"{h}:{m:02d}:{s:05.2f}"
 
+MAX_LINE = 34  # chars per caption line at phrase style on 1080w
+
+def _wrap(text: str) -> str:
+    """Split long captions into balanced ASS lines (\\N). Prevents frame-edge overflow."""
+    if len(text) <= MAX_LINE:
+        return text
+    words = text.split(" ")
+    lines, cur = [], ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > MAX_LINE:
+            lines.append(cur); cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    if cur:
+        lines.append(cur)
+    return "\\N".join(lines)
+
 HEB = re.compile(r"[\u0590-\u05FF]")
 TRAIL_PUNCT = re.compile(r"([.,!?…:;\-]+)$")
 
@@ -48,9 +65,12 @@ OVERLAY_STYLE = {"top-right": "overlay-tr", "top-left": "overlay-tl", "center": 
 def build_ass(edl: EditDecisionList, out_path: Path) -> Path:
     lines = [HEADER.format(w=edl.target_width, h=edl.target_height)]
     for c in sorted(edl.captions, key=lambda x: x.start):
-        lines.append(f"Dialogue: 0,{_ts(c.start)},{_ts(c.end)},{c.style},,0,0,0,,{_clean(c.text)}\n")
+        lines.append(f"Dialogue: 0,{_ts(c.start)},{_ts(c.end)},{c.style},,0,0,0,,{_wrap(_clean(c.text))}\n")
     for o in sorted(edl.overlays, key=lambda x: x.start):
         style = OVERLAY_STYLE[o.position]
-        lines.append(f"Dialogue: 1,{_ts(o.start)},{_ts(o.end)},{style},,0,0,0,,{_clean(o.text)}\n")
+        txt = _clean(o.text)
+        if o.animate:
+            txt = "\\fad(180,220)\\t(0,180,\\fscx112\\fscy112)\\t(180,320,\\fscx100\\fscy100)" + txt
+        lines.append(f"Dialogue: 1,{_ts(o.start)},{_ts(o.end)},{style},,0,0,0,,{txt}\n")
     out_path.write_text("".join(lines), encoding="utf-8")
     return out_path
