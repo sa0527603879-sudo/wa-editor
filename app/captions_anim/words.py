@@ -10,7 +10,7 @@ W, H = 1080, 1920
 BAND_Y, BAND_H = 1080, 400          # caption band, centre ~ y=1280
 FONT = str(Path(__file__).parent / "Rubik.ttf")
 FILL = (255, 255, 255, 255); ACTIVE = (255, 214, 0, 255); OUTLINE = (12, 12, 20, 255)
-MAX_W = 900; SIZE = 96; GAP_BREAK = 0.38; MIN_HOLD = 0.35
+MAX_WORDS = 3; MAX_W = 900; SIZE = 96; GAP_BREAK = 0.38; MIN_HOLD = 0.35
 _FC = {}
 
 def font(size):
@@ -34,13 +34,13 @@ def group_words(words):
         nxt = words[i + 1] if i + 1 < len(words) else None
         end_punct = w["w"][-1] in ".?!:"
         pause = nxt is not None and nxt["s"] - w["e"] > GAP_BREAK
-        long_ = len(cur) >= 4 or (nxt is not None and _width(cur + [nxt]) > MAX_W)
+        long_ = len(cur) >= MAX_WORDS or (nxt is not None and _width(cur + [nxt]) > MAX_W)
         if nxt is None or end_punct or pause or long_:
             groups.append(cur); cur = []
     out = []
     for g in groups:
-        if out and len(g) == 1 and len(out[-1]) < 4 and g[0]["s"] - out[-1][-1]["e"] < GAP_BREAK \
-                and out[-1][-1]["w"][-1] not in ".?!:":
+        if out and len(g) == 1 and len(out[-1]) < MAX_WORDS and g[0]["s"] - out[-1][-1]["e"] < GAP_BREAK \
+                and out[-1][-1]["w"][-1] not in ".?!:" and _width(out[-1] + g) <= MAX_W:
             out[-1].extend(g)
         else:
             out.append(g)

@@ -23,6 +23,10 @@ def state(t, T):
     if t < rise_end:
         p = (t - fall_end) / (rise_end - fall_end)
         return dict(x=-90 + 90 * _e(p), hop=40 * math.sin(_c(p) * math.pi), rot=-90 * (1 - _bk(p)), sx=1, sy=1, stars=1 - _c(p * 2), bow=0, shake=0, walk=bump)
+    w2 = T.get("walk2")
+    if w2 is not None and t >= w2:
+        q = (t - w2) / 2.4
+        return dict(x=-760 * _e(_c(q)) , hop=abs(math.sin(t * 6)) * 50 * (1 - _c(q - 0.9) * 10) if q < 1 else 0, rot=0, sx=1, sy=1, stars=0, bow=0, shake=0, walk=t)
     bp = _c((t - bow) / 1.0)
     return dict(x=0, hop=0, rot=0, sx=1, sy=1, stars=0, bow=math.sin(bp * math.pi) * 25 if t >= bow else 0, shake=0, walk=bump + (t - rise_end))
 
@@ -54,14 +58,14 @@ def frame(t, spec):
     cx = (W / 2 - 60 + S["x"]) * SS + ox; base_y = 1395 * SS
     rx, ry = 140 * SS * S["sx"], 160 * SS * S["sy"]
     d.ellipse([cx - 120 * SS, 1388 * SS, cx + 120 * SS, 1420 * SS], fill=(25, 15, 40))
-    ch = Image.new("RGBA", (500 * SS, 560 * SS), (0, 0, 0, 0)); cd = ImageDraw.Draw(ch)
-    mx, my = 250 * SS, 300 * SS
+    ch = Image.new("RGBA", (800 * SS, 720 * SS), (0, 0, 0, 0)); cd = ImageDraw.Draw(ch)
+    mx, my = 400 * SS, 300 * SS
     ph = t * 6
     for sgn in (-1, 1):  # legs
-        sw = math.sin(ph + (0 if sgn < 0 else math.pi)) * 25 if t < T["bump"] else 0
+        sw = math.sin(ph + (0 if sgn < 0 else math.pi)) * 25 if (t < T["bump"] or t >= T.get("walk2", 1e9)) else 0
         cd.line([mx + sgn * 55 * SS, my + ry * 0.8, mx + sgn * 55 * SS + sw * SS, my + ry + 120 * SS], fill=INK, width=30 * SS)
     for sgn in (-1, 1):  # arms
-        a = math.sin(ph + (math.pi if sgn < 0 else 0)) * 0.6 if t < T["bump"] else (1.2 if S["stars"] > 0 else 0.3)
+        a = math.sin(ph + (math.pi if sgn < 0 else 0)) * 0.6 if (t < T["bump"] or t >= T.get("walk2", 1e9)) else (1.2 if S["stars"] > 0 else 0.3)
         cd.line([mx + sgn * rx * 0.9, my + 20 * SS, mx + sgn * (rx * 0.9 + 80 * SS * math.cos(a)), my + 20 * SS + 80 * SS * math.sin(a) + 40 * SS], fill=INK, width=26 * SS)
     cd.ellipse([mx - rx, my - ry, mx + rx, my + ry], fill=BODY, outline=INK, width=10 * SS)
     dazed = T["bump"] <= t < T["rise_end"]
