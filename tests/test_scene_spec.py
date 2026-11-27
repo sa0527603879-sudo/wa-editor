@@ -12,3 +12,10 @@ def test_missing_word_rejected():
     with pytest.raises(S.SpecError): S.resolve(bad, W, 23.9)
 def test_unsupported_scene_rejected():
     with pytest.raises(S.SpecError): S.resolve({"scene": "x"}, W, 1)
+
+def test_kinetic_resolve():
+    spec = {"scene": "kinetic", "beats": [{"word": "בום", "icon": "star"}, {"word": "לאט", "icon": "bars"}]}
+    T = S.resolve(spec, W, 20)
+    assert [b["icon"] for b in T["beats"]] == ["star", "bars"] and T["beats"][0]["t"] == 8.5
+def test_kinetic_bad_icon():
+    with pytest.raises(S.SpecError): S.resolve({"scene": "kinetic", "beats": [{"word": "בום", "icon": "x"}]}, W, 20)

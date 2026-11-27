@@ -13,8 +13,21 @@ def _find(words, anchor, after):
             return w
     raise SpecError(f"anchor word not found after {after:.2f}s: {anchor}")
 
+ICONS = ("bars", "star", "heart", "arrow", "clock")
+
+def _resolve_kinetic(spec, words, duration):
+    beats, last = [], 0.0
+    for b in spec.get("beats", []):
+        if b.get("icon") not in ICONS: raise SpecError(f"unknown icon {b.get('icon')}")
+        w = _find(words, str(b["word"]), last)
+        beats.append({"t": round(w["s"] + float(b.get("offset", 0)), 3), "icon": b["icon"]}); last = w["s"]
+    if not beats: raise SpecError("no beats")
+    return {"end": duration, "beats": beats}
+
 def resolve(spec, words, duration):
     """spec: {"scene":"story","palette":{...}?,"anchors":{"bump":{"word":"בום","at":"start"|"end","offset":0.0}, ...}}"""
+    if isinstance(spec, dict) and spec.get("scene") == "kinetic":
+        return _resolve_kinetic(spec, words, duration)
     if not isinstance(spec, dict) or spec.get("scene") != "story":
         raise SpecError("unsupported scene")
     T, last = {"end": duration}, 0.0

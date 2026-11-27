@@ -4,20 +4,22 @@ CLI: python -m app.captions_anim.render all WORDS.json SPEC.json AUDIO.wav OUT.m
      python -m app.captions_anim.render part WORDS.json SPEC.json DUR A B OUT.mp4
      python -m app.captions_anim.render join OUT.mp4 AUDIO.wav PART1.mp4 PART2.mp4 ..."""
 import json, subprocess, sys, tempfile, os
-from . import story, words as C, spec as SP
+from . import story, kinetic, words as C, spec as SP
+SCENES = {"story": story, "kinetic": kinetic}
 FPS = 30; BAND_Y = 1360
 
 def _ctx(words_json, spec_json, dur):
     words = json.load(open(words_json)); spec = json.load(open(spec_json))
-    return words, C.group_words(words), SP.resolve(spec, words, dur)
+    return words, C.group_words(words), SP.resolve(spec, words, dur), spec
 
 def render_part(words_json, spec_json, dur, a, b, out):
-    words, groups, T = _ctx(words_json, spec_json, dur)
+    words, groups, T, spec = _ctx(words_json, spec_json, dur)
+    scene = SCENES[spec["scene"]]
     pr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS),
                            "-i", "-", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     for i in range(a, b):
         t = i / FPS
-        im = story.frame(t, {"t": T}).convert("RGBA")
+        im = scene.frame(t, {"t": T, "palette": spec.get("palette", {})}).convert("RGBA")
         im.alpha_composite(C.draw_frame(groups, t), (0, BAND_Y))
         pr.stdin.write(im.convert("RGB").tobytes())
     pr.stdin.close(); pr.wait()
