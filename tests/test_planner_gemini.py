@@ -71,3 +71,33 @@ def test_gemini_error_never_falls_to_claude(monkeypatch):
     # pipeline precedence: anthropic first ONLY when approved; here verify gemini branch itself
     edl, usage = plan("g4", 10.0, TR, "תערוך", LIB, gemini_key="k")
     assert "generativelanguage" in called["url"]
+
+
+def test_claude_response_without_text_block_reports_types_and_usage(monkeypatch):
+    import httpx, pytest
+    from app import planner
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return {"content": [{"type": "thinking", "thinking": "x"}], "stop_reason": "max_tokens",
+                               "usage": {"input_tokens": 10, "output_tokens": 4096}}
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: R())
+    monkeypatch.setenv("CLAUDE_SPEND_APPROVED", "1")
+    from app.library import Library
+    from pathlib import Path
+    from app.transcribe import Transcript
+    with pytest.raises(RuntimeError) as ei:
+        planner.plan("p", 10.0, Transcript(language="he", segments=[]), "x", Library(Path(__file__).parent.parent / "library"), api_key="fake-test-key")
+    assert "thinking" in str(ei.value) and ei.value.usage["output_tokens"] == 4096
+
+
+def test_lenient_edl_maps_aliases_and_drops_bad_items():
+    from app.planner import _lenient_edl
+    d = {"segments": [{"source_start": 0, "source_end": 5}, {"source_start": 4, "source_end": 3}],
+         "captions": [{"start": 0, "end": 1, "text": "ok"}, {"start": 0, "end": 1, "text": ""}],
+         "overlays": [{"start": 0, "end": 1, "text": "x", "position": "top"}, {"start": -1, "end": 1, "text": "y"}]}
+    edl, dropped = _lenient_edl("p", d)
+    assert edl.overlays[0].position == "top-left" and len(edl.captions) == 1 and len(edl.overlays) == 1
+    assert sorted(dropped) == ["captions", "overlays", "segment"]
+    import pytest
+    with pytest.raises(Exception):
+        _lenient_edl("p", {"segments": [{"source_start": 2, "source_end": 1}]})

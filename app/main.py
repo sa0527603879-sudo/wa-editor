@@ -30,8 +30,8 @@ def startup():
 async def webhook(req: Request, secret: str = ""):
     import os
     expected = os.getenv("GREENAPI_WEBHOOK_SECRET", "")
-    if expected and secret != expected:
-        return {"ignored": "bad secret"}
+    if not expected or secret != expected:
+        return {"ignored": "bad secret"}  # legacy WhatsApp webhook: off unless a secret is configured
     payload = await req.json()
     ev = parse_webhook(payload)
     if not ev:
@@ -41,7 +41,7 @@ async def webhook(req: Request, secret: str = ""):
     if ev.get("message_id") and not Idempotency(_P(settings.data_dir)).is_new(ev["message_id"]):
         return {"ignored": "duplicate"}
     chat_id = ev["chat_id"]
-    if settings.editor_chat_id and chat_id != settings.editor_chat_id:
+    if not settings.editor_chat_id or chat_id != settings.editor_chat_id:
         return {"ignored": "not the editor chat"}
     if ev.get("media") == "video":
         dest = Path(settings.data_dir) / "inbox" / f"{ev['message_id']}.mp4"
@@ -83,6 +83,65 @@ def _load_chat_state(chat_id: str) -> dict:
     p = _chat_state_path(chat_id)
     return _j.loads(p.read_text()) if p.exists() else {}
 
+
+def _dialog_reply(chat_id: str, text: str, msg_id=None):
+    """Model-free conversational handling. Returns a Hebrew reply, or None when
+    the message is an edit instruction that the normal pipeline should run."""
+    from . import dialog
+    from .store import Store
+    dd = Path(settings.data_dir)
+    st = _load_chat_state(chat_id)
+    has_video = bool(st.get("pending_video")) or chat_id in _pending_video
+    has_project = bool(st.get("last_project")) or chat_id in _last_project
+    state = dialog.provider_state(data_dir=dd)
+    standing = dialog.load_standing(dd / "prefs")
+    if dialog.has_pending(dd, chat_id):
+        ap = dialog.consume(dd, chat_id, text)
+        if ap:
+            # approval is consumed. Activation of the provider call is a separate
+            # gated step (spend gates still apply); report truthfully.
+            if state.get(ap["provider"]):
+                return ("run", ap["instruction"], ap["provider"])
+            if ap.get("queued") and state.get("claude_queueable"):
+                from . import queue
+                video = st.get("pending_video") or (str(_pending_video[chat_id]) if chat_id in _pending_video else "")
+                project = st.get("last_project") or (str(_last_project[chat_id]) if chat_id in _last_project else "")
+                use_video = bool(video and Path(video).exists())
+                jid = queue.enqueue(dd, chat_id, ap["instruction"], ap["provider"],
+                                    video=video if use_video else None, project=None if use_video else project,
+                                    approval={"yes_text": text, "yes_telegram_message_id": msg_id, "at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(), "proposal": ap})
+                if use_video:
+                    _pending_video.pop(chat_id, None); _save_chat_state(chat_id, pending="")
+                return f"אושר. הוצאתי לתור ({jid}). אתחיל כשהאימות המפוקח יסתיים ואשלח לך את התוצאה כאן."
+            return "קיבלתי את האישור, אבל הספק לא מופעל בשרת כרגע, אז לא בוצע דבר ולא חויב דבר."
+        return "ביטלתי את ההצעה. לא בוצע שום דבר בתשלום."
+    kind = dialog.classify(text, has_video, has_project)
+    if kind in ("yes", "no"):
+        return "אין כרגע הצעה ממתינה לאישור, אז לא עשיתי כלום. כתוב מה לעשות עם הסרטון."
+    if kind == "standing":
+        upd = dialog.parse_standing(text)
+        cur = dialog.save_standing(dd / "prefs", upd, Store(dd))
+        return dialog.ack_standing(upd, cur)
+    if kind in ("status", "capabilities", "greeting", "show_standing"):
+        return dialog.small_talk(kind, state, standing)
+    if kind == "plan":
+        return dialog.plan_text(text, state)
+    if kind == "chat" and not (has_video or has_project):
+        return None  # falls through to the existing free-form handler
+    if kind == "edit":
+        d = dialog.dispatch(dialog.apply_standing(text, standing), state)
+        if d["provider"] is None:
+            return dialog.explain_unsupported(text)
+        if d["needs_approval"]:
+            return dialog.propose(dd, chat_id, d["provider"], text, d["est_usd"], queued=bool(d.get("queued")))
+    return None
+
+def _done_caption(result: dict) -> str:
+    from . import dialog, conversation as convo
+    f = result.get("fulfillment") or {}
+    t = dialog.fulfillment_text(f) if f else ""
+    return (t + " " + convo.DONE_CAPTION).strip() if t else convo.DONE_CAPTION
+
 async def handle_telegram_event(ev: dict) -> dict:
     """Shared Telegram logic for webhook and polling modes. Pairing: video then
     instruction; a later instruction revises the last project in the same chat."""
@@ -91,8 +150,10 @@ async def handle_telegram_event(ev: dict) -> dict:
     from .telegram import TelegramClient
     tg = TelegramClient()
     chat_id = str(ev["chat_id"])
-    if settings.telegram_editor_chat_id and chat_id != settings.telegram_editor_chat_id:
-        return {"ignored": "not the editor chat"}
+    from .telegram import is_authorized, log_denied
+    if not is_authorized(ev):
+        log_denied(ev)
+        return {"ignored": "not authorized"}
     if ev.get("media") == "video":
         dest = Path(settings.data_dir) / "inbox" / f"tg-{ev['message_id']}.mp4"
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -106,6 +167,22 @@ async def handle_telegram_event(ev: dict) -> dict:
         if settings.telegram_ready:
             await tg.send_text(chat_id, convo.HELP)
         return {"sent": "help"}
+    if ev.get("text") and ev.get("media") is None:
+        from . import dialog
+        from .store import Store
+        _pre = _dialog_reply(chat_id, ev["text"], ev.get("message_id"))
+        if isinstance(_pre, tuple):  # one-shot approval consumed: run the approved instruction
+            ev = {**ev, "text": _pre[1], "provider": _pre[2]}
+            _pre = None
+            if settings.telegram_ready:
+                await tg.send_text(chat_id, "אושר, מריץ פעם אחת.")
+            _approved_run = True
+        else:
+            _approved_run = False
+        if _pre is not None:
+            if settings.telegram_ready:
+                await tg.send_text(chat_id, _pre)
+            return {"dialog": True}
     if ev.get("media") == "audio" or ev.get("text"):
         video = _pending_video.pop(chat_id, None)
         if not video:
@@ -150,8 +227,8 @@ async def telegram_webhook(req: Request):
     import os
     from .telegram import parse_update
     expected = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
-    if expected and req.headers.get("x-telegram-bot-api-secret-token", "") != expected:
-        return {"ignored": "bad secret"}
+    if not expected or req.headers.get("x-telegram-bot-api-secret-token", "") != expected:
+        return {"ignored": "bad secret"}  # fail closed: no secret configured = webhook off
     payload = await req.json()
     ev = parse_update(payload)
     if not ev:
@@ -190,16 +267,18 @@ async def _process_tg(chat_id: str, video: Path, ev: dict):
             await tg.download_file(ev["file_id"], voice)
             from .transcribe import transcribe
             instruction = transcribe(voice, settings.whisper_model, settings.whisper_compute).text
+        from . import dialog as _dl
+        instruction = _dl.apply_standing(instruction, _dl.load_standing(Path(settings.data_dir) / "prefs"))
         if settings.telegram_ready:
             await tg.send_text(chat_id, convo.WORKING)
-        result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir), None, _tg_progress(chat_id))
+        result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir), None, _tg_progress(chat_id), ev.get("provider", "offline"))
         _last_project[chat_id] = result["project"]
         _save_chat_state(chat_id, last_project=str(result["project"]))
         if settings.telegram_ready:
             if result["qc_passed"]:
                 out = Path(result["output"])
                 big = out.stat().st_size > 45 * 1024 * 1024  # cloud sendVideo caps at 50MB
-                await tg.send_video(chat_id, out, caption=convo.DONE_CAPTION, as_document=big)
+                await tg.send_video(chat_id, out, caption=_done_caption(result), as_document=big)
             else:
                 await tg.send_text(chat_id, convo.QC_FAILED.format(failures="; ".join(result["failures"][:3])))
         journal.write(job_id, "done" if result["qc_passed"] else "qc_failed")
@@ -208,7 +287,8 @@ async def _process_tg(chat_id: str, video: Path, ev: dict):
         if isinstance(e, UnsupportedInstruction):
             journal.write(job_id, "unsupported", {"instruction": str(e)[:120]})
             if settings.telegram_ready:
-                await tg.send_text(chat_id, convo.UNSUPPORTED)
+                from . import dialog as _dl2
+                await tg.send_text(chat_id, _dl2.explain_unsupported(instruction) + " " + convo.UNSUPPORTED)
             return
         journal.write(job_id, "failed", {"error": str(e)[:300]})
         if settings.telegram_ready:
@@ -255,14 +335,16 @@ async def _process_tg_revision(chat_id: str, project_dir: Path, ev: dict):
             await tg.download_file(ev["file_id"], voice)
             from .transcribe import transcribe
             instruction = transcribe(voice, settings.whisper_model, settings.whisper_compute).text
+        from . import dialog as _dl
+        instruction = _dl.apply_standing(instruction, _dl.load_standing(Path(settings.data_dir) / "prefs"))
         if settings.telegram_ready:
             await tg.send_text(chat_id, convo.REVISION_START)
-        result = await asyncio.to_thread(run_edit_revision, project_dir, instruction, Path(settings.data_dir))
+        result = await asyncio.to_thread(run_edit_revision, project_dir, instruction, Path(settings.data_dir), ev.get("provider", "offline"))
         if settings.telegram_ready:
             if result["qc_passed"]:
                 out = Path(result["output"])
                 big = out.stat().st_size > 45 * 1024 * 1024
-                await tg.send_video(chat_id, out, caption=convo.DONE_CAPTION, as_document=big)
+                await tg.send_video(chat_id, out, caption=_done_caption(result), as_document=big)
             else:
                 await tg.send_text(chat_id, convo.QC_FAILED.format(failures="; ".join(result["failures"][:3])))
         journal.write(job_id, "done" if result["qc_passed"] else "qc_failed")
@@ -271,7 +353,8 @@ async def _process_tg_revision(chat_id: str, project_dir: Path, ev: dict):
         if isinstance(e, UnsupportedInstruction):
             journal.write(job_id, "unsupported", {"instruction": str(e)[:120]})
             if settings.telegram_ready:
-                await tg.send_text(chat_id, convo.UNSUPPORTED)
+                from . import dialog as _dl2
+                await tg.send_text(chat_id, _dl2.explain_unsupported(instruction) + " " + convo.UNSUPPORTED)
             return
         journal.write(job_id, "failed", {"error": str(e)[:300]})
         if settings.telegram_ready:

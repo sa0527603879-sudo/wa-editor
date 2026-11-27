@@ -10,7 +10,7 @@ from .library import Library
 
 PLANNER_SYSTEM = """You are the planning brain of a video editor. Output ONLY a JSON object for this schema:
 {segments:[{source_start,source_end,speed?}], captions:[{start,end,text,style?}], overlays:[{start,end,text,position?}], audio:{music_id?,music_gain_db?,sfx:[{sfx_id,at,gain_db?}]}}
-Rules: Hebrew captions are phrase-level (a full stable sentence or phrase per caption, never single jumping words). Overlays are short labels. Pick music_id/sfx_id only from the provided library manifest ids. When scene_cuts_seconds are provided, place overlay start times exactly on the nearest cut so graphics enter on scene changes. Never invent text the user did not say. Cut timestamps must stay inside the source duration you are given."""
+Rules: Hebrew captions are phrase-level (a full stable sentence or phrase per caption, never single jumping words). Each caption may carry optional "animate": "pop" and "emphasis": one word copied exactly from that caption text, but ONLY when the user explicitly asked for animated captions or emphasized words; never invent a caption style name (omit style). Overlays are short labels and only when the user asked for on-screen labels/titles; overlay position must be exactly one of top-right, top-left, center, bottom, lower-third. Pick music_id/sfx_id only from the provided library manifest ids. When scene_cuts_seconds are provided, place overlay start times exactly on the nearest cut so graphics enter on scene changes. Never invent text the user did not say. Cut timestamps must stay inside the source duration you are given."""
 
 PHRASE_MAX = 60  # chars per caption phrase; longer segments are split with proportional timing
 
@@ -208,6 +208,8 @@ def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
 CLAUDE_MAX_OUTPUT_TOKENS = 4096
 GEMINI_MAX_OUTPUT_TOKENS = 4096  # includes thinking tokens; the reservation uses this
 
+_OVERLAY_WORDS = ("כותרת", "תווית", "לייבל", "טקסט על המסך", "גרפיקה", "overlay", "title", "label", "תוויות")
+_EMPHASIS_WORDS = ("תדגיש", "הדגש", "הדגשה", "emphasi")
 _SFX_WORDS = ("אפקט", "אפקטים", "סאונד", "צליל", "sfx", "sound effect")
 
 
@@ -228,12 +230,74 @@ def enforce_intent(edl, instruction: str, recipe=None, source_duration: float = 
         edl.audio.music_id = None
     if not any(w in ins.lower() for w in _SFX_WORDS):
         edl.audio.sfx = []
+    # unrequested labels/overlays are model drift, same as unrequested music
+    if not any(w in ins.lower() for w in _OVERLAY_WORDS):
+        edl.overlays = []
+    # emphasis/animation only on request; an emphasis word must literally occur in its caption
+    asked_anim = any(w in ins.lower() for w in _ANIM_WORDS + _EMPHASIS_WORDS)
+    asked_emph = any(w in ins.lower() for w in _EMPHASIS_WORDS) or any(w in ins.lower() for w in _ANIM_WORDS)
+    for c in edl.captions:
+        if not asked_anim:
+            c.animate = None
+        if not asked_emph or (c.emphasis and c.emphasis not in c.text):
+            c.emphasis = None
+        if c.emphasis and not c.animate:
+            c.animate = "pop"
+    edl.zooms = [] if not any(w in ins.lower() for w in _ZOOM_WORDS) else edl.zooms
     # caption/music-only requests keep the full source: the model may not trim
     # (seen: 0.3s trailing cut on a caption-only proof)
     if source_duration and not _cut_requested(ins) and any(w in ins for w in _CAPTION_WORDS + _MUSIC_WORDS):
         edl.segments = [Segment(source_start=0.0, source_end=float(source_duration), speed=1.0)]
     return edl
 
+
+import threading as _threading
+_META = _threading.local()  # per-thread side channel: raw model text + dropped items of the last plan()
+
+_POS_ALIASES = {"top": "top-left", "top-center": "top-left", "upper": "top-left", "bottom-center": "bottom",
+                "bottom-left": "bottom", "bottom-right": "bottom", "middle": "center",
+                "lower third": "lower-third", "lowerthird": "lower-third"}
+
+def _lenient_edl(project_id: str, d: dict):
+    """Model output is untrusted data: normalize known aliases, then validate
+    item by item. Invalid optional items (a caption, an overlay) are dropped and
+    COUNTED, never silently invented; an unusable segment list is a hard error."""
+    from pydantic import ValidationError
+    from .edl import Caption, Overlay, Zoom, AudioPlan
+    d = dict(d); d["project_id"] = project_id
+    from .captions import caption_style
+    for c in d.get("captions") or []:
+        if isinstance(c, dict) and "style" in c and caption_style(c["style"]) != c["style"]:
+            c["style"] = caption_style(c["style"])
+    for o in d.get("overlays") or []:
+        if isinstance(o, dict) and o.get("position") in _POS_ALIASES:
+            o["position"] = _POS_ALIASES[o["position"]]
+    try:
+        return EditDecisionList(**d), []
+    except ValidationError:
+        pass
+    dropped = []
+    def keep(items, model, name):
+        ok = []
+        for it in items or []:
+            try:
+                m_ = model(**it)
+                if name == "segment" and m_.source_end <= m_.source_start:
+                    raise ValueError("bad segment")
+                ok.append(it)
+            except Exception:
+                dropped.append(name)
+        return ok
+    d["segments"] = keep(d.get("segments"), Segment, "segment")
+    for key, model in (("captions", Caption), ("overlays", Overlay), ("zooms", Zoom)):
+        d[key] = keep(d.get(key), model, key)
+    a = d.get("audio") or {}
+    try:
+        AudioPlan(**a)
+    except Exception:
+        dropped.append("audio"); a = {}
+    d["audio"] = a
+    return EditDecisionList(**d), dropped
 
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
@@ -262,8 +326,14 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
                              "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
         r.raise_for_status()
         body = r.json()
-        text = body["content"][0]["text"]
-        usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
+        blocks = body.get("content") or []
+        text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+        usage = body.get("usage")  # real dollars come from this, even when the text is unusable
+        if not text.strip():
+            err = RuntimeError("claude returned no text block: types=%s stop_reason=%s usage=%s" % (
+                [b.get("type") for b in blocks], body.get("stop_reason"), usage))
+            err.usage = usage
+            raise err  # {input_tokens, output_tokens} — real dollars come from this
     else:
         import os
         if os.getenv("GEMINI_VERIFIED_FREE") != "1" and os.getenv("GEMINI_PAID_APPROVED") != "1":
@@ -283,7 +353,8 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
     if not m:
         raise RuntimeError("planner returned no JSON")
     # our project_id wins even if the model echoes one back
-    edl = EditDecisionList(**{**json.loads(m.group(0)), "project_id": project_id})
+    edl, dropped = _lenient_edl(project_id, json.loads(m.group(0)))
+    _META.last = {"dropped": dropped, "raw": text}
     edl = enforce_intent(edl, instruction, recipe, source_duration)
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)

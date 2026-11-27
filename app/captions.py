@@ -26,6 +26,15 @@ Style: lower-third,Noto Sans,44,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
+KNOWN_STYLES = set(re.findall(r"^Style: ([\w-]+),", HEADER, re.M))
+CAPTION_STYLE_DEFAULT = "phrase"
+
+def caption_style(name: str) -> str:
+    """A caption may only use a style the ASS header defines. An unknown name
+    (a model invented "bold") would make libass fall back to a tiny default
+    font at the bottom edge: never pass it through."""
+    return name if name in KNOWN_STYLES and not name.startswith("overlay") and name != "lower-third" else CAPTION_STYLE_DEFAULT
+
 def _ts(t: float) -> str:
     if t < 0:
         t = 0.0
@@ -92,7 +101,7 @@ def _animate_caption(text: str, c) -> str:
 def build_ass(edl: EditDecisionList, out_path: Path) -> Path:
     lines = [HEADER.format(w=edl.target_width, h=edl.target_height)]
     for c in sorted(edl.captions, key=lambda x: x.start):
-        lines.append(f"Dialogue: 0,{_ts(c.start)},{_ts(c.end)},{c.style},,0,0,0,,{_animate_caption(_wrap(_clean(c.text)), c)}\n")
+        lines.append(f"Dialogue: 0,{_ts(c.start)},{_ts(c.end)},{caption_style(c.style)},,0,0,0,,{_animate_caption(_wrap(_clean(c.text)), c)}\n")
     for o in sorted(edl.overlays, key=lambda x: x.start):
         style = OVERLAY_STYLE[o.position]
         txt = _clean(o.text)
@@ -103,5 +112,8 @@ def build_ass(edl: EditDecisionList, out_path: Path) -> Path:
         elif o.animate:
             txt = "{\\fad(180,220)\\t(0,180,\\fscx112\\fscy112)\\t(180,320,\\fscx100\\fscy100)}" + txt
         lines.append(f"Dialogue: 1,{_ts(o.start)},{_ts(o.end)},{style},,0,0,0,,{txt}\n")
+    used = set(re.findall(r"^Dialogue: \d+,[^,]*,[^,]*,([^,]+),", "".join(lines), re.M))
+    if not used <= KNOWN_STYLES:
+        raise RuntimeError(f"ASS uses undefined styles: {sorted(used - KNOWN_STYLES)}")
     out_path.write_text("".join(lines), encoding="utf-8")
     return out_path

@@ -80,7 +80,11 @@ def parse_update(payload: dict):
     message_id = msg.get("message_id")
     if chat_id is None or message_id is None:
         return None
-    base = {"chat_id": chat_id, "message_id": str(message_id)}
+    base = {"chat_id": chat_id, "message_id": str(message_id),
+            "chat_type": msg.get("chat", {}).get("type", ""),
+            "sender_id": (msg.get("from") or {}).get("id"),
+            "sender_is_bot": bool((msg.get("from") or {}).get("is_bot", False)),
+            "forwarded": any(k in msg for k in ("forward_origin", "forward_from", "forward_from_chat"))}
     if "video" in msg:
         return {**base, "media": "video", "file_id": msg["video"]["file_id"]}
     doc = msg.get("document")
@@ -93,3 +97,28 @@ def parse_update(payload: dict):
     if "text" in msg:
         return {**base, "media": None, "text": msg["text"]}
     return None
+
+
+def is_authorized(ev: dict) -> bool:
+    """Owner-only gate, FAIL CLOSED: the owner id must be configured, the chat
+    must be a private chat, and both the chat id and the sender id must equal
+    the owner. Groups, channels, other users and bots are all refused."""
+    owner = str(settings.telegram_editor_chat_id or "").strip()
+    if not owner:
+        return False
+    return (str(ev.get("chat_id")) == owner and str(ev.get("sender_id")) == owner
+            and ev.get("chat_type") == "private" and not ev.get("sender_is_bot"))
+
+
+def log_denied(ev: dict):
+    """Audit trail for refused updates: ids and kind only, never message content."""
+    import json, time
+    try:
+        p = Path(settings.data_dir) / "denied-telegram.jsonl"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "chat_id": ev.get("chat_id"),
+                                "chat_type": ev.get("chat_type"), "sender_id": ev.get("sender_id"),
+                                "kind": ev.get("media") or ("text" if "text" in ev else "other")}) + "\n")
+    except Exception:
+        pass

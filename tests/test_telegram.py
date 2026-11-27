@@ -30,7 +30,7 @@ def test_parse_video_message():
     from app.telegram import parse_update
     ev = parse_update({"message": {"message_id": 5, "chat": {"id": 42},
                                    "video": {"file_id": "F1", "mime_type": "video/mp4"}}})
-    assert ev == {"chat_id": 42, "message_id": "5", "media": "video", "file_id": "F1"}
+    assert {k: ev[k] for k in ("chat_id","message_id","media","file_id")} == {"chat_id": 42, "message_id": "5", "media": "video", "file_id": "F1"}
 
 def test_parse_video_document():
     from app.telegram import parse_update
@@ -52,7 +52,7 @@ def test_parse_voice():
 def test_parse_text():
     from app.telegram import parse_update
     ev = parse_update({"message": {"message_id": 8, "chat": {"id": 42}, "text": "ערוך לי"}})
-    assert ev == {"chat_id": 42, "message_id": "8", "media": None, "text": "ערוך לי"}
+    assert {k: ev[k] for k in ("chat_id","message_id","media","text")} == {"chat_id": 42, "message_id": "8", "media": None, "text": "ערוך לי"}
 
 def test_parse_ignores_edits_and_channels():
     from app.telegram import parse_update
