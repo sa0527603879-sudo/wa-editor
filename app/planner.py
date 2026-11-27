@@ -10,7 +10,7 @@ from .library import Library
 
 PLANNER_SYSTEM = """You are the planning brain of a video editor. Output ONLY a JSON object for this schema:
 {segments:[{source_start,source_end,speed?}], captions:[{start,end,text,style?}], overlays:[{start,end,text,position?}], audio:{music_id?,music_gain_db?,sfx:[{sfx_id,at,gain_db?}]}}
-Rules: Hebrew captions are phrase-level (a full stable sentence or phrase per caption, never single jumping words). Overlays are short labels. Pick music_id/sfx_id only from the provided library manifest ids. Never invent text the user did not say. Cut timestamps must stay inside the source duration you are given."""
+Rules: Hebrew captions are phrase-level (a full stable sentence or phrase per caption, never single jumping words). Overlays are short labels. Pick music_id/sfx_id only from the provided library manifest ids. When scene_cuts_seconds are provided, place overlay start times exactly on the nearest cut so graphics enter on scene changes. Never invent text the user did not say. Cut timestamps must stay inside the source duration you are given."""
 
 PHRASE_MAX = 60  # chars per caption phrase; longer segments are split with proportional timing
 
@@ -47,8 +47,16 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
                             segments=[Segment(source_start=0.0, source_end=dur)],
                             captions=captions, overlays=[], audio=audio)
 
+def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
+    """Snap a time to the nearest scene cut when one is close; else keep it."""
+    if not cuts:
+        return t
+    best = min(cuts, key=lambda c: abs(c - t))
+    return best if abs(best - t) <= max_dist else t
+
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
-         library: Library, api_key: str = "", model: str = "claude-sonnet-5-5") -> EditDecisionList:
+         library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
+         scene_cuts=None) -> EditDecisionList:
     if not api_key:
         return _offline_plan(project_id, source_duration, transcript, instruction, library), None
     manifest = json.dumps([{"id": m.id, "type": m.type, "tags": m.tags, "description": m.description}
@@ -57,6 +65,7 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         "project_id": project_id, "source_duration": source_duration,
         "instruction_from_user": instruction,
         "transcript": [{"start": s.start, "end": s.end, "text": s.text} for s in transcript.segments],
+        "scene_cuts_seconds": [round(c, 2) for c in (scene_cuts or [])],
         "library_manifest": json.loads(manifest)}, ensure_ascii=False)
     r = httpx.post("https://api.anthropic.com/v1/messages",
                    headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
@@ -69,4 +78,7 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
     if not m:
         raise RuntimeError("planner returned no JSON")
     usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
-    return EditDecisionList(project_id=project_id, **json.loads(m.group(0))), usage
+    edl = EditDecisionList(project_id=project_id, **json.loads(m.group(0)))
+    for o in edl.overlays:
+        o.start = _snap_to_cuts(o.start, scene_cuts)
+    return edl, usage

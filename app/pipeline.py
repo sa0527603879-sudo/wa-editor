@@ -36,13 +36,16 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
                      "segments": [{"start": s.start, "end": s.end, "text": s.text} for s in transcript.segments]})
 
     dur = probe_duration(src)
+    from .reference import detect_cuts
+    cuts = detect_cuts(src)
+    store.save_json(project, "scene_cuts.json", {"cuts": cuts})
     spend_info = None
     if settings.anthropic_key:
         from .spend import DollarSpendCap
         cap = DollarSpendCap(data_dir)
         cap.gate(settings.claude_model)
         edl, usage = plan(project.name, dur, transcript, instruction_text, library,
-                          api_key=settings.anthropic_key, model=settings.claude_model)
+                          api_key=settings.anthropic_key, model=settings.claude_model, scene_cuts=cuts)
         if usage:
             spend_info = {"usd": cap.record(settings.claude_model, usage.get("input_tokens", 0), usage.get("output_tokens", 0))}
     else:

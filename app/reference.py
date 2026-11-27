@@ -19,6 +19,13 @@ class StyleRecipe(BaseModel):
     notes: str = ""
     source: str = "offline"          # offline | gemini
 
+def detect_cuts(video: Path, scene_threshold: float = 0.3) -> List[float]:
+    """Return scene-cut timestamps (seconds) via ffmpeg scene-score analysis."""
+    r = subprocess.run(["ffmpeg", "-i", str(video),
+                        "-vf", f"select='gt(scene,{scene_threshold})',showinfo",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    return [float(m.group(1)) for m in re.finditer(r"pts_time:([\d.]+)", r.stderr)]
+
 def analyze_offline(video: Path, name: str) -> StyleRecipe:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                         "-of", "default=noprint_wrappers=1:nokey=1", str(video)], capture_output=True, text=True)
