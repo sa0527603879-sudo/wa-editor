@@ -77,19 +77,61 @@ _CAPTION_WORDS = ("כתוביות", "כתובית", "תרגום", "caption", "su
 _MUSIC_WORDS = ("מוזיקה", "מוסיקה", "שיר", "פסקול", "music")
 _NO_MUSIC_WORDS = ("בלי מוזיקה", "להסיר מוזיקה", "להוריד מוזיקה", "בלי שיר", "no music")
 
+_CLAUSE_SPLIT = re.compile(r"[,.;\n]| ואז | וגם ")
+_RANGE_RE = re.compile(r"(?:מהשניי[הה]|מ-|from\s+)\s*(\d+(?:\.\d+)?)\s*(?:עד(?:\s+השנייה)?|ל-?|to)\s*(\d+(?:\.\d+)?)")
+_BETWEEN_RE = re.compile(r"בין\s*(?:שנייה\s*)?(\d+(?:\.\d+)?)\s*ל-?\s*(\d+(?:\.\d+)?)")
+_LAST_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:השניות|שניות|שנ׳|שנ)\s*האחרונות")
+_FIRST_HALF = ("מחצית ראשונה", "החצי הראשון", "חצי ראשון")
+_SECOND_HALF = ("מחצית שנייה", "החצי השני", "חצי שני")
+_SPEED_RE = re.compile(r"(?:פי|מהירות)\s*(\d+(?:\.\d+)?)|x(\d+(?:\.\d+)?)")
+_DEAD_AIR_WORDS = ("שקטים", "דד-אייר", "dead air")
+
+def _clause_known(cl: str) -> bool:
+    """One instruction clause -> at least one deterministic operation?"""
+    if any(w in cl for w in _CAPTION_WORDS + _MUSIC_WORDS + _NO_MUSIC_WORDS):
+        return True
+    if any(w in cl for w in _DEAD_AIR_WORDS):
+        return True
+    if any(w in cl for w in _TRIM_WORDS) and _parse_trim_seconds(cl, 10**9):
+        return True
+    if any(w in cl for w in _TRIM_WORDS) and not re.search(r"\d", cl):
+        return True  # bare 'קצר' -> dead-air speech cut
+    if _RANGE_RE.search(cl) or _BETWEEN_RE.search(cl) or _LAST_RE.search(cl):
+        return True
+    if any(w in cl for w in _FIRST_HALF + _SECOND_HALF):
+        return True
+    if _SPEED_RE.search(cl):
+        return True
+    return False
+
 def _instruction_supported(instruction: str) -> bool:
     t = (instruction or "").strip()
     if not t:
         return True  # no instruction: default captioned pass-through
-    if any(w in t for w in _CAPTION_WORDS + _MUSIC_WORDS + _NO_MUSIC_WORDS):
-        return True
-    if any(w in t for w in _TRIM_WORDS) and _parse_trim_seconds(t, 10**9):
-        return True
-    return False
+    clauses = [c.strip() for c in _CLAUSE_SPLIT.split(t) if c.strip()]
+    return bool(clauses) and all(_clause_known(c) for c in clauses)
 
 def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
                   library: Library, recipe=None) -> EditDecisionList:
     dur = max(source_duration, 1.0)
+    # multi-clause grammar: explicit kept intervals (range / last-N / halves)
+    clauses = [c.strip() for c in _CLAUSE_SPLIT.split(instruction or "") if c.strip()]
+    intervals = []
+    speed = 1.0
+    for cl in clauses:
+        m = _RANGE_RE.search(cl) or _BETWEEN_RE.search(cl)
+        if m:
+            intervals.append((float(m.group(1)), float(m.group(2))))
+        m = _LAST_RE.search(cl)
+        if m:
+            intervals.append((max(0.0, dur - float(m.group(1))), dur))
+        if any(w in cl for w in _FIRST_HALF):
+            intervals.append((0.0, dur / 2))
+        if any(w in cl for w in _SECOND_HALF):
+            intervals.append((dur / 2, dur))
+        m = _SPEED_RE.search(cl)
+        if m:
+            speed = float(m.group(1) or m.group(2))
     trim_to = _parse_trim_seconds(instruction, dur)
     if trim_to:
         dur = trim_to
@@ -100,16 +142,40 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
             continue  # nothing to caption at/after the trim point
         for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip(), phrase_max):
             captions.append(Caption(start=st, end=en, text=txt))
-    shorten_requested = bool(trim_to) or any(w in (instruction or "") for w in _TRIM_WORDS + ("שקטים", "דד-אייר", "dead air"))
+    deadair_requested = any(w in (instruction or "") for w in _DEAD_AIR_WORDS)
+    bare_trim = any(w in (instruction or "") for w in _TRIM_WORDS) and not trim_to and not intervals
+    shorten_requested = bool(trim_to) or deadair_requested or bare_trim
     style_autocut = bool(getattr(recipe, "auto_cut_silence", False))
-    if shorten_requested or style_autocut:
-        segments = [Segment(source_start=st, source_end=en) for st, en in _speech_segments(transcript, dur)]
+    if intervals:
+        # explicit kept ranges, clamped/merged; dead-air words intersect them with speech
+        spans = sorted((max(0.0, a), min(dur, b)) for a, b in intervals if b > a and a < dur)
+        spans = [(a, b) for a, b in spans if b > a]
+        merged = []
+        for a, b in spans:
+            if merged and a <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+            else:
+                merged.append((a, b))
+        if deadair_requested or style_autocut:
+            speech = _speech_segments(transcript, dur)
+            cut = []
+            for a, b in merged:
+                for sa, sb in speech:
+                    lo, hi = max(a, sa), min(b, sb)
+                    if hi > lo:
+                        cut.append((lo, hi))
+            merged = cut
+        if not merged:
+            merged = [(0.0, dur)]
+        segments = [Segment(source_start=a, source_end=b, speed=speed) for a, b in merged]
+    elif shorten_requested or style_autocut:
+        segments = [Segment(source_start=st, source_end=en, speed=speed) for st, en in _speech_segments(transcript, dur)]
         if not segments:
-            segments = [Segment(source_start=0.0, source_end=dur)]
+            segments = [Segment(source_start=0.0, source_end=dur, speed=speed)]
     else:
         # preserve the full source: an isolated captions/music request must not
         # silently shorten the video (same intent-preservation rule as music)
-        segments = [Segment(source_start=0.0, source_end=dur)]
+        segments = [Segment(source_start=0.0, source_end=dur, speed=speed)]
     wants_music = any(w in (instruction or "") for w in _MUSIC_WORDS) and not any(w in (instruction or "") for w in _NO_MUSIC_WORDS)
     mood = list(getattr(recipe, "music_mood_tags", None) or [])
     music = None

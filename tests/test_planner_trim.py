@@ -1,4 +1,4 @@
-from app.planner import _parse_trim_seconds, _offline_plan
+from app.planner import _parse_trim_seconds, _offline_plan, _instruction_supported
 from app.transcribe import Transcript
 from app.library import Library
 
@@ -58,3 +58,46 @@ def test_trim_past_last_speech_region_ok(tmp_path):
     edl = _offline_plan("p7", 14.8, tr, "תחתוך ל-5 השניות הראשונות", lib)
     assert all(seg.source_end > seg.source_start for seg in edl.segments)
     assert max(seg.source_end for seg in edl.segments) <= 5.0
+
+def _mk(tmp, instruction, dur=14.8, segs=None):
+    from pathlib import Path
+    from app.transcribe import Segment as TSeg
+    lib = Library(Path(__file__).parent.parent / "library")
+    tr = Transcript(language="he", segments=[TSeg(start=a, end=b, text=t) for a, b, t in (segs or [])])
+    return _offline_plan("gx", dur, tr, instruction, lib)
+
+def test_range_selection(tmp_path):
+    edl = _mk(tmp_path, "תחתוך מהשנייה 2 עד 6")
+    assert [(s.source_start, s.source_end) for s in edl.segments] == [(2.0, 6.0)]
+
+def test_last_n_seconds(tmp_path):
+    edl = _mk(tmp_path, "תשאיר את 4 השניות האחרונות")
+    assert abs(edl.segments[0].source_start - 10.8) < 0.01 and abs(edl.segments[0].source_end - 14.8) < 0.01
+
+def test_compound_trim_and_captions(tmp_path):
+    edl = _mk(tmp_path, "תחתוך ל-10 השניות הראשונות, תוסיף כתוביות", segs=[(1.0, 3.0, "משפט")])
+    assert max(s.source_end for s in edl.segments) <= 10.0
+    assert len(edl.captions) >= 1
+
+def test_multi_range_two_clips(tmp_path):
+    edl = _mk(tmp_path, "תחתוך מ-2 עד 4 ואז מ-8 עד 10")
+    assert [(s.source_start, s.source_end) for s in edl.segments] == [(2.0, 4.0), (8.0, 10.0)]
+
+def test_speed(tmp_path):
+    edl = _mk(tmp_path, "תעשה מהירות פי 2")
+    assert all(s.speed == 2.0 for s in edl.segments)
+
+def test_first_half(tmp_path):
+    edl = _mk(tmp_path, "תשאיר את החצי הראשון")
+    assert abs(edl.segments[0].source_end - 7.4) < 0.01
+
+def test_unsupported_clause_rejected(tmp_path):
+    assert not _instruction_supported("תוסיף כתוביות, תעשה אפקט מגניב")
+    try:
+        _mk(tmp_path, "תוסיף כתוביות, תעשה אפקט מגניב")
+        assert False, "should raise"
+    except Exception:
+        pass
+
+def test_supported_compound_accepted(tmp_path):
+    assert _instruction_supported("תחתוך ל-10 השניות הראשונות, תוסיף כתוביות, תשים מוזיקה")
