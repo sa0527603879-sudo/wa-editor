@@ -33,6 +33,20 @@ def _split_segment(start: float, end: float, text: str):
         out.append((t, t + dt, c)); t += dt
     return out
 
+def _speech_segments(transcript: Transcript, dur: float, pad: float = 0.35, merge_gap: float = 0.8):
+    """Cut the source down to padded speech regions, merging near-adjacent ones.
+    Dead air between spoken phrases is removed: the first real editorial cut."""
+    regions = []
+    for s in transcript.segments:
+        if not s.text.strip():
+            continue
+        st, en = max(0.0, s.start - pad), min(dur, s.end + pad)
+        if regions and st - regions[-1][1] <= merge_gap:
+            regions[-1][1] = max(regions[-1][1], en)
+        else:
+            regions.append([st, en])
+    return regions
+
 def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str, library: Library) -> EditDecisionList:
     dur = max(source_duration, 1.0)
     captions = []
@@ -41,11 +55,14 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
             continue
         for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip()):
             captions.append(Caption(start=st, end=en, text=txt))
+    segments = [Segment(source_start=st, source_end=en) for st, en in _speech_segments(transcript, dur)]
+    if not segments:
+        segments = [Segment(source_start=0.0, source_end=dur)]
     music = library.pick_music(["background", "chill"])
     audio = AudioPlan(music_id=music.id if music else None)
     return EditDecisionList(project_id=project_id,
-                            segments=[Segment(source_start=0.0, source_end=dur)],
-                            captions=captions, overlays=[], audio=audio)
+                            segments=segments,
+                            captions=captions, overlays=[], audio=audio).remap_to_output()
 
 def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
     """Snap a time to the nearest scene cut when one is close; else keep it."""
@@ -81,4 +98,4 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
     edl = EditDecisionList(project_id=project_id, **json.loads(m.group(0)))
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)
-    return edl, usage
+    return edl.remap_to_output(), usage

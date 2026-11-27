@@ -60,3 +60,30 @@ class EditDecisionList(BaseModel):
     @property
     def expected_duration(self) -> float:
         return sum((s.source_end - s.source_start) / s.speed for s in self.segments)
+
+    def source_to_output(self, t: float):
+        """Map a source-time to output-time across cut/speed segments; None if
+        the time falls in a removed region."""
+        acc = 0.0
+        for s in self.segments:
+            if s.source_start <= t <= s.source_end:
+                return acc + (t - s.source_start) / s.speed
+            acc += (s.source_end - s.source_start) / s.speed
+        return None
+
+    def remap_to_output(self):
+        """Rewrite caption/overlay/sfx times from source-time to output-time.
+        Items landing fully inside removed regions are dropped."""
+        def remap(items):
+            kept = []
+            for it in items:
+                st, en = self.source_to_output(it.start), self.source_to_output(it.end)
+                if st is None or en is None or en <= st:
+                    continue
+                it.start, it.end = st, en
+                kept.append(it)
+            return kept
+        self.captions = remap(self.captions)
+        self.overlays = remap(self.overlays)
+        self.audio.sfx = [x for x in self.audio.sfx if (m := self.source_to_output(x.at)) is not None and not setattr(x, "at", m)]
+        return self

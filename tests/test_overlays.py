@@ -32,3 +32,22 @@ def test_detect_cuts_real(tmp_path):
                    capture_output=True, check=True)
     cuts = detect_cuts(v)
     assert len(cuts) >= 1 and abs(cuts[0] - 2.0) < 0.5
+
+def test_remap_to_output():
+    from app.edl import EditDecisionList, Segment, Caption
+    # keep 0-5 and 10-15; source 6 is removed, source 12 -> output 7
+    edl = EditDecisionList(project_id="t",
+        segments=[Segment(source_start=0, source_end=5), Segment(source_start=10, source_end=15)],
+        captions=[Caption(start=1, end=3, text="a"), Caption(start=6, end=8, text="removed"),
+                  Caption(start=12, end=14, text="b")])
+    edl.remap_to_output()
+    assert [(c.start, c.end, c.text) for c in edl.captions] == [(1, 3, "a"), (7, 9, "b")]
+
+def test_remap_speed():
+    from app.edl import EditDecisionList, Segment, Caption
+    edl = EditDecisionList(project_id="t",
+        segments=[Segment(source_start=0, source_end=10, speed=2.0)],
+        captions=[Caption(start=2, end=4, text="a")])
+    edl.remap_to_output()
+    assert edl.captions[0].start == 1 and edl.captions[0].end == 2
+    assert edl.expected_duration == 5
