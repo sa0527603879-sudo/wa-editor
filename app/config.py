@@ -9,6 +9,7 @@ class Settings:
     greenapi_api_url: str = field(default_factory=lambda: os.getenv("GREENAPI_API_URL", "https://api.green-api.com"))
     anthropic_key: str = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", ""))
     gemini_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3.8-flash"))
     whisper_model: str = field(default_factory=lambda: os.getenv("WHISPER_MODEL", "ivrit-ai/whisper-large-v3-ct2"))
     whisper_compute: str = field(default_factory=lambda: os.getenv("WHISPER_COMPUTE", "int8"))
     editor_chat_id: str = field(default_factory=lambda: os.getenv("EDITOR_CHAT_ID", ""))

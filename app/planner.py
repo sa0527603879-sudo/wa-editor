@@ -85,6 +85,7 @@ _FIRST_HALF = ("מחצית ראשונה", "החצי הראשון", "חצי רא�
 _SECOND_HALF = ("מחצית שנייה", "החצי השני", "חצי שני")
 _SPEED_RE = re.compile(r"(?:פי|מהירות)\s*(\d+(?:\.\d+)?)|x(\d+(?:\.\d+)?)")
 _DEAD_AIR_WORDS = ("שקטים", "דד-אייר", "dead air")
+_STYLE_APPLY_WORDS = ("בסגנון", "כמו הסגנון", "הסגנון שלמדת", "בסטייל של", "apply the style")
 
 def _clause_known(cl: str) -> bool:
     """One instruction clause -> at least one deterministic operation?"""
@@ -99,6 +100,8 @@ def _clause_known(cl: str) -> bool:
     if _RANGE_RE.search(cl) or _BETWEEN_RE.search(cl) or _LAST_RE.search(cl):
         return True
     if any(w in cl for w in _FIRST_HALF + _SECOND_HALF):
+        return True
+    if any(w in cl for w in _STYLE_APPLY_WORDS):
         return True
     if _SPEED_RE.search(cl):
         return True
@@ -145,7 +148,10 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
     deadair_requested = any(w in (instruction or "") for w in _DEAD_AIR_WORDS)
     bare_trim = any(w in (instruction or "") for w in _TRIM_WORDS) and not trim_to and not intervals
     shorten_requested = bool(trim_to) or deadair_requested or bare_trim
-    style_autocut = bool(getattr(recipe, "auto_cut_silence", False))
+    style_apply = any(w in (instruction or "") for w in _STYLE_APPLY_WORDS)
+    # learned-style dead-air cutting fires ONLY when the user explicitly asks to
+    # apply the learned style — never implicitly on a caption-only/trim request
+    style_autocut = bool(getattr(recipe, "auto_cut_silence", False)) and style_apply
     if intervals:
         # explicit kept ranges, clamped/merged; dead-air words intersect them with speech
         spans = sorted((max(0.0, a), min(dur, b)) for a, b in intervals if b > a and a < dur)
@@ -195,8 +201,8 @@ def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
 
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
-         scene_cuts=None, recipe=None) -> EditDecisionList:
-    if not api_key:
+         scene_cuts=None, recipe=None, gemini_key: str = "", gemini_model: str = "gemini-2.5-flash") -> EditDecisionList:
+    if not api_key and not gemini_key:
         if not _instruction_supported(instruction):
             raise UnsupportedInstruction(instruction[:120])
         return _offline_plan(project_id, source_duration, transcript, instruction, library, recipe), None
@@ -209,17 +215,32 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         "scene_cuts_seconds": [round(c, 2) for c in (scene_cuts or [])],
         "style_recipe": json.loads(recipe.model_dump_json()) if recipe else None,
         "library_manifest": json.loads(manifest)}, ensure_ascii=False)
-    r = httpx.post("https://api.anthropic.com/v1/messages",
-                   headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                   json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
-                         "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
-    r.raise_for_status()
-    body = r.json()
-    text = body["content"][0]["text"]
+    if api_key:
+        r = httpx.post("https://api.anthropic.com/v1/messages",
+                       headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                       json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
+                             "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
+        r.raise_for_status()
+        body = r.json()
+        text = body["content"][0]["text"]
+        usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
+    else:
+        import os
+        if os.getenv("GEMINI_VERIFIED_FREE") != "1":
+            raise RuntimeError("Gemini billing tier unverified; planner is fail-closed")
+        r = httpx.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent?key={gemini_key}",
+            json={"system_instruction": {"parts": [{"text": PLANNER_SYSTEM}]},
+                  "contents": [{"parts": [{"text": user_msg}]}]}, timeout=120)
+        r.raise_for_status()
+        body = r.json()
+        text = body["candidates"][0]["content"]["parts"][0]["text"]
+        um = body.get("usageMetadata", {})
+        usage = {"input_tokens": um.get("promptTokenCount", 0),
+                 "output_tokens": um.get("candidatesTokenCount", 0)}
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise RuntimeError("planner returned no JSON")
-    usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
     edl = EditDecisionList(project_id=project_id, **json.loads(m.group(0)))
     for o in edl.overlays:
         o.start = _snap_to_cuts(o.start, scene_cuts)

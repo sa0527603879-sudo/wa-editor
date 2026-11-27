@@ -44,3 +44,17 @@ def test_fast_pacing_enables_style_autocut():
     from app.reference import StyleRecipe
     r = StyleRecipe(name="x", pacing="fast", auto_cut_silence=True)
     assert r.auto_cut_silence is True
+
+def test_learn_preserves_history(tmp_path):
+    from app.reference import learn_reference_offline
+    learn_reference_offline(SAMPLE, tmp_path, "default")
+    learn_reference_offline(SAMPLE, tmp_path, "default")
+    hist = list((tmp_path / "style-templates" / "history").glob("default-*.json"))
+    assert len(hist) == 1
+
+def test_offline_recipe_no_derived_autocut():
+    from app.reference import analyze_offline
+    r = analyze_offline(SAMPLE, "y")
+    assert r.auto_cut_silence is False
+    assert r.music_mood_tags == []
+    assert r.overlay_density == "unknown"

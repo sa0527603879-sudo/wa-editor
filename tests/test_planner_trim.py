@@ -109,3 +109,20 @@ def test_partial_caption_clipped_not_dropped(tmp_path):
     # first caption clipped to kept part of speech: output-time starts at 0
     assert abs(edl.captions[0].start - 0.0) < 0.01
     assert abs(edl.captions[0].end - 1.0) < 0.01
+
+class _Recipe:
+    pacing = "fast"
+    auto_cut_silence = True
+    music_mood_tags = []
+
+def test_style_autocut_only_on_explicit_apply(tmp_path):
+    from pathlib import Path
+    from app.transcribe import Segment as TSeg
+    lib = Library(Path(__file__).parent.parent / "library")
+    tr = Transcript(language="he", segments=[TSeg(start=1.0, end=3.0, text="א"), TSeg(start=10.0, end=12.0, text="ב")])
+    # caption-only with a fast learned recipe: full duration must be preserved
+    edl = _offline_plan("s1", 14.8, tr, "תוסיף כתוביות", lib, _Recipe())
+    assert abs(edl.segments[0].source_end - 14.8) < 0.01
+    # explicit style application: dead-air cut allowed
+    edl2 = _offline_plan("s2", 14.8, tr, "ערוך בסגנון שלמדת", lib, _Recipe())
+    assert max(s.source_end for s in edl2.segments) < 14.8
