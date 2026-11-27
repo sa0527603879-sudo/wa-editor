@@ -7,8 +7,8 @@ Auto Backup addon (not purchased):
    the editor's build agent on a 6-hourly wake (agent expires 2026-11-28
    04:45 IST); ownership handoff for continuity past expiry is being
    arranged by main — treat Drive copies as frozen at their last verified
-   refresh until that handoff lands. Last Drive refresh: 2026-11-27
-   07:22 IST (restore-tested).
+   refresh until that handoff lands. Last Drive refresh: 2026-11-27 07:48 IST (4 parts, readback-verified;
+   manifest md5 5b285b9cf8dbe1adda58ee9f6ec8b5df; 07:22 set restore-tested).
 
    Refresh protocol (ordering matters — a failed refresh must never destroy
    the previous known-good set):
@@ -40,23 +40,24 @@ Auto Backup addon (not purchased):
 
 | Drive file id | Name | What it is |
 |---|---|---|
-| 1GHbjZpY0Y6mIpUCvT1LQOTPmvlpRz95y | wa-editor-20261127-0723.bundle | git bundle of the repo at HEAD 74f85c0 (full history) |
-| 1qiMh8MNhrVDhk_3s4zGFYUacE0KFl8j- | wa-editor-20261127-0615.bundle | older bundle at HEAD 4a0167c (superseded) |
-| 1cUC9HtcuRry7i8f_ay3lYfJCDOmFs6MQ | wa-editor-state-20261127.tgz.part00 | state archive part 1 of 3 |
-| 1urp_H-abwdEkEQZuRYGTsmvplOju5gBZ | wa-editor-state-20261127.tgz.part01 | part 2 of 3 |
-| 186eV5JTn2AUepXnoCC3qtRNJIneqJJIG | wa-editor-state-20261127.tgz.part02 | part 3 of 3 |
+| 1lXRDak3APP8Nnv1t3zh2tiOph2_wzkYk | wa-editor-20261127-0749.bundle | git bundle at HEAD eb66276 (full history) |
+| 1OlTJtauEPM0a02k4uPtkDpp1Aet7C2hn | wa-editor-state-20261127-0748.manifest.txt | part names + sizes + md5s |
+| 1sh5Rm5UcakBziNgGcCzA98uAubArx08C | wa-editor-state-20261127-0748.tgz.part00 | state part 1 of 4 |
+| 17SQ0qX5eEH-atC2ISxK5ipO08O2LtyJ0 | wa-editor-state-20261127-0748.tgz.part01 | part 2 of 4 |
+| 1ux0uRO2ijOuZSii8t9fIKy7YjGx5bVHd | wa-editor-state-20261127-0748.tgz.part02 | part 3 of 4 |
+| 13F3ZM02OdNJD09eEuoF8PbkfzGvQDA_j | wa-editor-state-20261127-0748.tgz.part03 | part 4 of 4 |
 
 State archive = `/var/lib/wa-editor` (projects: sources, outputs, transcripts;
 jobs; prefs; inbox; chat pairing state) with rebuildable `*/work/` dirs
-excluded. 73,480,695 bytes reassembled. Split because the Drive upload tool
+excluded. 83,502,583 bytes reassembled (07:48 set). Split because the Drive upload tool
 caps at 25MB.
 
 ## Restore procedure (verified 2026-11-27)
 
 1. Download the bundle and the 3 parts from the Drive folder.
-2. `cat wa-editor-state-20261127.tgz.part00 part01 part02 > state.tgz`
-   (must total exactly 73,480,695 bytes)
-3. Code: `git clone wa-editor-20261127-0723.bundle wa-editor`
+2. `cat wa-editor-state-20261127-0748.tgz.part00 part01 part02 part03 > state.tgz`
+   (must total exactly 83,502,583 bytes; verify per-part md5 against the manifest first)
+3. Code: `git clone wa-editor-20261127-0749.bundle wa-editor`
 4. State: `tar -xzf state.tgz -C /var/lib`
 5. Rebuild venv per deploy notes, restore `/etc/wa-editor.env` from the vault,
    `systemctl enable --now wa-editor`.
