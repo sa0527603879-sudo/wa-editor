@@ -1,7 +1,19 @@
 # Backup metadata — wa-editor (VPS 77.216.130.96)
 
-Status: **one-off manual backup, restore-tested 2026-11-27**. No automated
-recurring backup exists yet (Contabo Auto Backup addon was NOT purchased).
+Status: restore-tested 2026-11-27. Two layers, neither is the Contabo
+Auto Backup addon (not purchased):
+
+1. **Drive backup (off-server)** — the files below. Refreshed by the editor's
+   build agent on a 6-hourly wake while that agent exists (expires
+   2026-11-28 04:45 IST); after expiry, Drive copies freeze at their last
+   refresh unless ownership is handed over. Last Drive refresh: 2026-11-27
+   07:22 IST (restore-tested).
+2. **On-server snapshots** — cron `/etc/cron.d/wa-editor-backup` runs
+   `/root/wa-backup.sh` daily at 04:17 server time into `/root/backups/`,
+   7-file rotation, same slim scope. Last success is appended to
+   `/root/backups/last-success.txt` after each run; check that file to
+   confirm protection is actually live. Protects state on-server only;
+   does not survive server loss.
 
 ## Drive folder
 
