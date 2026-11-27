@@ -26,8 +26,24 @@ class TelegramClient:
             r.raise_for_status()
             return r.json()["result"]["file_path"]
 
+    def _is_local_server(self) -> bool:
+        return self.base.startswith("http://127.0.0.1") or self.base.startswith("http://localhost")
+
     async def download_file(self, file_id: str, out_path: Path) -> Path:
         file_path = await self.get_file_path(file_id)
+        # Local Bot API server quirk: getFile may return an ABSOLUTE path on the
+        # server's own filesystem. Read it directly (only for our loopback
+        # server; never treat cloud API responses as local paths).
+        if file_path.startswith("/") and self._is_local_server():
+            src = Path(file_path).resolve()
+            if not src.exists():
+                raise RuntimeError("local bot api returned a missing file path")
+            import shutil
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, out_path)
+            return out_path
+        if file_path.startswith("/"):
+            raise RuntimeError("unexpected absolute file_path from non-local bot api")
         url = self._file_url(file_path)
         if self.base.startswith("https://api.telegram.org"):
             check_media_url(url)  # SSRF guard for the cloud path; local server is loopback

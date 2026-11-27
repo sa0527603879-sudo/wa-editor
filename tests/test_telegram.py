@@ -59,3 +59,24 @@ def test_parse_ignores_edits_and_channels():
     assert parse_update({"edited_message": {"message_id": 1, "chat": {"id": 1}}}) is None
     assert parse_update({"channel_post": {"message_id": 1, "chat": {"id": 1}}}) is None
     assert parse_update({}) is None
+
+def test_local_absolute_path_copied(tmp_path, monkeypatch):
+    import asyncio
+    from app import config
+    monkeypatch.setattr(config.settings, "telegram_api_base", "http://127.0.0.1:8081")
+    c = _tg()
+    monkeypatch.setattr(c, "get_file_path", lambda fid: _async(str(tmp_path / "srv" / "v.mp4")))
+    (tmp_path / "srv").mkdir(); (tmp_path / "srv" / "v.mp4").write_bytes(b"data")
+    out = tmp_path / "out" / "v.mp4"
+    asyncio.run(c.download_file("F", out))
+    assert out.read_bytes() == b"data"
+
+def test_absolute_path_from_cloud_rejected(monkeypatch):
+    import asyncio
+    c = _tg()  # cloud base from fixture
+    monkeypatch.setattr(c, "get_file_path", lambda fid: _async("/etc/passwd"))
+    with pytest.raises(RuntimeError):
+        asyncio.run(c.download_file("F", __import__("pathlib").Path("/tmp/x")))
+
+async def _async(v):
+    return v
