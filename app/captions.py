@@ -1,0 +1,56 @@
+"""ASS subtitle generation. ALL on-screen text goes through libass, never
+ffmpeg drawtext: libass has proper bidi/shaping for Hebrew. Phrase-level
+captions only (no per-word karaoke splits) — word-level splits with the wrong
+style encoding reverse Hebrew word order (known libass/ffmpeg bug class)."""
+import re
+from pathlib import Path
+from .edl import EditDecisionList
+
+HEADER = """[Script Info]
+ScriptType: v4.00+
+PlayResX: {w}
+PlayResY: {h}
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: phrase,Noto Sans,58,&H00FFFFFF,&H000019FF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1,2,60,60,170,1
+Style: overlay-tr,Noto Sans,40,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2,0,9,60,60,60,1
+Style: overlay-tl,Noto Sans,40,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2,0,7,60,60,60,1
+Style: overlay-c,Noto Sans,64,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2.5,0,8,60,60,60,1
+Style: overlay-b,Noto Sans,40,&H00FFFFFF,&H000019FF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,3,2,0,2,60,60,300,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+
+def _ts(t: float) -> str:
+    if t < 0:
+        t = 0.0
+    h = int(t // 3600); m = int((t % 3600) // 60); s = t % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+HEB = re.compile(r"[\u0590-\u05FF]")
+TRAIL_PUNCT = re.compile(r"([.,!?…:;\-]+)$")
+
+def _clean(text: str) -> str:
+    # ASS event text: braces and newlines must be neutralized
+    t = text.replace("{", "(").replace("}", ")").replace("\n", " ").strip()
+    # Hebrew sentence ending in ASCII punctuation: anchor the trailing marks as RTL
+    # with an RLM, otherwise libass places them at the visual start (right edge).
+    if HEB.search(t) and TRAIL_PUNCT.search(t):
+        t += "\u200F"
+    return t
+
+OVERLAY_STYLE = {"top-right": "overlay-tr", "top-left": "overlay-tl", "center": "overlay-c", "bottom": "overlay-b"}
+
+def build_ass(edl: EditDecisionList, out_path: Path) -> Path:
+    lines = [HEADER.format(w=edl.target_width, h=edl.target_height)]
+    for c in sorted(edl.captions, key=lambda x: x.start):
+        lines.append(f"Dialogue: 0,{_ts(c.start)},{_ts(c.end)},{c.style},,0,0,0,,{_clean(c.text)}\n")
+    for o in sorted(edl.overlays, key=lambda x: x.start):
+        style = OVERLAY_STYLE[o.position]
+        lines.append(f"Dialogue: 1,{_ts(o.start)},{_ts(o.end)},{style},,0,0,0,,{_clean(o.text)}\n")
+    out_path.write_text("".join(lines), encoding="utf-8")
+    return out_path

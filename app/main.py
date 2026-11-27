@@ -1,0 +1,68 @@
+"""WhatsApp entrypoint. Receives GreenAPI webhooks, pairs a video with the
+voice/text instruction, runs the edit pipeline in the background, delivers.
+Live sends are gated on GREENAPI env being configured AND EDITOR_CHAT_ID set."""
+import asyncio
+from pathlib import Path
+from fastapi import FastAPI, Request
+from .config import settings
+from .greenapi import GreenApiClient, parse_webhook
+from .pipeline import run_edit
+
+app = FastAPI()
+client = GreenApiClient()
+_pending_video: dict = {}  # chat_id -> last downloaded video path
+
+@app.get("/health")
+def health():
+    return {"ok": True, "greenapi_configured": settings.greenapi_ready,
+            "claude_configured": bool(settings.anthropic_key)}
+
+@app.post("/webhook")
+async def webhook(req: Request):
+    payload = await req.json()
+    ev = parse_webhook(payload)
+    if not ev:
+        return {"ignored": True}
+    chat_id = ev["chat_id"]
+    if settings.editor_chat_id and chat_id != settings.editor_chat_id:
+        return {"ignored": "not the editor chat"}
+    if ev.get("media") == "video":
+        dest = Path(settings.data_dir) / "inbox" / f"{ev['message_id']}.mp4"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        await client.download_file(chat_id, ev["download_id"], dest)
+        _pending_video[chat_id] = dest
+        if settings.greenapi_ready:
+            await client.send_text(chat_id, "קיבלתי את הסרטון. שלח הקלטה או טקסט עם ההוראות.")
+        return {"received": "video"}
+    if ev.get("media") == "audio" or ev.get("text"):
+        video = _pending_video.pop(chat_id, None)
+        if not video:
+            if settings.greenapi_ready:
+                await client.send_text(chat_id, "קודם שלח סרטון, ואחריו את ההוראה.")
+            return {"waiting_for": "video"}
+        instruction = ev.get("text", "")
+        asyncio.create_task(_process(chat_id, video, instruction, ev))
+        return {"started": True}
+    return {"ignored": True}
+
+async def _process(chat_id: str, video: Path, instruction: str, ev: dict):
+    try:
+        # voice instruction transcription happens inside run_edit via transcript flow;
+        # for voice instructions we transcribe the voice note first
+        if ev.get("media") == "audio":
+            voice = Path(settings.data_dir) / "inbox" / f"{ev['message_id']}.ogg"
+            await client.download_file(chat_id, ev["download_id"], voice)
+            from .transcribe import transcribe
+            instruction = transcribe(voice, settings.whisper_model, settings.whisper_compute).text
+        if settings.greenapi_ready:
+            await client.send_text(chat_id, "עובד על זה.")
+        result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir))
+        if settings.greenapi_ready:
+            if result["qc_passed"]:
+                await client.send_file(chat_id, Path(result["output"]), caption="מוכן")
+            else:
+                await client.send_text(chat_id, "הבדיקה האוטומטית מצאה בעיה: " + "; ".join(result["failures"][:3]))
+    except Exception as e:
+        if settings.greenapi_ready:
+            await client.send_text(chat_id, "משהו נכשל בעיבוד. השגיאה נשמרה לבדיקה.")
+        raise

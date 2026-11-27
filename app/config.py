@@ -1,0 +1,22 @@
+import os
+from dataclasses import dataclass, field
+
+@dataclass
+class Settings:
+    greenapi_instance: str = field(default_factory=lambda: os.getenv("GREENAPI_INSTANCE_ID", ""))
+    greenapi_token: str = field(default_factory=lambda: os.getenv("GREENAPI_API_TOKEN", ""))
+    greenapi_media_url: str = field(default_factory=lambda: os.getenv("GREENAPI_MEDIA_URL", "https://media.green-api.com"))
+    greenapi_api_url: str = field(default_factory=lambda: os.getenv("GREENAPI_API_URL", "https://api.green-api.com"))
+    anthropic_key: str = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", ""))
+    gemini_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
+    whisper_model: str = field(default_factory=lambda: os.getenv("WHISPER_MODEL", "ivrit-ai/whisper-large-v3-ct2"))
+    whisper_compute: str = field(default_factory=lambda: os.getenv("WHISPER_COMPUTE", "int8"))
+    editor_chat_id: str = field(default_factory=lambda: os.getenv("EDITOR_CHAT_ID", ""))
+    data_dir: str = field(default_factory=lambda: os.getenv("DATA_DIR", "./data"))
+    claude_model: str = field(default_factory=lambda: os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5"))
+
+    @property
+    def greenapi_ready(self) -> bool:
+        return bool(self.greenapi_instance and self.greenapi_token)
+
+settings = Settings()

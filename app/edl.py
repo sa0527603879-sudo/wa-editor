@@ -1,0 +1,61 @@
+"""Edit Decision List: the portable, model-independent project format.
+Everything about an edit lives here as data, so any planner model (Claude,
+Gemini, a future one) can produce it and the renderer executes it blindly."""
+from typing import List, Optional, Literal
+from pydantic import BaseModel, Field, model_validator
+
+class Segment(BaseModel):
+    source_start: float = Field(ge=0)
+    source_end: float = Field(gt=0)
+    speed: float = Field(default=1.0, gt=0.2, le=4.0)
+
+class Caption(BaseModel):
+    start: float = Field(ge=0)
+    end: float = Field(gt=0)
+    text: str = Field(min_length=1)
+    style: str = "phrase"  # style name from prefs/style-templates
+
+class Overlay(BaseModel):
+    start: float = Field(ge=0)
+    end: float = Field(gt=0)
+    text: str = Field(min_length=1)
+    position: Literal["top-right", "top-left", "center", "bottom"] = "top-right"
+
+class SfxPlacement(BaseModel):
+    sfx_id: str
+    at: float = Field(ge=0)
+    gain_db: float = 0.0
+
+class AudioPlan(BaseModel):
+    music_id: Optional[str] = None
+    music_gain_db: float = -18.0  # ducked under speech by default
+    duck_under_speech: bool = True
+    sfx: List[SfxPlacement] = []
+
+class EditDecisionList(BaseModel):
+    version: int = 1
+    project_id: str
+    segments: List[Segment] = Field(min_length=1)
+    captions: List[Caption] = []
+    overlays: List[Overlay] = []
+    audio: AudioPlan = AudioPlan()
+    target_width: int = 1080
+    target_height: int = 1920
+    fps: int = 30
+
+    @model_validator(mode="after")
+    def check_ranges(self):
+        for s in self.segments:
+            if s.source_end <= s.source_start:
+                raise ValueError("segment end must exceed start")
+        for c in self.captions:
+            if c.end <= c.start:
+                raise ValueError(f"caption end<=start: {c.text[:20]}")
+        for o in self.overlays:
+            if o.end <= o.start:
+                raise ValueError(f"overlay end<=start: {o.text[:20]}")
+        return self
+
+    @property
+    def expected_duration(self) -> float:
+        return sum((s.source_end - s.source_start) / s.speed for s in self.segments)

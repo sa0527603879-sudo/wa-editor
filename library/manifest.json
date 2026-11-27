@@ -1,0 +1,20 @@
+[
+  {
+    "id": "music-test-tone",
+    "type": "music",
+    "file": "music-test-tone.wav",
+    "tags": ["background", "chill", "test"],
+    "description": "Synthetic placeholder tone for tests ONLY - replace with licensed track",
+    "license": "test-placeholder",
+    "source_url": "local-synthetic"
+  },
+  {
+    "id": "sfx-test-whoosh",
+    "type": "sfx",
+    "file": "sfx-test-whoosh.wav",
+    "tags": ["whoosh", "transition", "test"],
+    "description": "Synthetic placeholder sweep for tests ONLY - replace with licensed SFX",
+    "license": "test-placeholder",
+    "source_url": "local-synthetic"
+  }
+]

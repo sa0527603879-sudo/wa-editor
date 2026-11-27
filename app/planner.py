@@ -1,0 +1,44 @@
+"""Planner: turns the user's voice instruction + transcript into an EDL.
+Claude API when a key is configured; deterministic offline fallback otherwise
+so the system is always testable and never dead without a key."""
+import json, re
+from pathlib import Path
+import httpx
+from .edl import EditDecisionList, Segment, Caption, Overlay, AudioPlan, SfxPlacement
+from .transcribe import Transcript
+from .library import Library
+
+PLANNER_SYSTEM = """You are the planning brain of a video editor. Output ONLY a JSON object for this schema:
+{segments:[{source_start,source_end,speed?}], captions:[{start,end,text,style?}], overlays:[{start,end,text,position?}], audio:{music_id?,music_gain_db?,sfx:[{sfx_id,at,gain_db?}]}}
+Rules: Hebrew captions are phrase-level (a full stable sentence or phrase per caption, never single jumping words). Overlays are short labels. Pick music_id/sfx_id only from the provided library manifest ids. Never invent text the user did not say. Cut timestamps must stay inside the source duration you are given."""
+
+def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str, library: Library) -> EditDecisionList:
+    dur = max(source_duration, 1.0)
+    captions = [Caption(start=s.start, end=min(s.end, dur), text=s.text.strip()) for s in transcript.segments if s.text.strip()]
+    music = library.pick_music(["background", "chill"])
+    audio = AudioPlan(music_id=music.id if music else None)
+    return EditDecisionList(project_id=project_id,
+                            segments=[Segment(source_start=0.0, source_end=dur)],
+                            captions=captions, overlays=[], audio=audio)
+
+def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
+         library: Library, api_key: str = "", model: str = "claude-sonnet-5-5") -> EditDecisionList:
+    if not api_key:
+        return _offline_plan(project_id, source_duration, transcript, instruction, library)
+    manifest = json.dumps([{"id": m.id, "type": m.type, "tags": m.tags, "description": m.description}
+                           for m in library.items], ensure_ascii=False)
+    user_msg = json.dumps({
+        "project_id": project_id, "source_duration": source_duration,
+        "instruction_from_user": instruction,
+        "transcript": [{"start": s.start, "end": s.end, "text": s.text} for s in transcript.segments],
+        "library_manifest": json.loads(manifest)}, ensure_ascii=False)
+    r = httpx.post("https://api.anthropic.com/v1/messages",
+                   headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                   json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
+                         "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
+    r.raise_for_status()
+    text = r.json()["content"][0]["text"]
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise RuntimeError("planner returned no JSON")
+    return EditDecisionList(project_id=project_id, **json.loads(m.group(0)))
