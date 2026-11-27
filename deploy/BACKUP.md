@@ -63,4 +63,6 @@ caps at 25MB.
    `systemctl enable --now wa-editor`.
 
 NOT in the backup (by design): `/etc/wa-editor.env` secrets (vault only),
-venv, `*/work/` intermediates, OS config.
+venv, `*/work/` intermediates, OS config, the telegram-bot-api source tree,
+binary and `/var/lib/telegram-bot-api` (binary rebuildable via
+/root/botapi-build.sh; its data dir is re-downloadable Telegram state).
