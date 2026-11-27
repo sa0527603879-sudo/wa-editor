@@ -25,8 +25,8 @@ def state(t, T):
         return dict(x=-90 + 90 * _e(p), hop=40 * math.sin(_c(p) * math.pi), rot=-90 * (1 - _bk(p)), sx=1, sy=1, stars=1 - _c(p * 2), bow=0, shake=0, walk=bump)
     w2 = T.get("walk2")
     if w2 is not None and t >= w2:
-        q = (t - w2) / 2.4
-        return dict(x=-760 * _e(_c(q)) , hop=abs(math.sin(t * 6)) * 50 * (1 - _c(q - 0.9) * 10) if q < 1 else 0, rot=0, sx=1, sy=1, stars=0, bow=0, shake=0, walk=t)
+        q = (t - w2) / 3.2
+        return dict(x=-760 * (3 * _c(q) ** 2 - 2 * _c(q) ** 3), hop=abs(math.sin(t * 6)) * 50 * (1 - _c(q - 0.9) * 10) if q < 1 else 0, rot=0, sx=1, sy=1, stars=0, bow=0, shake=0, walk=t)
     bp = _c((t - bow) / 1.0)
     return dict(x=0, hop=0, rot=0, sx=1, sy=1, stars=0, bow=math.sin(bp * math.pi) * 25 if t >= bow else 0, shake=0, walk=bump + (t - rise_end))
 

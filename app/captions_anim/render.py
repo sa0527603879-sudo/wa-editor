@@ -1,6 +1,7 @@
 """Render a story scene + word-synced Hebrew captions + narration into an MP4.
 Chunked: render_part() writes a frame range to a video-only file, assemble() joins parts and muxes audio.
-CLI: python -m app.captions_anim.render part WORDS.json SPEC.json DUR A B OUT.mp4
+CLI: python -m app.captions_anim.render all WORDS.json SPEC.json AUDIO.wav OUT.mp4 DUR
+     python -m app.captions_anim.render part WORDS.json SPEC.json DUR A B OUT.mp4
      python -m app.captions_anim.render join OUT.mp4 AUDIO.wav PART1.mp4 PART2.mp4 ..."""
 import json, subprocess, sys, tempfile, os
 from . import story, words as C, spec as SP
@@ -22,6 +23,19 @@ def render_part(words_json, spec_json, dur, a, b, out):
     pr.stdin.close(); pr.wait()
     if pr.returncode: raise RuntimeError("ffmpeg failed")
 
+def _chunk(args):
+    return render_part(*args)
+
+def render_video(words_json, spec_json, audio, out, dur, workers=None, chunk=90):
+    """Parallel render: frame chunks across processes, then join with audio."""
+    from multiprocessing import Pool
+    n = int(dur * FPS); d = tempfile.mkdtemp(prefix="anim-")
+    jobs = [(words_json, spec_json, dur, a, min(a + chunk, n), os.path.join(d, f"p{a:05d}.mp4")) for a in range(0, n, chunk)]
+    with Pool(workers or os.cpu_count() or 1) as p: p.map(_chunk, jobs)
+    join(out, audio, [j[5] for j in jobs])
+    for j in jobs: os.unlink(j[5])
+    os.rmdir(d)
+
 def join(out, audio, parts):
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
         f.write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts)); lst = f.name
@@ -33,4 +47,5 @@ def join(out, audio, parts):
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "part": render_part(sys.argv[2], sys.argv[3], float(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), sys.argv[7])
+    elif c == "all": render_video(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], float(sys.argv[6]))
     elif c == "join": join(sys.argv[2], sys.argv[3], sys.argv[4:])
