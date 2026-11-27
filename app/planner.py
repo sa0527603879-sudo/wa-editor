@@ -200,6 +200,7 @@ def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
     return best if abs(best - t) <= max_dist else t
 
 CLAUDE_MAX_OUTPUT_TOKENS = 4096
+GEMINI_MAX_OUTPUT_TOKENS = 4096  # includes thinking tokens; the reservation uses this
 
 _SFX_WORDS = ("אפקט", "אפקטים", "סאונד", "צליל", "sfx", "sound effect")
 
@@ -250,12 +251,13 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
     else:
         import os
-        if os.getenv("GEMINI_VERIFIED_FREE") != "1":
+        if os.getenv("GEMINI_VERIFIED_FREE") != "1" and os.getenv("GEMINI_PAID_APPROVED") != "1":
             raise RuntimeError("Gemini billing tier unverified; planner is fail-closed")
         r = httpx.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent?key={gemini_key}",
             json={"system_instruction": {"parts": [{"text": PLANNER_SYSTEM}]},
-                  "contents": [{"parts": [{"text": user_msg}]}]}, timeout=120)
+                  "contents": [{"parts": [{"text": user_msg}]}],
+                  "generationConfig": {"maxOutputTokens": GEMINI_MAX_OUTPUT_TOKENS}}, timeout=120)
         r.raise_for_status()
         body = r.json()
         text = body["candidates"][0]["content"]["parts"][0]["text"]

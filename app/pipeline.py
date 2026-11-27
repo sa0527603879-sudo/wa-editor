@@ -101,6 +101,7 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
     store.save_json(project, "scene_cuts.json", {"cuts": cuts})
     spend_info = None
     import os as _os
+    from .spend import DollarSpendCap
     edl = None
     planner_source = "offline"
     # Precedence is approval-gated, never key-gated: paid Claude only with an
@@ -140,6 +141,32 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
                                    "total_usd": settings.claude_total_cap_usd}}
         else:
             gate.fail(rid)  # no usage returned: stay conservative
+    elif settings.gemini_key and _os.getenv("GEMINI_PAID_APPROVED") == "1" and _os.getenv("GEMINI_VERIFIED_FREE") != "1":
+        from .spend import PaidGeminiGate
+        from .planner import GEMINI_MAX_OUTPUT_TOKENS, PLANNER_SYSTEM
+        gate = PaidGeminiGate(data_dir, settings.gemini_paid_total_cap_usd)
+        prompt_chars = (len(PLANNER_SYSTEM) + len(instruction_text)
+                        + sum(len(s.text) for s in transcript.segments)
+                        + sum(len(m.description or "") + len(" ".join(m.tags or [])) + len(m.id or "") + 40
+                              for m in library.items) + 2000)
+        est_input = max(60_000, prompt_chars // 2)
+        rid = gate.reserve(settings.gemini_model, est_input, GEMINI_MAX_OUTPUT_TOKENS)  # raises BEFORE any call
+        _prog("edit")
+        try:
+            edl, usage = plan(project.name, dur, transcript, instruction_text, library,
+                              scene_cuts=cuts, recipe=recipe,
+                              gemini_key=settings.gemini_key, gemini_model=settings.gemini_model)
+        except Exception:
+            gate.fail(rid)
+            raise
+        planner_source = f"gemini-paid:{settings.gemini_model}"
+        if usage:
+            spend_info = {"nominal_usd": gate.settle(rid, settings.gemini_model,
+                                                     usage.get("input_tokens", 0), usage.get("output_tokens", 0)),
+                          "reserved_worst_usd": DollarSpendCap._cost(settings.gemini_model, est_input, GEMINI_MAX_OUTPUT_TOKENS),
+                          "caps": {"total_usd": settings.gemini_paid_total_cap_usd}, "billing": "paid"}
+        else:
+            gate.fail(rid)
     elif settings.gemini_key and _os.getenv("GEMINI_VERIFIED_FREE") == "1":
         # free-tier path: allowed only post-verification (flag set by whoever
         # verified the owning account's tier); usage tracked, zero expected cost

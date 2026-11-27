@@ -10,6 +10,8 @@ PRICES = {
     "claude-sonnet-5-5": (2.0, 10.0),
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-opus-5-5": (4.0, 20.0),
+    # Official paid-tier list price, ai.google.dev/gemini-api/docs/pricing (output incl. thinking)
+    "gemini-3.5-flash": (1.5, 9.0),
 }
 DEFAULT_PRECALL_INPUT_TOKENS = 60_000   # skills context + transcript + frames
 DEFAULT_PRECALL_OUTPUT_TOKENS = 4_096
@@ -157,3 +159,26 @@ class PromotionalGate:
                 d["failed_worst_usd"] = round(d.get("failed_worst_usd", 0.0) + r["worst_usd"], 5)
                 self.cap._save(d)
         return self._locked(_do)
+
+
+class PaidGeminiGate(PromotionalGate):
+    """Hard app-side budget for the paid Gemini key. Fails closed unless an
+    explicit total cap > 0 is configured (GEMINI_PAID_TOTAL_CAP_USD, set only to
+    the amount the user approved) and the model has an official price in PRICES.
+    Worst-case reservation (prompt estimate + max output incl. thinking) is made
+    BEFORE the call; unknown outcomes count as the full reservation. Separate
+    ledger file from Claude. The provider's own cap lags ~10 minutes, so this
+    gate is the per-call control; it is not project-wide."""
+
+    def __init__(self, data_dir: Path, total_cap_usd: float, daily_cap_usd: float = None):
+        super().__init__(data_dir, daily_cap_usd if daily_cap_usd is not None else total_cap_usd, total_cap_usd)
+        self.cap.path = data_dir / "spend-gemini.json"
+
+    def _prechecks(self):
+        if not (self.cap.total_cap > 0):
+            raise RuntimeError("paid Gemini budget not set (GEMINI_PAID_TOTAL_CAP_USD must be > 0)")
+
+    def reserve(self, model: str, est_input: int, max_output: int) -> str:
+        if model not in PRICES:
+            raise RuntimeError(f"no official price for model {model!r}; paid Gemini fails closed")
+        return super().reserve(model, est_input, max_output)

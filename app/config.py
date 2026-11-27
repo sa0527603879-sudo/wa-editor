@@ -28,6 +28,9 @@ class Settings:
     # promotional-only scope the gate fails closed when this is missing or stale.
     claude_balance_verified_at: str = field(default_factory=lambda: os.getenv("CLAUDE_BALANCE_VERIFIED_AT", ""))
     claude_balance_max_age_hours: float = field(default_factory=lambda: float(os.getenv("CLAUDE_BALANCE_MAX_AGE_HOURS", "24")))
+    # Paid Gemini: needs the key, GEMINI_PAID_APPROVED=1 and an explicit total cap
+    # equal to the amount the user approved. No cap => fail closed.
+    gemini_paid_total_cap_usd: float = field(default_factory=lambda: float(os.getenv("GEMINI_PAID_TOTAL_CAP_USD", "0") or 0))
     whisper_model: str = field(default_factory=lambda: os.getenv("WHISPER_MODEL", "ivrit-ai/whisper-large-v3-ct2"))
     whisper_compute: str = field(default_factory=lambda: os.getenv("WHISPER_COMPUTE", "int8"))
     editor_chat_id: str = field(default_factory=lambda: os.getenv("EDITOR_CHAT_ID", ""))
