@@ -39,4 +39,4 @@ def make_video(request, script, workdir, audio=None, spec=None):
     return log
 
 if __name__ == "__main__":
-    print(make_video(sys.argv[1], open(sys.argv[2]).read().strip(), sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None))
+    print(json.dumps(make_video(sys.argv[1], open(sys.argv[2]).read().strip(), sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None), ensure_ascii=False))

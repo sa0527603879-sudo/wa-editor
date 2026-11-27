@@ -168,6 +168,20 @@ async def handle_telegram_event(ev: dict) -> dict:
             await tg.send_text(chat_id, convo.HELP)
         return {"sent": "help"}
     if ev.get("text") and ev.get("media") is None:
+        from . import anim_bot
+        _ar = anim_bot.parse(ev["text"]) if anim_bot.enabled() else None
+        if _ar:
+            async def _anim(req, scr):
+                try:
+                    log = await _aio.to_thread(anim_bot.run, req, scr, settings.data_dir)
+                    path, cap = anim_bot.reply_for(log)
+                    if settings.telegram_ready:
+                        if path: await tg.send_video(chat_id, Path(path), caption=cap)
+                        else: await tg.send_text(chat_id, cap)
+                except Exception as e:
+                    if settings.telegram_ready: await tg.send_text(chat_id, "יצירת האנימציה נכשלה: " + str(e)[:150])
+            _aio.create_task(_anim(*_ar))
+            return {"started": "animation"}
         from . import dialog
         from .store import Store
         _pre = _dialog_reply(chat_id, ev["text"], ev.get("message_id"))
