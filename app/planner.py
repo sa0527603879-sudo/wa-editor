@@ -14,13 +14,15 @@ Rules: Hebrew captions are phrase-level (a full stable sentence or phrase per ca
 
 PHRASE_MAX = 60  # chars per caption phrase; longer segments are split with proportional timing
 
-def _split_segment(start: float, end: float, text: str):
+PHRASE_BY_PACING = {"fast": 40, "medium": 60, "slow": 80}
+
+def _split_segment(start: float, end: float, text: str, phrase_max: int = PHRASE_MAX):
     words = text.split()
-    if len(text) <= PHRASE_MAX or len(words) < 2:
+    if len(text) <= phrase_max or len(words) < 2:
         return [(start, end, text)]
     chunks, cur = [], ""
     for w in words:
-        if cur and len(cur) + 1 + len(w) > PHRASE_MAX:
+        if cur and len(cur) + 1 + len(w) > phrase_max:
             chunks.append(cur); cur = w
         else:
             cur = f"{cur} {w}".strip()
@@ -47,18 +49,21 @@ def _speech_segments(transcript: Transcript, dur: float, pad: float = 0.35, merg
             regions.append([st, en])
     return regions
 
-def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str, library: Library) -> EditDecisionList:
+def _offline_plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
+                  library: Library, recipe=None) -> EditDecisionList:
     dur = max(source_duration, 1.0)
+    phrase_max = PHRASE_BY_PACING.get(getattr(recipe, "pacing", "medium"), PHRASE_MAX)
     captions = []
     for s in transcript.segments:
         if not s.text.strip():
             continue
-        for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip()):
+        for st, en, txt in _split_segment(s.start, min(s.end, dur), s.text.strip(), phrase_max):
             captions.append(Caption(start=st, end=en, text=txt))
     segments = [Segment(source_start=st, source_end=en) for st, en in _speech_segments(transcript, dur)]
     if not segments:
         segments = [Segment(source_start=0.0, source_end=dur)]
-    music = library.pick_music(["background", "chill"])
+    mood = list(getattr(recipe, "music_mood_tags", None) or []) or ["background", "chill"]
+    music = library.pick_music(mood) or library.pick_music(["background", "chill"])
     audio = AudioPlan(music_id=music.id if music else None)
     return EditDecisionList(project_id=project_id,
                             segments=segments,
@@ -73,9 +78,9 @@ def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
 
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
-         scene_cuts=None) -> EditDecisionList:
+         scene_cuts=None, recipe=None) -> EditDecisionList:
     if not api_key:
-        return _offline_plan(project_id, source_duration, transcript, instruction, library), None
+        return _offline_plan(project_id, source_duration, transcript, instruction, library, recipe), None
     manifest = json.dumps([{"id": m.id, "type": m.type, "tags": m.tags, "description": m.description}
                            for m in library.items], ensure_ascii=False)
     user_msg = json.dumps({
@@ -83,6 +88,7 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
         "instruction_from_user": instruction,
         "transcript": [{"start": s.start, "end": s.end, "text": s.text} for s in transcript.segments],
         "scene_cuts_seconds": [round(c, 2) for c in (scene_cuts or [])],
+        "style_recipe": json.loads(recipe.model_dump_json()) if recipe else None,
         "library_manifest": json.loads(manifest)}, ensure_ascii=False)
     r = httpx.post("https://api.anthropic.com/v1/messages",
                    headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},

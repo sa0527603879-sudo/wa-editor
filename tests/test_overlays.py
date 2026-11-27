@@ -51,3 +51,28 @@ def test_remap_speed():
     edl.remap_to_output()
     assert edl.captions[0].start == 1 and edl.captions[0].end == 2
     assert edl.expected_duration == 5
+
+def test_recipe_pacing_changes_phrasing():
+    from app.planner import _offline_plan, PHRASE_BY_PACING
+    from app.transcribe import Transcript, Segment as TSeg
+    from app.library import Library
+    from app.reference import StyleRecipe
+    from pathlib import Path
+    long_text = " ".join(["מילה"] * 30)  # 149 chars
+    tr = Transcript(language="he", segments=[TSeg(start=0, end=10, text=long_text)])
+    lib = Library(Path("library"))
+    slow = _offline_plan("t", 10.0, tr, "", lib, StyleRecipe(name="x", pacing="slow"))
+    fast = _offline_plan("t", 10.0, tr, "", lib, StyleRecipe(name="x", pacing="fast"))
+    assert len(fast.captions) > len(slow.captions)  # shorter phrases => more captions
+
+def test_recipe_mood_picks_music():
+    from app.planner import _offline_plan
+    from app.transcribe import Transcript, Segment as TSeg
+    from app.library import Library
+    from app.reference import StyleRecipe
+    from pathlib import Path
+    tr = Transcript(language="he", segments=[TSeg(start=0, end=5, text="שלום עולם")])
+    lib = Library(Path("library"))
+    edl = _offline_plan("t", 5.0, tr, "", lib, StyleRecipe(name="x", music_mood_tags=["upbeat"]))
+    if lib.items:  # manifest-driven; just assert it resolved a real id
+        assert edl.audio.music_id is None or any(m.id == edl.audio.music_id for m in lib.items)
