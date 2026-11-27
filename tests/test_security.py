@@ -3,11 +3,12 @@ import pytest
 from app.security import check_media_url, Idempotency, SpendCap, JobJournal
 
 def test_ssrf_blocks_foreign_host():
-    check_media_url("https://media.green-api.com/waInstance1/x/file.mp4")
+    check_media_url("https://api.telegram.org/file/bot123/x/file.mp4")
+    check_media_url("http://127.0.0.1:8081/file/bot123/x/file.mp4")
     with pytest.raises(ValueError):
         check_media_url("https://evil.example.com/steal")
     with pytest.raises(ValueError):
-        check_media_url("http://media.green-api.com/no-tls")
+        check_media_url("http://api.telegram.org/no-tls")
 
 def test_idempotency(tmp_path):
     i1 = Idempotency(tmp_path)
