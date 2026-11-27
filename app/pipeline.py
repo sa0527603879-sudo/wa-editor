@@ -53,6 +53,8 @@ def run_edit_revision(project_dir: Path, instruction_text: str, data_dir: Path) 
         recipe = StyleRecipe(**_json.loads(recipe_path.read_text()))
     edl, _ = plan(project_dir.name, dur, transcript, instruction_text, library,
                   scene_cuts=cuts, recipe=recipe)
+    from .planner import apply_motion
+    edl = apply_motion(edl, instruction_text)
     store.save_json(project_dir, "planner.json", {"planner_source": "offline"})
     store.save_json(project_dir, f"edl-r{revision}.json", _json.loads(edl.model_dump_json()))
     out = project_dir / f"output-r{revision}.mp4"
