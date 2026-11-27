@@ -50,7 +50,7 @@ def _offline_plan(project_id: str, source_duration: float, transcript: Transcrip
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5") -> EditDecisionList:
     if not api_key:
-        return _offline_plan(project_id, source_duration, transcript, instruction, library)
+        return _offline_plan(project_id, source_duration, transcript, instruction, library), None
     manifest = json.dumps([{"id": m.id, "type": m.type, "tags": m.tags, "description": m.description}
                            for m in library.items], ensure_ascii=False)
     user_msg = json.dumps({
@@ -63,8 +63,10 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
                    json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
                          "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
     r.raise_for_status()
-    text = r.json()["content"][0]["text"]
+    body = r.json()
+    text = body["content"][0]["text"]
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise RuntimeError("planner returned no JSON")
-    return EditDecisionList(project_id=project_id, **json.loads(m.group(0)))
+    usage = body.get("usage")  # {input_tokens, output_tokens} — real dollars come from this
+    return EditDecisionList(project_id=project_id, **json.loads(m.group(0))), usage

@@ -64,7 +64,7 @@ async def webhook(req: Request, secret: str = ""):
     return {"ignored": True}
 
 async def _process(chat_id: str, video: Path, instruction: str, ev: dict, job_id: str = "job"):
-    from .security import JobJournal, SpendCap
+    from .security import JobJournal
     journal = JobJournal(Path(settings.data_dir))
     journal.write(job_id, "running", {"chat": chat_id})
     try:
@@ -77,9 +77,6 @@ async def _process(chat_id: str, video: Path, instruction: str, ev: dict, job_id
             instruction = transcribe(voice, settings.whisper_model, settings.whisper_compute).text
         if settings.greenapi_ready:
             await client.send_text(chat_id, "עובד על זה.")
-        if settings.anthropic_key:
-            import os
-            SpendCap(Path(settings.data_dir), int(os.getenv("MAX_CLAUDE_CALLS_PER_DAY", "50"))).consume()
         result = await asyncio.to_thread(run_edit, video, instruction, Path(settings.data_dir))
         if settings.greenapi_ready:
             if result["qc_passed"]:

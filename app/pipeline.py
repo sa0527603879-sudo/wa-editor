@@ -36,8 +36,17 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
                      "segments": [{"start": s.start, "end": s.end, "text": s.text} for s in transcript.segments]})
 
     dur = probe_duration(src)
-    edl = plan(project.name, dur, transcript, instruction_text, library,
-               api_key=settings.anthropic_key, model=settings.claude_model)
+    spend_info = None
+    if settings.anthropic_key:
+        from .spend import DollarSpendCap
+        cap = DollarSpendCap(data_dir)
+        cap.gate(settings.claude_model)
+        edl, usage = plan(project.name, dur, transcript, instruction_text, library,
+                          api_key=settings.anthropic_key, model=settings.claude_model)
+        if usage:
+            spend_info = {"usd": cap.record(settings.claude_model, usage.get("input_tokens", 0), usage.get("output_tokens", 0))}
+    else:
+        edl, _ = plan(project.name, dur, transcript, instruction_text, library)
     store.save_json(project, "edl.json", json.loads(edl.model_dump_json()))
 
     out = project / "output.mp4"
@@ -45,4 +54,5 @@ def run_edit(source_video: Path, instruction_text: str, data_dir: Path,
     report = qc(out, edl.expected_duration)
     store.save_json(project, "qc.json", report.checks | {"failures": report.failures, "passed": report.passed})
     return {"project": str(project), "output": str(out), "qc_passed": report.passed,
-            "qc": report.checks, "failures": report.failures, "edl": json.loads(edl.model_dump_json())}
+            "qc": report.checks, "failures": report.failures, "edl": json.loads(edl.model_dump_json()),
+            "spend": spend_info}
