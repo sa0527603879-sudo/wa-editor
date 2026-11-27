@@ -199,6 +199,9 @@ def _snap_to_cuts(t: float, cuts, max_dist: float = 0.75) -> float:
     best = min(cuts, key=lambda c: abs(c - t))
     return best if abs(best - t) <= max_dist else t
 
+CLAUDE_MAX_OUTPUT_TOKENS = 4096
+
+
 def plan(project_id: str, source_duration: float, transcript: Transcript, instruction: str,
          library: Library, api_key: str = "", model: str = "claude-sonnet-5-5",
          scene_cuts=None, recipe=None, gemini_key: str = "", gemini_model: str = "gemini-2.5-flash") -> EditDecisionList:
@@ -222,7 +225,7 @@ def plan(project_id: str, source_duration: float, transcript: Transcript, instru
                                "required per explicit user spend approval (key presence is not approval)")
         r = httpx.post("https://api.anthropic.com/v1/messages",
                        headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                       json={"model": model, "max_tokens": 4096, "system": PLANNER_SYSTEM,
+                       json={"model": model, "max_tokens": CLAUDE_MAX_OUTPUT_TOKENS, "system": PLANNER_SYSTEM,
                              "messages": [{"role": "user", "content": user_msg}]}, timeout=120)
         r.raise_for_status()
         body = r.json()

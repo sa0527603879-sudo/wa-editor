@@ -42,3 +42,69 @@ def test_total_cap_blocks_before_promo_exhaustion(tmp_path):
     import pytest
     with pytest.raises(RuntimeError):
         cap.gate("claude-sonnet-5-5", est_input=200_000, est_output=10_000)  # would exceed
+
+
+def _pg(tmp_path, **kw):
+    from app.spend import PromotionalGate
+    from datetime import datetime, timedelta, timezone
+    fresh = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    future = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
+    args = dict(daily_cap_usd=5.0, total_cap_usd=10.0,
+                promo_expires_at=future, credit_scope="promotional-only",
+                balance_verified_at=fresh)
+    args.update(kw)
+    return PromotionalGate(tmp_path, **args)
+
+
+def test_promo_gate_happy_path_reserve_settle(tmp_path):
+    pg = _pg(tmp_path)
+    rid = pg.reserve("claude-haiku-5-5", 60_000, 4096)
+    cost = pg.settle(rid, "claude-haiku-5-5", 50_000, 2000)
+    assert cost > 0
+
+
+def test_promo_gate_expiry_wallclock(tmp_path):
+    import pytest
+    past = "2020-01-01T00:00:00+00:00"
+    pg = _pg(tmp_path, promo_expires_at=past)
+    with pytest.raises(RuntimeError, match="hard-stop"):
+        pg.reserve("claude-haiku-5-5", 1000, 100)
+
+
+def test_promo_gate_requires_expiry_in_promo_scope(tmp_path):
+    import pytest
+    pg = _pg(tmp_path, promo_expires_at="")
+    with pytest.raises(RuntimeError, match="EXPIRES"):
+        pg.reserve("claude-haiku-5-5", 1000, 100)
+
+
+def test_promo_gate_stale_balance_fails_closed(tmp_path):
+    import pytest
+    from datetime import datetime, timedelta, timezone
+    old = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat()
+    pg = _pg(tmp_path, balance_verified_at=old)
+    with pytest.raises(RuntimeError, match="stale"):
+        pg.reserve("claude-haiku-5-5", 1000, 100)
+    pg2 = _pg(tmp_path, balance_verified_at="")
+    with pytest.raises(RuntimeError, match="balance"):
+        pg2.reserve("claude-haiku-5-5", 1000, 100)
+
+
+def test_promo_gate_concurrent_reservations_block(tmp_path):
+    """Outstanding worst-case reservations count toward the cap: two concurrent
+    $0.161 reservations against a $0.30 cap make the second one raise pre-call."""
+    import pytest
+    pg = _pg(tmp_path, total_cap_usd=0.30)
+    pg.reserve("claude-sonnet-5-5", 60_000, 4096)   # worst $0.161 reserved
+    with pytest.raises(RuntimeError, match="total cap incl. reservations"):
+        pg.reserve("claude-sonnet-5-5", 60_000, 4096)  # 0.322 > 0.30 -> blocked
+
+
+def test_promo_gate_failed_call_keeps_worst_case(tmp_path):
+    import json
+    pg = _pg(tmp_path)
+    rid = pg.reserve("claude-sonnet-5-5", 60_000, 4096)
+    pg.fail(rid)
+    d = json.loads(pg.cap.path.read_text())
+    assert d["total_usd"] > 0 and d["failed_worst_usd"] > 0
+    assert d["reservations"] == {}
