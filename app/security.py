@@ -3,13 +3,13 @@ import json, time
 from pathlib import Path
 from urllib.parse import urlparse
 
-ALLOWED_MEDIA_HOSTS = ("green-api.com",)
+ALLOWED_MEDIA_HOSTS = ("api.telegram.org", "127.0.0.1", "localhost")
 
 def check_media_url(url: str):
     host = urlparse(url).hostname or ""
     if not any(host == h or host.endswith("." + h) for h in ALLOWED_MEDIA_HOSTS):
         raise ValueError(f"download URL host not allowed: {host}")
-    if urlparse(url).scheme != "https":
+    if urlparse(url).scheme != "https" and host not in ("127.0.0.1", "localhost"):
         raise ValueError("download URL must be https")
 
 class Idempotency:
