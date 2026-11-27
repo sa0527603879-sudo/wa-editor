@@ -101,8 +101,6 @@ def test_revision_after_completed_project(client, monkeypatch):
     r = c.post("/telegram-webhook", json={"message": {"message_id": 9, "chat": {"id": 42},
                                                       "text": "תקצר את הפתיח"}}, headers=h)
     assert r.json() == {"started": "revision"}
-    import asyncio
-    asyncio.get_event_loop()  # task scheduled; presence of revision call is enough
 
 def test_freeform_question_answered(client, monkeypatch):
     c, stub = client
