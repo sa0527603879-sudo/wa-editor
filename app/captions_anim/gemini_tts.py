@@ -55,11 +55,24 @@ def _settle(est, actual, entry):
         entry.update(cost_usd=round(actual, 6), total_usd=d["total_usd"], ts=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
         with open(log, "a") as f: f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
-def synth(model, voice, text, out_wav, timeout=90):
+MALE, FEMALE = "Charon", "Kore"  # prebuilt Gemini voices (male / female)
+
+def synth(model, voice, text, out_wav, timeout=90, duet=None):
+    """duet: {"Man": voiceName, "Woman": voiceName}; text must then be lines 'Man: ...' / 'Woman: ...' (one call, two voices)."""
     cap = _guard(); est = _reserve(model, text, cap)
-    entry = {"model": model, "voice": voice, "chars": len(text)}
-    body = {"contents": [{"parts": [{"text": text}]}], "generationConfig": {"responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    entry = {"model": model, "voice": voice if not duet else "duet:" + "+".join(duet.values()), "chars": len(text)}
+    if duet:
+        sc = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+            {"speaker": k, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for k, v in duet.items()]}}
+    else:
+        sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
+    parts = [{"text": text}]
+    if duet:  # one text part per turn, each tagged with its speaker
+        parts = []
+        for ln in text.split("\n"):
+            k, _, t = ln.partition(": ")
+            parts.append({"text": t, "speechMetadata": {"speaker": k}})
+    body = {"contents": [{"parts": parts}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": sc}}
     req = urllib.request.Request(URL.format(model=model), data=json.dumps(body).encode(),
                                  headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"})
     try:
@@ -72,10 +85,13 @@ def synth(model, voice, text, out_wav, timeout=90):
         entry.update(in_tokens=u.get("promptTokenCount"), out_tokens=out_tok, bytes=len(pcm))
     except urllib.error.HTTPError as e:
         # 4xx before generation normally bills nothing, but billing is unknown: keep the worst case counted
-        _settle(est, est, {**entry, "error": f"http {e.code}"}); raise RuntimeError(f"gemini http {e.code}")
+        det = ""
+        try: det = e.read().decode()[:300]
+        except Exception: pass
+        _settle(est, est, {**entry, "error": f"http {e.code} {det}"}); raise RuntimeError(f"gemini http {e.code} {det}")
     except Exception as e:
         _settle(est, est, {**entry, "error": str(e)[:100]}); raise RuntimeError("gemini tts failed: " + str(e)[:100])
     _settle(est, actual, entry)
     with wave.open(out_wav, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
-    return f"gemini {model} {voice}"
+    return f"gemini {model} {entry['voice']}"

@@ -92,3 +92,15 @@ def write_story_offline(request):
         f"{noun} {v['jump']} מעל {_OBST[st]}.",
         f"אחר כך {noun} הייתה {v['glad']} מאוד." if g == "f" else f"אחר כך {noun} היה {v['glad']} מאוד.",
         "שלום לכולם ולהתראות."])
+
+
+def write_dialogue_offline(request):
+    """Duet template: a man asks, a woman answers (labels 'גבר:'/'אישה:' steer the two voices). Each line keeps an action keyword."""
+    ch = _first(request, CHAR_KEYS, "bird"); st = _first(request, SETTING_KEYS, "dawn")
+    noun, g = _NOUN[ch]; v = _VERB[g]
+    return "\n".join([
+        f"גבר: מה קרה כש{noun} {v['wake']} {_PLACE[st]}?",
+        f"אישה: פתאום {noun} {v['saw']} {_SEE[st]}.",
+        "גבר: ומה עשתה אחר כך?" if g == "f" else "גבר: ומה עשה אחר כך?",
+        f"אישה: {noun} {v['jump']} מעל {_OBST[st]}.",
+        "גבר: שלום לכולם ולהתראות."])

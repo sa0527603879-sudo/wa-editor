@@ -15,6 +15,7 @@ def _dur(path):
                                 capture_output=True, text=True, check=True).stdout)
 
 def make_video(request, script, workdir, audio=None, spec=None):
+    labeled = script; script = T.clean(script)  # captions/alignment use the spoken text; labels only steer the voices
     os.makedirs(workdir, exist_ok=True); j = lambda n: os.path.join(workdir, n)
     log = {"tts": "supplied"}
     def asr_of(a):
@@ -26,7 +27,7 @@ def make_video(request, script, workdir, audio=None, spec=None):
         audio = j("narration.wav"); tries = []; best = None
         for eng in T.engines():
             try:
-                label = T.synth(eng, script, audio)
+                label = T.synth(eng, labeled, audio)
                 asr = asr_of(audio); rep = C.align_report(asr, script)
             except Exception as e:
                 tries.append({"engine": eng, "error": str(e)[:200]}); continue

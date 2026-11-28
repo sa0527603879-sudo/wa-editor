@@ -26,9 +26,10 @@ def apply_revision(instr, last):
     voice = last.get("voice"); script = last["script"]; req = last["request"]
     m = re.search(r"תסריט\s*:\s*(.+)$", instr, re.S)
     if m: script = m.group(1).strip(); instr = instr[:m.start()]
-    if re.search(r"אישה|אשה|נשי|נשית", instr): voice = "female"
+    if re.search(r"דואט|דיאלוג|שיחה|שאלה ותשובה", instr): voice = "duet"
+    elif re.search(r"אישה|אשה|נשי|נשית", instr): voice = "female"
     elif re.search(r"גבר|גברי", instr): voice = "male"
-    rest = re.sub(r"אישה|אשה|נשי|נשית|גברי|גבר|קול", " ", instr).strip(" ,.")
+    rest = re.sub(r"דואט|דיאלוג|שיחה|אישה|אשה|נשי|נשית|גברי|גבר|קול", " ", instr).strip(" ,.")
     return (req + " " + rest).strip(), script, voice
 
 def run(request, script, data_dir):
@@ -43,11 +44,13 @@ def run(request, script, data_dir):
     auto = script is None
     if auto:
         from app.captions_anim import planner
-        script = planner.write_story_offline(request)
+        voice = voice or ("duet" if re.search(r"דואט|דיאלוג|שיחה|גבר ואישה", request) else "female" if re.search(r"קול נשי|קול אישה", request) else "male" if re.search(r"קול גברי|קול גבר", request) else None)
+        script = planner.write_dialogue_offline(request) if voice == "duet" else planner.write_story_offline(request)
     (work / "script.txt").write_text(script)
     py = os.environ.get("ANIM_RENDER_PY", "/opt/wa-render-venv/bin/python")  # bot venv has no Pillow
     env = dict(os.environ)
-    if voice in VOICE_ORDER: env["ANIM_TTS_ORDER"] = VOICE_ORDER[voice]
+    if voice in ("male", "female", "duet"): env["ANIM_VOICE_GENDER"] = voice if voice != "duet" else "female"
+    if voice in VOICE_ORDER and not os.environ.get("GEMINI_TTS_APPROVED"): env["ANIM_TTS_ORDER"] = VOICE_ORDER[voice]
     (Path(data_dir) / "anim" / "last.json").write_text(json.dumps({"request": request, "script": script, "voice": voice}, ensure_ascii=False))
     subprocess.run([py, "-m", "app.captions_anim.pipeline", request, str(work / "script.txt"), str(work)],
                    check=True, env=env, cwd=os.environ.get("ANIM_CWD", "/opt/wa-editor"), capture_output=True, timeout=1800)

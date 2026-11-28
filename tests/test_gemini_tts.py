@@ -61,3 +61,14 @@ def test_engine_order(monkeypatch):
     assert tts.engines()[0].startswith("edge")
     monkeypatch.setenv("GEMINI_TTS_APPROVED", "1"); monkeypatch.setenv("GEMINI_API_KEY", "k"); monkeypatch.setenv("GEMINI_TTS_TOTAL_CAP_USD", "2")
     assert tts.engines()[0].startswith("gemini:") and tts.engines()[-1] == "piper"
+
+
+def test_duet_parse_clean_and_request(monkeypatch):
+    from app.captions_anim import tts, planner
+    s = "גבר: מה שלומך?\nאישה: מצוין, תודה."
+    assert tts.is_duet(s) and tts.clean(s) == "מה שלומך? מצוין, תודה." and not tts.is_duet("סתם טקסט")
+    assert tts.is_duet(planner.write_dialogue_offline("חתולה בים"))
+    monkeypatch.setenv("ANIM_VOICE_GENDER", "male"); monkeypatch.setenv("GEMINI_TTS_APPROVED", "1")
+    monkeypatch.setenv("GEMINI_API_KEY", "x"); monkeypatch.setenv("GEMINI_TTS_TOTAL_CAP_USD", "2"); monkeypatch.delenv("ANIM_TTS_ORDER", raising=False)
+    assert tts.engines()[0].endswith("Charon")
+    monkeypatch.setenv("ANIM_VOICE_GENDER", "female"); assert tts.engines()[0].endswith("Kore")
