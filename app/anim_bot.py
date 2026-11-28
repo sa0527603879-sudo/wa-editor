@@ -11,17 +11,48 @@ def enabled(env=None):
 
 def parse(text):
     m = re.match(r"^\s*אנימציה\s*:\s*(.+?)\s*\n\s*תסריט\s*:\s*(.+?)\s*$", text or "", re.S)
-    return (m.group(1).strip(), m.group(2).strip()) if m else None
+    if m: return (m.group(1).strip(), m.group(2).strip())
+    m = re.match(r"^\s*תיקון\s*:\s*(.+?)\s*$", text or "", re.S)  # revise the last animation of this chat
+    if m: return ("REVISE:" + m.group(1).strip(), None)
+    m = re.match(r"^\s*אנימציה\s*:\s*([^\n]+?)\s*$", text or "")  # short request only: the bot writes the script
+    return (m.group(1).strip(), None) if m else None
+
+VOICE_ORDER = {"female": "edge:he-IL-HilaNeural,edge:he-IL-AvriNeural,gtts,piper", "male": "edge:he-IL-AvriNeural,edge:he-IL-HilaNeural,gtts,piper"}
+
+def apply_revision(instr, last):
+    """last: {"request","script","voice"} of the previous job. Returns (request, script, voice). Instruction words:
+    a new script after 'תסריט:'; 'אישה/נשי' or 'גבר/גברי' picks the voice; anything else is appended to the request
+    (the planner reads character/setting from the request first, e.g. 'חתול', 'בלילה', 'בים')."""
+    voice = last.get("voice"); script = last["script"]; req = last["request"]
+    m = re.search(r"תסריט\s*:\s*(.+)$", instr, re.S)
+    if m: script = m.group(1).strip(); instr = instr[:m.start()]
+    if re.search(r"אישה|אשה|נשי|נשית", instr): voice = "female"
+    elif re.search(r"גבר|גברי", instr): voice = "male"
+    rest = re.sub(r"אישה|אשה|נשי|נשית|גברי|גבר|קול", " ", instr).strip(" ,.")
+    return (req + " " + rest).strip(), script, voice
 
 def run(request, script, data_dir):
     import json, subprocess
+    voice = None
+    if request.startswith("REVISE:"):
+        lastp = Path(data_dir) / "anim" / "last.json"
+        if not lastp.exists(): raise RuntimeError("אין אנימציה קודמת לתקן")
+        request, script, voice = apply_revision(request[7:], json.loads(lastp.read_text()))
     work = Path(data_dir) / "anim" / f"job-{int(time.time())}"
     work.mkdir(parents=True, exist_ok=True)
+    auto = script is None
+    if auto:
+        from app.captions_anim import planner
+        script = planner.write_story_offline(request)
     (work / "script.txt").write_text(script)
     py = os.environ.get("ANIM_RENDER_PY", "/opt/wa-render-venv/bin/python")  # bot venv has no Pillow
+    env = dict(os.environ)
+    if voice in VOICE_ORDER: env["ANIM_TTS_ORDER"] = VOICE_ORDER[voice]
+    (Path(data_dir) / "anim" / "last.json").write_text(json.dumps({"request": request, "script": script, "voice": voice}, ensure_ascii=False))
     subprocess.run([py, "-m", "app.captions_anim.pipeline", request, str(work / "script.txt"), str(work)],
-                   check=True, cwd=os.environ.get("ANIM_CWD", "/opt/wa-editor"), capture_output=True, timeout=1800)
+                   check=True, env=env, cwd=os.environ.get("ANIM_CWD", "/opt/wa-editor"), capture_output=True, timeout=1800)
     log = json.loads((work / "log.json").read_text())
+    log["script_source"] = "offline-template" if auto else "supplied"
     log["caption"] = ATTRIBUTION if str(log.get("tts", "")).startswith("piper") else ""
     return log
 

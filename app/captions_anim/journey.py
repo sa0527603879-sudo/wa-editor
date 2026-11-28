@@ -55,6 +55,35 @@ def _cloud(d, x, y, s, col):
     for dx, dy, r in ((0, 0, 1), (0.9, -0.3, 1.2), (1.9, 0, 1), (0.9, 0.3, 1.1)):
         d.ellipse([(x + dx * s - s * r * 0.8) * SS, (y + dy * s - s * r * 0.55) * SS, (x + dx * s + s * r * 0.8) * SS, (y + dy * s + s * r * 0.55) * SS], fill=col)
 
+def _props(d, t, T, wx, S):
+    """Scenery in world space (parallax 0.8): trees/lamps on land settings, sailboats and palms on the sea setting."""
+    k = SS; st = T.get("setting"); gcol = S["hills"][2]
+    for i in range(6):
+        x = (i * 330 - wx * 0.8) % (W + 660) - 330; by = GROUND + 5
+        kind = (i * 7 + 3) % 3
+        if st == "sea":
+            if kind == 0:  # palm
+                d.line([x * k, by * k, (x + 30) * k, (by - 330) * k], fill=(120, 80, 50), width=int(22 * k))
+                for a in (-2.6, -1.9, -1.2, -0.5, 0.2):
+                    ex, ey = x + 30 + math.cos(a) * 150, by - 330 + math.sin(a) * 70 + 40
+                    d.line([(x + 30) * k, (by - 330) * k, ex * k, ey * k], fill=(40, 150, 90), width=int(18 * k))
+            else:  # sailboat on the water band
+                bob = math.sin(t * 1.6 + i) * 8; wy = 1040 + (i % 2) * 40 + bob
+                d.polygon([((x - 70) * k, wy * k), ((x + 70) * k, wy * k), ((x + 45) * k, (wy + 34) * k), ((x - 45) * k, (wy + 34) * k)], fill=(235, 235, 245))
+                d.line([x * k, wy * k, x * k, (wy - 150) * k], fill=(90, 70, 60), width=int(6 * k))
+                d.polygon([((x + 8) * k, (wy - 145) * k), ((x + 8) * k, (wy - 8) * k), ((x + 85) * k, (wy - 8) * k)], fill=(255, 120, 110))
+        elif kind == 2 and st == "night":  # street lamp with glow
+            d.rectangle([(x - 7) * k, (by - 300) * k, (x + 7) * k, by * k], fill=_lerp(gcol, (0, 0, 0), 0.4))
+            glow = 0.75 + 0.25 * math.sin(t * 3 + i)
+            d.ellipse([(x - 46) * k, (by - 350) * k, (x + 46) * k, (by - 258) * k], fill=_lerp((255, 240, 170), (60, 50, 110), 0.55 - 0.3 * glow))
+            d.ellipse([(x - 24) * k, (by - 328) * k, (x + 24) * k, (by - 280) * k], fill=(255, 240, 170))
+        else:  # tree
+            h = 230 + (i * 53) % 90; sway = math.sin(t * 1.2 + i) * 6
+            d.rectangle([(x - 14) * k, (by - h) * k, (x + 14) * k, by * k], fill=_lerp(gcol, (60, 35, 25), 0.55))
+            col = _lerp(gcol, (60, 190, 110), 0.5 if st != "night" else 0.1)
+            for dx, dy, r in ((0, -h - 20, 90), (-60, -h + 30, 70), (60, -h + 30, 70)):
+                d.ellipse([(x + dx + sway - r) * k, (by + dy - r) * k, (x + dx + sway + r) * k, (by + dy + r) * k], fill=col)
+
 def _background(d, t, T, wx):
     S = SETTINGS.get(T.get("setting"), SETTINGS["dawn"])
     for y in range(0, H * SS, 8):
@@ -74,6 +103,7 @@ def _background(d, t, T, wx):
     _hills(d, wx, 0.25, 900, 150, S["hills"][0], 0.3)
     _hills(d, wx, 0.55, 1020, 130, S["hills"][1], 1.7)
     _hills(d, wx, 1.0, 1150, 90, S["hills"][2], 3.1)
+    _props(d, t, T, wx, S)
     d.rectangle([0, (GROUND + 15) * SS, W * SS, H * SS], fill=_lerp(S["hills"][2], (0, 0, 0), 0.25))
     gcol = S["hills"][2]; dark = _lerp(gcol, (0, 0, 0), 0.45); light = _lerp(gcol, (255, 255, 255), 0.18)
     for y in range(GROUND + 15, H, 10):  # ground gradient with a lighter path

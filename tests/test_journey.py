@@ -41,3 +41,22 @@ def test_caption_groups_never_overlap():
     for t in [x / 30 for x in range(200, 290)]:
         live = [i for i, gr in enumerate(g) if gr[0]["s"] <= t and not (len(g) > i + 1 and t >= g[i + 1][0]["s"]) and t <= max(gr[-1]["e"], gr[0]["s"] + C.MIN_HOLD) + 0.10]
         assert len(live) <= 1, (t, live)
+
+def test_auto_story_and_parse():
+    from app import anim_bot as ab
+    assert ab.parse("אנימציה: סיפור על שועל בלילה") == ("סיפור על שועל בלילה", None)
+    assert ab.parse("אנימציה: x\nתסריט: y z") == ("x", "y z")
+    sc = planner.write_story_offline("סיפור על חתולה בים")
+    acts = [b["action"] for b in planner.plan_offline("סיפור על חתולה בים", sc)["beats"]]
+    assert acts == ["walk", "surprise", "jump", "happy", "wave"]
+    for req in ("שועל בלילה", "ציפור ביום", "משהו"):
+        s = planner.write_story_offline(req); assert len(s.split()) >= 15 and planner.plan_offline(req, s)["scene"] == "journey"
+
+def test_revision_parse_and_apply(tmp_path):
+    from app import anim_bot as ab
+    assert ab.parse("תיקון: תחליף לחתול בלילה") == ("REVISE:תחליף לחתול בלילה", None)
+    last = {"request": "ציפור ביום", "script": "הציפור קפצה.", "voice": None}
+    r, s, v = ab.apply_revision("קול נשי, חתולה בלילה", last)
+    assert v == "female" and "חתולה" in r and "בלילה" in r and "ציפור" in r and s == last["script"]
+    assert ab.apply_revision("קול גברי תסריט: שועל רץ מהר", last)[1:] == ("שועל רץ מהר", "male")
+    p = planner.plan_journey(r, s); assert p["character"] == "cat" and p["setting"] == "night"

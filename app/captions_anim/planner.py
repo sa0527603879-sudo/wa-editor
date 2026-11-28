@@ -29,8 +29,8 @@ SETTING_KEYS = (("night", ("לילה", "ירח", "כוכבים", "חושך")), (
 CHAR_KEYS = (("fox", ("שועל",)), ("cat", ("חתול", "חתולה")))
 
 def _has(text, k):
-    """Short keys (<=2 letters, e.g. ים, לב) match whole tokens, optionally with one prefix letter, to avoid substring hits."""
-    if len(k) > 2: return k in text
+    """Short keys (<=3 letters, e.g. ים, לב) match whole tokens, optionally with one prefix letter, to avoid substring hits."""
+    if len(k) > 3: return k in text
     return any(t.strip(" ,.!?") in (k, "ב" + k, "ל" + k, "ה" + k, "ו" + k, "מ" + k) for t in text.split())
 
 def _first(text, table, default):
@@ -58,8 +58,10 @@ def plan_journey(request, script):
     beats = []
     for s in sentences(script):
         for a, w in _actions_in(s): beats.append({"word": w, "action": a})
-    text = request + " " + script
-    return {"scene": "journey", "setting": _first(text, SETTING_KEYS, "dawn"), "character": _first(text, CHAR_KEYS, "bird"), "beats": beats}
+    both = request + " " + script
+    # request wins over the script (a revision appends the new wish to the request)
+    return {"scene": "journey", "setting": _first(request, SETTING_KEYS, None) or _first(both, SETTING_KEYS, "dawn"),
+            "character": _first(request, CHAR_KEYS, None) or _first(both, CHAR_KEYS, "bird"), "beats": beats}
 
 _plan_kinetic = plan_offline
 def plan_offline(request, script):
@@ -71,3 +73,22 @@ def plan_offline(request, script):
     animal = _first(request + " " + script, CHAR_KEYS, None) is not None
     if icons > acts and not animal: return _plan_kinetic(request, script)
     return plan_journey(request, script)
+
+_NOUN = {"bird": ("הציפור", "f"), "fox": ("השועל", "m"), "cat": ("החתולה", "f")}
+_PLACE = {"dawn": "עם הזריחה", "day": "ביום בהיר", "night": "בלילה שקט", "dusk": "בשעת השקיעה", "sea": "על שפת הים"}
+_OBST = {"dawn": "גבעה גבוהה", "day": "גדר קטנה", "night": "נחל מנצנץ", "dusk": "אבן גדולה", "sea": "גל גדול"}
+_SEE = {"dawn": "אור זהוב", "day": "פרפר צבעוני", "night": "כוכב נופל", "dusk": "ענן ורוד", "sea": "ספינה רחוקה"}
+_VERB = {"m": dict(wake="התעורר", saw="ראה", jump="קפץ", glad="שמח", sad="עצוב"), "f": dict(wake="התעוררה", saw="ראתה", jump="קפצה", glad="שמחה", sad="עצובה")}
+
+def write_story_offline(request):
+    """Fallback story writer for a short request with no script: five short sentences from character/setting words
+    (template only, not a creative writer; a model writer is create_with_model). Every sentence carries an action
+    keyword so plan_journey anchors it."""
+    ch = _first(request, CHAR_KEYS, "bird"); st = _first(request, SETTING_KEYS, "dawn")
+    noun, g = _NOUN[ch]; v = _VERB[g]
+    return " ".join([
+        f"{noun} {v['wake']} {_PLACE[st]}.",
+        f"פתאום {noun} {v['saw']} {_SEE[st]}.",
+        f"{noun} {v['jump']} מעל {_OBST[st]}.",
+        f"אחר כך {noun} הייתה {v['glad']} מאוד." if g == "f" else f"אחר כך {noun} היה {v['glad']} מאוד.",
+        "שלום לכולם ולהתראות."])
