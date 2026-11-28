@@ -70,21 +70,33 @@ def _background(d, t, T, wx):
     d.ellipse([(800 - 130) * SS, sy - 130 * SS, (800 + 130) * SS, sy + 130 * SS], fill=S["sun"])
     cc = _lerp(S["bot"], (255, 255, 255), 0.7)
     for i in range(4):
-        _cloud(d, ((i * 420 - wx * 0.08 - t * 12) % (W + 500)) - 250, 250 + (i * 97) % 300, 90 + (i * 31) % 40, cc)
+        _cloud(d, ((i * 520 - wx * 0.08 - t * 12) % (W + 1000)) - 500, 250 + (i * 97) % 300, 90 + (i * 31) % 40, cc)
     _hills(d, wx, 0.25, 900, 150, S["hills"][0], 0.3)
     _hills(d, wx, 0.55, 1020, 130, S["hills"][1], 1.7)
     _hills(d, wx, 1.0, 1150, 90, S["hills"][2], 3.1)
     d.rectangle([0, (GROUND + 15) * SS, W * SS, H * SS], fill=_lerp(S["hills"][2], (0, 0, 0), 0.25))
+    gcol = S["hills"][2]; dark = _lerp(gcol, (0, 0, 0), 0.45); light = _lerp(gcol, (255, 255, 255), 0.18)
+    for y in range(GROUND + 15, H, 10):  # ground gradient with a lighter path
+        q = (y - GROUND) / (H - GROUND); d.rectangle([0, y * SS, W * SS, (y + 10) * SS], fill=_lerp(_lerp(gcol, (0, 0, 0), 0.2), dark, q))
+    d.polygon([(0, (GROUND + 70) * SS), (W * SS, (GROUND + 70) * SS), (W * SS, (GROUND + 250) * SS), (0, (GROUND + 250) * SS)], fill=_lerp(light, dark, 0.25))
+    for i in range(9):  # stones and flowers move faster than the world (near layer)
+        x = (i * 190 - wx * 1.35) % (W + 380) - 190; y = GROUND + 120 + (i * 83) % 110
+        d.ellipse([(x - 34) * SS, (y - 12) * SS, (x + 34) * SS, (y + 14) * SS], fill=_lerp(light, (255, 255, 255), 0.15))
+    for i in range(7):
+        x = (i * 250 - wx * 1.9) % (W + 500) - 250; y = GROUND + 330 + (i * 137) % 330; h = 70 + (i * 41) % 60
+        for k in (-1, 0, 1):
+            d.polygon([((x + k * 18) * SS, (y + 20) * SS), ((x + k * 18 - 10) * SS, (y - h * (1 - abs(k) * 0.25)) * SS), ((x + k * 18 + 12) * SS, (y + 20) * SS)], fill=dark)
+        if i % 2: d.ellipse([(x - 16) * SS, (y - h - 26) * SS, (x + 16) * SS, (y - h + 6) * SS], fill=_lerp(S["sun"], (255, 150, 170), 0.5))
     for i in range(-1, 9):  # foreground posts/grass tufts at full speed
         x = (i * 160 - wx) % (W + 320) - 160
         d.polygon([(x * SS, (GROUND + 15) * SS), ((x + 14) * SS, (GROUND - 40) * SS), ((x + 28) * SS, (GROUND + 15) * SS)], fill=S["hills"][2])
 
-def _char(d, t, T, wx):
+def _char(d, t, T, wx, dx=0.0, travel=False):
     ch = CHARS.get(T.get("character"), CHARS["bird"]); act, p = _active(t, T)
-    cx, by = 540, GROUND
+    cx, by = 540 + dx, GROUND
     hop = rot = 0.0; sx = sy = 1.0; arm = 0.0; eyes = "open"; mouth = "smile"
     stride = math.sin(wx / 38.0)
-    moving = _speed(t, T) > 100
+    moving = _speed(t, T) > 100 or travel
     if moving: hop = abs(stride) * (22 if act == "walk" else 38); rot = stride * (2 if act == "walk" else 5)
     if act == "jump":
         q = _c(p / ACTIONS["jump"]); hop = 380 * 4 * q * (1 - q)
@@ -157,10 +169,25 @@ def _char(d, t, T, wx):
             d.line([x * k, y * k, (x - 6) * k, (y + 26) * k], fill=(150, 190, 255), width=int(5 * k))
     return cy
 
+CHAR_SCALE, GROUND_Y = 1.3, 1255
+
+def _dx(t, T):
+    end = T.get("end", 20)
+    enter = -560 * (1 - _eo(t / 1.4)) if t < 1.4 else 0.0
+    q = _c((t - (end - 1.5)) / 1.2); ex = 760 * q * q if q > 0 else 0.0
+    return 45 * math.sin(t * 0.55) + enter + ex, (t < 1.4 or q > 0)
+
 def frame(t, spec):
     T = spec["t"]; wx = _world_x(t, T)
     big = Image.new("RGB", (W * SS, H * SS)); d = ImageDraw.Draw(big)
-    _background(d, t, T, wx); _char(d, t, T, wx)
+    _background(d, t, T, wx)
+    layer = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0)); dx, trav = _dx(t, T)
+    _char(ImageDraw.Draw(layer), t, T, wx, dx, trav)
+    x0, y0, x1, y1 = 540 - 650, GROUND - 1050, 540 + 650, GROUND + 80
+    crop = layer.crop((x0 * SS, y0 * SS, x1 * SS, y1 * SS))
+    sw, sh = int(crop.width * CHAR_SCALE), int(crop.height * CHAR_SCALE)
+    crop = crop.resize((sw, sh), Image.LANCZOS)
+    big.paste(crop, (int((540 - 650 * CHAR_SCALE) * SS), int((GROUND_Y - 1050 * CHAR_SCALE) * SS)), crop)
     act, p = _active(t, T)
     z = 1.0 + 0.05 * _c(t / max(T.get("end", 20), 1))  # slow push-in
     if act == "surprise": z += 0.16 * math.sin(_c(p / 0.9) * math.pi) ** 0.7
