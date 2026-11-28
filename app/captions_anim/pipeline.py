@@ -24,7 +24,7 @@ def make_video(request, script, workdir, audio=None, spec=None):
         asr = asr_of(audio); rep = C.align_report(asr, script)
     else:
         audio = j("narration.wav"); tries = []; best = None
-        for eng in T.ENGINES:
+        for eng in T.engines():
             try:
                 label = T.synth(eng, script, audio)
                 asr = asr_of(audio); rep = C.align_report(asr, script)
