@@ -24,8 +24,25 @@ def _resolve_kinetic(spec, words, duration):
     if not beats: raise SpecError("no beats")
     return {"end": duration, "beats": beats}
 
+JOURNEY_ACTIONS = ("walk", "run", "jump", "surprise", "wave", "happy", "sad")
+JOURNEY_SETTINGS = ("dawn", "day", "night", "dusk", "sea")
+JOURNEY_CHARS = ("bird", "fox", "cat")
+
+def _resolve_journey(spec, words, duration):
+    beats, last = [], 0.0
+    st, ch = spec.get("setting", "dawn"), spec.get("character", "bird")
+    if st not in JOURNEY_SETTINGS or ch not in JOURNEY_CHARS: raise SpecError("unknown setting/character")
+    for b in spec.get("beats", []):
+        if b.get("action") not in JOURNEY_ACTIONS: raise SpecError(f"unknown action {b.get('action')}")
+        w = _find(words, str(b["word"]), last)
+        beats.append({"t": round(w["s"] + float(b.get("offset", 0)), 3), "action": b["action"]}); last = w["s"]
+    if not beats: raise SpecError("no beats")
+    return {"end": duration, "beats": beats, "setting": st, "character": ch}
+
 def resolve(spec, words, duration):
     """spec: {"scene":"story","palette":{...}?,"anchors":{"bump":{"word":"בום","at":"start"|"end","offset":0.0}, ...}}"""
+    if isinstance(spec, dict) and spec.get("scene") == "journey":
+        return _resolve_journey(spec, words, duration)
     if isinstance(spec, dict) and spec.get("scene") == "kinetic":
         return _resolve_kinetic(spec, words, duration)
     if not isinstance(spec, dict) or spec.get("scene") != "story":

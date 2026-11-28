@@ -12,6 +12,8 @@ SYSTEM = (
     "icons: bars, star, heart, arrow, clock. W must be a word that appears verbatim in the script, in script order.\n"
     'Scene "story": {"scene":"story","anchors":{"bump":{"word":W},"fall_end":{"word":W,"at":"end"},'
     '"rise_end":{"word":W,"at":"end"},"bow":{"word":W},"walk2":{"word":W}}} (anchors in script order; walk2 optional).\n'
+    'Scene "journey" (preferred for stories): {"scene":"journey","setting":S,"character":C,"beats":[{"word":W,"action":A}]}\n'
+    "setting: dawn, day, night, dusk, sea. character: bird, fox, cat. action: walk, run, jump, surprise, wave, happy, sad.\n"
     "Choose the scene and icons that fit the meaning of the script. Do not invent words. Do not output times.")
 
 def _script_words(script):
@@ -39,6 +41,27 @@ def plan_with_model(request, script, transport):
     except (SP.SpecError, ValueError, KeyError, TypeError) as e:
         meta.update(source="offline-fallback", model_output_rejected=str(e)[:120])
         return offline.plan_offline(request, script), meta
+
+CREATE_SYSTEM = (
+    "You write and design a short original vertical animation (about 20-30 seconds when spoken) in Hebrew. Reply with ONE JSON object only:\n"
+    '{"script":"Hebrew narration, 5-8 short sentences, no digits or symbols, each sentence starts with a distinctive word",'
+    '"spec":{"scene":"journey","setting":S,"character":C,"beats":[{"word":W,"action":A}]}}\n'
+    "setting: dawn, day, night, dusk, sea. character: bird, fox, cat. action: walk, run, jump, surprise, wave, happy, sad.\n"
+    "One beat per sentence; W is that sentence's first word, verbatim, in order. Never output times.")
+
+def create_with_model(request, transport):
+    """Model writes the narration AND the spec. Returns (script, spec, meta) or (None, None, meta) when invalid
+    (the caller must then ask for a script; there is no offline story writer)."""
+    text, usage = transport(CREATE_SYSTEM, json.dumps({"request": request}, ensure_ascii=False))
+    meta = {"source": "model", "usage": usage}
+    m = re.search(r"\{.*\}", text or "", re.S)
+    try:
+        if not m: raise SP.SpecError("no json")
+        o = json.loads(m.group(0)); script = str(o["script"]).strip()
+        if not (8 <= len(script.split()) <= 120): raise SP.SpecError("script length")
+        return script, validate(o["spec"], script), meta
+    except (SP.SpecError, ValueError, KeyError, TypeError) as e:
+        meta.update(source="rejected", model_output_rejected=str(e)[:120]); return None, None, meta
 
 def claude_transport(api_key, data_dir, model="claude-sonnet-5-5", max_tokens=1024):
     def call(system, user):

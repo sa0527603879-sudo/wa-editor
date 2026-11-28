@@ -3,7 +3,7 @@ Steps run in their own venvs: TTS (piper, only when no audio is supplied), word 
 spelling from the script (the script is what was spoken), plan -> spec, parallel render + mux.
 Nothing is sent anywhere; the caller decides what to do with the file."""
 import json, os, subprocess, sys
-from . import planner, words as C, spec as SP
+from . import planner, words as C, spec as SP, tts as T
 BOT_PY = os.environ.get("ANIM_BOT_PY", "/opt/wa-editor/.venv/bin/python")
 RENDER_PY = os.environ.get("ANIM_RENDER_PY", "/opt/wa-render-venv/bin/python")
 PIPER = os.environ.get("ANIM_PIPER", "/opt/wa-tts-venv/bin/piper")
@@ -16,13 +16,30 @@ def _dur(path):
 
 def make_video(request, script, workdir, audio=None, spec=None):
     os.makedirs(workdir, exist_ok=True); j = lambda n: os.path.join(workdir, n)
-    log = {"tts": "supplied" if audio else "piper-he-noa (draft, CC BY 4.0)"}
-    if not audio:
-        audio = j("narration.wav")
-        subprocess.run([PIPER, "-m", VOICE, "-f", audio], input=script.encode(), check=True, capture_output=True)
-    subprocess.run([BOT_PY, "-m", "app.captions_anim.transcribe_cli", audio, j("asr.json")], check=True, cwd=CWD)
-    asr = json.load(open(j("asr.json")))
-    rep = C.align_report(asr, script)
+    log = {"tts": "supplied"}
+    def asr_of(a):
+        subprocess.run([BOT_PY, "-m", "app.captions_anim.transcribe_cli", a, j("asr.json")], check=True, cwd=CWD)
+        return json.load(open(j("asr.json")))
+    if audio:
+        asr = asr_of(audio); rep = C.align_report(asr, script)
+    else:
+        audio = j("narration.wav"); tries = []; best = None
+        for eng in T.ENGINES:
+            try:
+                label = T.synth(eng, script, audio)
+                asr = asr_of(audio); rep = C.align_report(asr, script)
+            except Exception as e:
+                tries.append({"engine": eng, "error": str(e)[:200]}); continue
+            tries.append({"engine": eng, "matched": rep["matched"], "total": rep["total"]})
+            if best is None or rep["matched"] > best[0]:
+                best = (rep["matched"], eng, label, asr, rep); os.replace(audio, j("best.wav"))
+            if rep["ok"]: break
+        log["tts_tries"] = tries
+        if best is None:
+            log.update(error="no TTS engine produced audio", out=None); json.dump(log, open(j("log.json"), "w")); return log
+        _, eng, label, asr, rep = best
+        if os.path.exists(j("best.wav")): os.replace(j("best.wav"), audio)
+        log["tts"] = label
     log["audio_vs_script"] = rep
     log["captions_verified_exact"] = bool(rep["ok"])  # False: narration differs from script; do not call captions exact
     words = C.align_correct(asr, script) if rep["ok"] else asr  # on mismatch show what was HEARD, never the intended text

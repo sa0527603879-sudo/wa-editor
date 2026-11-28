@@ -56,9 +56,11 @@ def measure(d, text, f):
 
 def draw_frame(groups, t):
     band = Image.new("RGBA", (W, BAND_H), (0, 0, 0, 0))
-    for g in groups:
+    for gi, g in enumerate(groups):
         gs, ge = g[0]["s"], max(g[-1]["e"], g[0]["s"] + MIN_HOLD)
-        if not (gs <= t <= ge + 0.10):
+        nxt = groups[gi + 1][0]["s"] if gi + 1 < len(groups) else None
+        if nxt is not None: ge = min(ge, max(nxt, gs + 0.1))  # never overlap the next group's text
+        if not (gs <= t <= ge + 0.10) or (nxt is not None and t >= nxt):
             continue
         a_in = (t - gs) / 0.14
         k = ease_out_back(a_in)

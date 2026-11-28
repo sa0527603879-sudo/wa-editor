@@ -4,8 +4,8 @@ CLI: python -m app.captions_anim.render all WORDS.json SPEC.json AUDIO.wav OUT.m
      python -m app.captions_anim.render part WORDS.json SPEC.json DUR A B OUT.mp4
      python -m app.captions_anim.render join OUT.mp4 AUDIO.wav PART1.mp4 PART2.mp4 ..."""
 import json, subprocess, sys, tempfile, os
-from . import story, kinetic, words as C, spec as SP
-SCENES = {"story": story, "kinetic": kinetic}
+from . import story, kinetic, journey, words as C, spec as SP
+SCENES = {"story": story, "kinetic": kinetic, "journey": journey}
 FPS = 30; BAND_Y = 1360
 
 def _ctx(words_json, spec_json, dur):
