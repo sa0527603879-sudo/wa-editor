@@ -4,6 +4,11 @@ Usage: planner.py profile.json "instruction" out_timeline.json [asr.json] [seed]
 import json, sys, random, re, subprocess, numpy as np, cv2
 prof = json.load(open(sys.argv[1])); instr = sys.argv[2]; out = sys.argv[3]
 asr = json.load(open(sys.argv[4])) if len(sys.argv) > 4 and sys.argv[4] != "-" else None
+asr_note = "none"
+if asr:  # quality gate: caption only when the transcript is trustworthy (mixed-language or unclear speech produced garbage in tests)
+    mp = sum(w.get("p", 1) for w in asr)/max(len(asr), 1)
+    if mp < 0.85: asr_note = f"rejected (mean word probability {mp:.2f} < 0.85): no captions"; asr = None
+    else: asr_note = f"accepted (mean p {mp:.2f})"
 seed = int(sys.argv[5]) if len(sys.argv) > 5 else 1; rnd = random.Random(seed)
 W, H, FPS = 720, 1280, 30; DUR = round(min(prof["duration"], 30), 2); media = "media/clip.mp4"
 # ---- 1. understand free-form instruction (keyword intents, Hebrew + English) ----
@@ -79,14 +84,16 @@ for i in range(len(cuts)-1):
     else:
         lay = dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, focus=focus, scale=[{"t":0,"v":z0},{"t":d,"v":z1,"ease":"linear"}])
     if i > 0:
-        t = trans[(i+seed) % len(trans)]
+        tr_ok = [x for x in trans if x in ("flash","circle")] if (face_ok and not fit) else trans  # never wipe/slash/slats across a face
+        t = tr_ok[(i+seed) % len(tr_ok)]
         if t in ("wipe","circle","slash"): lay["mask"] = {"type": t, "p": [{"t":0,"v":0,"ease":"out"},{"t":min(0.45,d/2),"v":1}]}
         elif t == "slats": lay["mask"] = {"type":"slats","n":7,"p":[{"t":0,"v":0},{"t":0.4,"v":1}]}
     L.append(lay)
     if i > 0 and energy > 0.45:
         O.append(dict(type="color", color="#fff", start=a, end=a+0.22, opacity=[{"t":0,"v":0.7},{"t":0.22,"v":0,"ease":"out"}]))
 # ---- 6. captions from a verified ASR only (never invented), placed below the face ----
-if asr and want_captions:
+if asr and burned: asr_note += "; captions skipped: burned-in subtitles already present"
+if asr and want_captions and not burned:
     top = int((cy*H + fh*H*0.9) if face_ok else H*0.78); top = max(900, min(top+40, 1040))
     i = 0
     while i < len(asr):
@@ -95,11 +102,11 @@ if asr and want_captions:
         i += 3
 # ---- 7. grade from exposure + loudness normalisation ----
 lum = prof["exposure"]["mean_luma"]; bright = float(np.clip(1.0 + (118-lum)/255*0.8, 0.85, 1.25))
-grade = dict(brightness=round(bright,3), contrast=1.08 if mood != "cinematic" else 1.15, saturate=1.08 if mood != "cinematic" else 0.95, sepia=0.04, hue=0)
+grade = dict(brightness=round(bright,3), contrast=1.08 if mood != "cinematic" else 1.15, saturate=(1.0 if face_ok else 1.08) if mood != "cinematic" else 0.95, sepia=0.04, hue=0)
 if prof.get("has_audio"):
     lufs = prof.get("loudness_lufs", -20); gain = float(np.clip(10**((-14-lufs)/20), 0.25, 4.0))
     A.append(dict(src=media, start=0, end=DUR, srcStart=0, volume=round(min(gain,4.0),3)))
 tl = dict(fps=FPS, width=W, height=H, duration=DUR, grade=grade, vignette=0.2 if mood != "clean" else 0.1, layers=L, overlays=O, audio=A, design=design,
-          plan_notes=dict(instruction=instr, energy=energy, mood=mood, framing="per-segment: face-focus cover or fit+blur", burned_text=burned, focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
+          plan_notes=dict(asr=asr_note, instruction=instr, energy=energy, mood=mood, framing="per-segment: face-focus cover or fit+blur", burned_text=burned, focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
 json.dump(tl, open(out, "w"), ensure_ascii=False)
 print(out, "mood", mood, "energy", round(energy,2), "framing", tl["plan_notes"]["framing"], "cuts", len(cuts)-1, "accent", accent)
