@@ -23,6 +23,8 @@ function runTests(validate, pose) {
   rejects(x=>x.motion[0].layers[0].enter="eval");
   rejects(x=>x.motion[0].e=2.2);
   rejects(x=>x.motion[0].layers[0].kind="iframe");
+  {const x=clone();x.motion[0].s=2.74;x.motion[0].e=6.34;x.motion[0].layers[0].end=6.34-2.74+1e-9;x.motion[0].layers[0].end=3.6;validate(x);ok(true,"float rounding tolerated");}
+  {const x=clone();x.motion[0].layers[0].color="ink";validate(x);ok(true,"ink colour accepted");}
   ok(!pose(layer,-0.01).visible,"before");
   ok(pose(layer,0).opacity===0,"entrance");
   ok(pose(layer,0.4).opacity===1 && pose(layer,0.4).y===0,"settled");

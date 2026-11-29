@@ -5,7 +5,8 @@ export function validateMotion(timeline) {
     if (!v || typeof v !== "object" || Array.isArray(v) || Object.getPrototypeOf(v) !== Object.prototype) fail(p, "expected plain object");
     for (const k of Object.keys(v)) if (!keys.includes(k)) fail(p, `unknown field ${k}`);
   };
-  const number = (v, min, max, p) => { if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max) fail(p, `expected number in [${min}, ${max}]`); };
+  const EPS = 1e-6; // tolerate float rounding (e.g. 6.34 - 2.74 = 3.5999...)
+  const number = (v, min, max, p) => { if (typeof v !== "number" || !Number.isFinite(v) || v < min - EPS || v > max + EPS) fail(p, `expected number in [${min}, ${max}]`); };
   const choice = (v, values, p) => { if (!values.includes(v)) fail(p, "invalid choice"); };
   const string = (v, max, p) => { if (typeof v !== "string" || !v.trim() || v.length > max || /[\u0000-\u001f\u007f\u202a-\u202e]/u.test(v)) fail(p, "invalid text"); };
   if (!Object.hasOwn(timeline, "motion")) return;
@@ -41,12 +42,12 @@ export function validateMotion(timeline) {
       number(l.start, 0, d, `${q}.start`); number(l.end, l.start, d, `${q}.end`);
       if (l.end - l.start < Math.max(0.12, 1 / timeline.fps)) fail(q, "layer too short");
       choice(l.enter, ["none","fade","rise","pop"], `${q}.enter`);
-      choice(l.color, ["text","accent","muted"], `${q}.color`);
+      choice(l.color, ["text","accent","muted","ink"], `${q}.color`);
       if (l.opacity !== undefined) number(l.opacity, 0, 1, `${q}.opacity`);
       if (l.outline !== undefined && typeof l.outline !== "boolean") fail(q, "outline must be boolean");
       if (l.kind === "text") {
         string(l.text, 90, `${q}.text`);
-        number(l.size, 0.025, 0.10, `${q}.size`);
+        number(l.size, 0.025, l.role === "title" ? 0.22 : 0.10, `${q}.size`); // display numerals need big titles
         choice(l.role, ["caption","title","label"], `${q}.role`);
         choice(l.align, ["start","center","end"], `${q}.align`);
         if (l.outline !== undefined) fail(q, "outline is for shapes only");
