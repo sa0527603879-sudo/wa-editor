@@ -3,7 +3,7 @@
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition, openBrowser } from "@remotion/renderer";
 import { execFileSync } from "child_process";
-import fs from "fs"; import path from "path";
+import fs from "fs"; import path from "path"; import { cleanup } from "./public.mjs";
 import { browserExecutable, chromiumOptions } from "./chrome.mjs";
 const root = path.resolve(".."); const out = path.join(root, "catalog", "fonts"); fs.mkdirSync(out, { recursive: true });
 const fonts = JSON.parse(fs.readFileSync(path.join(root, "design", "fonts.json"), "utf8")).fonts;
@@ -20,5 +20,5 @@ for (const font of fonts.filter((f) => !only.length || only.includes(f.id))) {
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", png, "-vf", "scale=720:-2", "-q:v", "4", path.join(out, font.id + ".jpg")]);
   fs.rmSync(png); process.stdout.write(font.id + " ");
 }
-await browser.close({ silent: true });
+await browser.close({ silent: true }); cleanup(serveUrl);
 console.log(`\n${fonts.length} cards in ${((Date.now() - t0) / 1000).toFixed(0)}s`);

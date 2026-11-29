@@ -9,6 +9,7 @@ import { chromaticAberration } from "@remotion/effects/chromatic-aberration";
 import { lightLeak } from "@remotion/effects/light-leak";
 import { filmBurn } from "@remotion/effects/film-burn";
 import { MotionScene } from "./motion/MotionScene.jsx";
+import { GRAIN_PNG } from "./grain.generated.js";
 
 // Reel v3. Every look comes from timeline.tokens (resolved from a design language); the timeline only says
 // what happens when. Picture layer: clips (tracked reframe / fit / panels) inside one GPU effect chain
@@ -100,6 +101,11 @@ const Picture = ({ tl, T }) => {
     if (fx.kind === "light-leak") leak = { progress: 1 - k, seed: fx.seed ?? 3, hueShift: fx.hue ?? 0 };
     if (fx.kind === "film-burn") burn = { progress: k * 0.85, seed: fx.seed ?? 2 };
   }
+  const timedActive = zb >= 0.5 || ca >= 0.3 || leak || burn;
+  // Fast path (default): the constant look is CSS filters + overlay layers; the GPU effect chain (about 5-7x slower
+  // on CPU-only machines, measured 2026-11-29) runs only on frames where a timed effect is active.
+  // T.look.exact = true forces the chain on every frame (reference renders).
+  if (!timedActive && !L.exact) return <FastLook L={L} frame={frame}>{clips}</FastLook>;
   const effects = [
     colorCorrection({ ...(L.grade || {}) }),
     zoomBlur({ amount: zb, samples: 16, disabled: zb < 0.5 }),
@@ -110,6 +116,30 @@ const Picture = ({ tl, T }) => {
     grainFx({ amount: L.grain || 0, seed: frame, disabled: !(L.grain > 0) }),
   ];
   return <HtmlInCanvas width={W} height={H} effects={effects}><AbsoluteFill>{clips}</AbsoluteFill></HtmlInCanvas>;
+};
+
+// Approximation of colorCorrection + vignette + grain with compositor-friendly CSS. Calibrated by eye against the
+// exact chain (see experiments/2026-11-29/fastlook_vs_exact.jpg); exposure/contrast/saturation map directly,
+// temperature/tint become a soft-light colour wash, blacks/shadows lift or crush via a matching overlay.
+const FastLook = ({ L, frame, children }) => {
+  const g = L.grade || {};
+  const filter = [`brightness(${Math.pow(2, g.exposure || 0) * (1 + 0.5 * (g.highlights || 0) * 0.3)})`, `contrast(${g.contrast ?? 1})`,
+    `saturate(${(g.saturation ?? 1) * (1 + 0.6 * (g.vibrance || 0))})`].join(" ");
+  const temp = g.temperature || 0, tint = g.tint || 0;
+  const wash = temp || tint ? `rgb(${Math.round(128 + 127 * Math.max(0, temp) + 40 * tint)}, ${Math.round(128 - 60 * tint)}, ${Math.round(128 + 127 * Math.max(0, -temp) + 40 * tint)})` : null;
+  const lift = (g.blacks || 0) + 0.5 * (g.shadows || 0);
+  const rnd = (n) => ((Math.sin(frame * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ filter }}>{children}</AbsoluteFill>
+      {wash && <AbsoluteFill style={{ background: wash, mixBlendMode: "soft-light", opacity: Math.min(1, 1.6 * Math.abs(temp) + 1.2 * Math.abs(tint)) }} />}
+      {lift > 0 && <AbsoluteFill style={{ background: "#3a3a3a", mixBlendMode: "lighten", opacity: Math.min(0.5, lift * 3) }} />}
+      {lift < 0 && <AbsoluteFill style={{ background: "#000", mixBlendMode: "multiply", opacity: Math.min(0.35, -lift * 1.4) }} />}
+      {L.vignette > 0 && <AbsoluteFill style={{ background: `radial-gradient(ellipse 78% 62% at 50% 50%, transparent ${Math.round(62 - 20 * L.vignette)}%, rgba(0,0,0,${Math.min(0.95, 1.5 * L.vignette)}) 100%)` }} />}
+      {L.grain > 0 && <AbsoluteFill style={{ backgroundImage: `url(${GRAIN_PNG})`, backgroundSize: "256px 256px", backgroundPosition: `${Math.round(rnd(1) * 256)}px ${Math.round(rnd(2) * 256)}px`,
+        mixBlendMode: "overlay", opacity: Math.min(0.9, L.grain * 4.5) }} />}
+    </AbsoluteFill>
+  );
 };
 
 const Scrim = ({ T }) => T.color.scrim === "soft-bottom-gradient" ? (
@@ -150,7 +180,7 @@ const Caption = ({ cap, T, dir }) => {
           if (C.emphasis === "italic" && w.em) style = { ...style, fontStyle: "italic" };
           if (pop) {
             const k = spring({ frame: Math.round((t - w.s) * fps), fps, config: { damping: 13, stiffness: 240, mass: 0.6 }, durationInFrames: 10 });
-            style = { ...style, display: "inline-block", opacity: spoken ? 1 : 0, transform: `scale(${spoken ? (w.em ? 1.12 : 1) * (0.7 + 0.3 * k) : 0.7})`, transformOrigin: "50% 80%", marginInline: "0.12em" };
+            style = { ...style, display: "inline-block", opacity: spoken ? 1 : 0, transform: `scale(${spoken ? (w.em ? 1.12 : 1) * (0.7 + 0.3 * k) : 0.7})`, transformOrigin: "50% 80%", marginInline: w.em ? "0.26em" : "0.14em" }; // scale does not reflow: an emphasised word needs extra room
           }
           return <span key={wi} style={style}>{w.w}{!pop && wi < ln.length - 1 ? " " : ""}</span>;
         })}</div>
