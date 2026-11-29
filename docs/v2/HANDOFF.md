@@ -3,6 +3,20 @@
 Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `docs/v2/PLAN.md` → `docs/v2/ART_DIRECTION.md`
 → `docs/v2/OPEN_SOURCE.md`. Answer the owner (Shlomo) in Hebrew. No keys or secrets in the repo, ever.
 
+## FIRST: Telegram test bot (owner is waiting for this)
+The owner created a separate test bot with @BotFather and saved its token as env var `WA_TEST_BOT_TOKEN`
+in the `wa-editor` environment. Do NOT use the live bot @sligi_video_editor_bot (the Contabo server polls it;
+a second poller breaks production). Owner chat id 8589910216 is the default in the code.
+Steps: set up the container (section below), then run in the background:
+`python3 -m editor.bot.test_bot` (long polling, owner only, jobs in `data/bot/jobs/<ts>/job.json`).
+Cloud Bot API limit: downloads up to 20MB (ask for MP3 ~32kbps for a 1-hour podcast, or a Drive link; Drive
+needs host `drive.usercontent.google.com` allowed via update_environment). Uploads up to 50MB.
+Record per job: stage times, peak RAM/CPU, cost ($0, no LLM), failures -> PROGRESS.md. Answer only in Hebrew, simply.
+Offline check: `python3 -m editor.bot.mock_telegram <port> <audio> "<caption>" <out_dir>` +
+`TELEGRAM_API_BASE=http://127.0.0.1:<port> WA_TEST_BOT_TOKEN=dummy python3 -m editor.bot.test_bot`.
+Three-style test was rendered with the fast path (luxury 278 s, viral 293 s, cinematic 370 s) and delivered;
+viral-bold needs a re-render with the word-pop spacing fix (commit 0bad2d4).
+
 ## State in one paragraph
 Branch `v2` holds the new engine: Python analysis + design-language-driven timeline builder + Remotion renderer
 (`render/`). It produces real reels from real footage (talk with slides, Hebrew podcast audio) in several design
