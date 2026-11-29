@@ -17,7 +17,6 @@ const maskPath = (m, p) => {
   if (m.type === "circle") return `circle(${p * 75}% at 50% 50%)`;
   if (m.type === "slash") { const x = p * 140 - 20; return `polygon(0 0, ${x + 20}% 0, ${x - 20}% 100%, 0 100%)`; }
   if (m.type === "wipe") return `inset(0 ${(1 - p) * 100}% 0 0)`;
-  if (m.type === "bars") { const n = m.n || 6, w = 100 / n, pts = []; for (let i = 0; i < n; i++) { const x0 = i * w, x1 = x0 + w * p; pts.push(`${x0}% 0, ${x1}% 0, ${x1}% 100%, ${x0}% 100%`); } return `polygon(${pts.map((s) => s).join(", ")})`; }
   return undefined;
 };
 
@@ -36,6 +35,11 @@ const Layer = ({ L, W, H, fps }) => {
     clipPath: maskPath(L.mask, mp), overflow: "hidden", mixBlendMode: L.blend || undefined,
     left: L.px ?? 0, top: L.py ?? 0,
   };
+  if (L.mask && (L.mask.type === "slats" || L.mask.type === "hslats")) { // opens N slats; p>=1 is fully visible
+    const n = L.mask.n || 8, pitch = (L.mask.type === "slats" ? W : H) / n, w = Math.min(1, mp) * pitch + (mp >= 1 ? 2 : 0);
+    const g = `repeating-linear-gradient(${L.mask.type === "slats" ? "90deg" : "180deg"}, #000 0px, #000 ${w}px, transparent ${w}px, transparent ${pitch}px)`;
+    style.WebkitMaskImage = g; style.maskImage = g; style.clipPath = undefined;
+  }
   if (L.type === "video") {
     return (<div style={style}><OffthreadVideo src={staticFile(L.src)} startFrom={Math.round((L.srcStart || 0) * fps)} muted={L.muted !== false}
       style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: L.focus || "50% 50%", transform: L.flip ? "scaleX(-1)" : undefined }} /></div>);

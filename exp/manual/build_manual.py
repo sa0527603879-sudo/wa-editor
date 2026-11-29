@@ -14,11 +14,11 @@ L.append(vid(0, 3.9, **cam(0, 3.9, 1.0, 1.08), mask={"type": "star", "p": [{"t":
 # B: punch-in with slash transition
 L.append(vid(3.38, 7.5, **cam(3.38, 7.5, 1.18, 1.26), mask={"type": "slash", "p": [{"t": 0, "v": 0, "ease": "out"}, {"t": 0.4, "v": 1}]}))
 # C: list moment: 2x2 collage (same footage, different instants), whip in
-L.append(dict(type="collage", src="media/raw.mp4", start=8.34, end=11.5, srcStart=8.34, cols=2, rows=2, offsets=[0, -3.0, -6.0, -8.0], zooms=[1.25, 1.4, 1.3, 1.5],
+L.append(dict(type="collage", src="media/raw.mp4", start=8.34, end=12.0, srcStart=8.34, cols=2, rows=2, offsets=[0, -3.0, -6.0, -8.0], zooms=[1.25, 1.4, 1.3, 1.5],
               mirror=True, scale=[{"t": 0, "v": 1.18}, {"t": 0.35, "v": 1.0, "ease": "out"}], blur=[{"t": 0, "v": 14}, {"t": 0.3, "v": 0}]))
 # talking head returns on the speech-aligned frame, wide push
-L.append(vid(11.38, 14.5, **cam(11.38, 14.5, 1.0, 1.18), mask={"type": "circle", "p": [{"t": 0, "v": 0, "ease": "out"}, {"t": 0.6, "v": 1}]}))
-L.append(vid(14.46, DUR, **cam(14.46, DUR, 1.22, 1.1), mask={"type": "bars", "n": 6, "p": [{"t": 0, "v": 0}, {"t": 0.4, "v": 1}]}))
+L.append(vid(11.38, 15.0, **cam(11.38, 15.0, 1.0, 1.18), mask={"type": "circle", "p": [{"t": 0, "v": 0, "ease": "out"}, {"t": 0.6, "v": 1}]}))
+L.append(vid(14.46, DUR, **cam(14.46, DUR, 1.22, 1.1), mask={"type": "slats", "n": 7, "p": [{"t": 0, "v": 0}, {"t": 0.4, "v": 1}]}))
 # ---- overlays (above the grade): flashes, title, keyword pops, captions, brand ----
 O = []
 for t in (3.38, 8.34, 11.38, 14.46):
@@ -30,7 +30,7 @@ for w, t, c in pops:
 # captions from ASR: 3-word groups, bottom, skipped while the keyword pops occupy the screen
 words = asr; i = 0
 while i < len(words):
-    g = words[i:i + 3]; a, b = g[0]["s"], g[-1]["e"] + 0.15
+    g = words[i:i + 3]; a, b = g[0]["s"], (words[i + 3]["s"] if i + 3 < len(words) else g[-1]["e"] + 0.3) - 0.02
     if not (8.2 <= a < 11.4):
         O.append(dict(type="text", start=a, end=min(b, DUR), text=" ".join(x["w"] for x in g), size=70, top=1010, stagger=0.07, wordDur=0.2, weight=700, stroke=2))
     i += 3
