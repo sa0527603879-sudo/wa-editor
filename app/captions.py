@@ -1,7 +1,11 @@
 """ASS subtitle generation. ALL on-screen text goes through libass, never
 ffmpeg drawtext: libass has proper bidi/shaping for Hebrew. Phrase-level
 captions only (no per-word karaoke splits) — word-level splits with the wrong
-style encoding reverse Hebrew word order (known libass/ffmpeg bug class)."""
+style encoding reverse Hebrew word order (known libass/ffmpeg bug class).
+Every style uses Encoding -1: libass then takes the paragraph base direction
+from the text (RTL for Hebrew). With Encoding 1 the base is LTR, and any
+override tag inside a line (emphasis colour, pop) made libass lay the runs out
+left-to-right, scrambling Hebrew word order (verified with OCR, 2026-11-29)."""
 import re
 from pathlib import Path
 from .edl import EditDecisionList
@@ -15,12 +19,12 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: phrase,Noto Sans,58,&H00FFFFFF,&H000019FF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1,2,60,60,170,1
-Style: overlay-tr,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,9,60,60,60,1
-Style: overlay-tl,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,7,60,60,60,1
-Style: overlay-c,Noto Sans,64,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,18,0,8,60,60,60,1
-Style: overlay-b,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,2,60,60,300,1
-Style: lower-third,Noto Sans,44,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,16,0,1,60,60,430,1
+Style: phrase,Noto Sans,58,&H00FFFFFF,&H000019FF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,3.5,1,2,60,60,170,-1
+Style: overlay-tr,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,9,60,60,60,-1
+Style: overlay-tl,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,7,60,60,60,-1
+Style: overlay-c,Noto Sans,64,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,18,0,8,60,60,60,-1
+Style: overlay-b,Noto Sans,40,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,2,60,60,300,-1
+Style: lower-third,Noto Sans,44,&H00FFFFFF,&H000019FF,&H78000000,&H96000000,1,0,0,0,100,100,0,0,3,16,0,1,60,60,430,-1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
