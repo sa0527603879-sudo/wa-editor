@@ -15,7 +15,7 @@ TOKEN = os.environ.get("WA_TEST_BOT_TOKEN", "")
 OWNER = int(os.environ.get("WA_TEST_BOT_OWNER", "8589910216"))
 LOCAL_API = not API.startswith("https://api.telegram.org")   # local telegram-bot-api server (--local): files up to 2 GB
 CLOUD_GETFILE_LIMIT = (2000 if LOCAL_API else 20) * 1024 * 1024
-SEND_LIMIT = 49 * 1024 * 1024
+SEND_LIMIT = (1900 if LOCAL_API else 49) * 1024 * 1024
 
 STYLE_WORDS = [("luxury-minimal", ["יוקרת", "מינימל", "אלגנט", "luxury", "minimal", "premium"]),
                ("viral-bold", ["ויראל", "אנרג", "נועז", "קצב", "viral", "bold", "energetic", "tiktok", "טיקטוק"]),
@@ -130,13 +130,30 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
         idx_path = job_dir / "index.json"
         idx = stage("index", lambda: build_index(str(src), lang, str(idx_path)))
         log["asr"] = dict(words=len(idx["asr"]["words"]), mean_word_p=idx["asr"]["mean_word_p"], model=idx["asr"]["model"])
-        moments = stage("moments", lambda: mine(idx, lang, n=req["n"], min_s=req["min_s"], max_s=req["max_s"]))
-        log["moments"] = [dict(s=m["s"], e=m["e"], score=m["score"], first=m["hook_text"][:120]) for m in moments]; save()
+        brain = "כללים, בלי מודל שפה"; summary = ""
+        def pick():
+            nonlocal brain, summary
+            if os.environ.get("ANTHROPIC_API_KEY"):
+                from editor.podcast import moments_llm
+                model = os.environ.get("WA_LLM_MODEL", "claude-sonnet-5-5"); cap = float(os.environ.get("WA_LLM_CAP_USD", "5"))
+                try:
+                    r = moments_llm.mine(idx, lang, model, cap, n=req["n"], min_s=req["min_s"], max_s=req["max_s"], label="bot-moments")
+                    log["cost_usd"] += r["meta"].get("cost_usd") or 0; log["paid_calls"] += 1; log["llm"] = dict(model=model, returned=r["returned"], valid=r["valid"], summary=r["summary"])
+                    out = [dict(m, score=m["standalone"] + m["payoff"]) for m in r["moments"]][:req["n"]]
+                    if out:
+                        brain = f"Claude ({model}), עלות ${log['cost_usd']:.3f}"; summary = r["summary"]; return out
+                    log["failures"].append(dict(stage="moments.llm", error="no valid moments returned"))
+                except Exception as e:
+                    log["failures"].append(dict(stage="moments.llm", error=f"{type(e).__name__}: {e}"[:400]))
+                brain = "כללים (Claude נכשל, ראה דוח)"
+            return mine(idx, lang, n=req["n"], min_s=req["min_s"], max_s=req["max_s"])
+        moments = stage("moments", pick)
+        log["moments"] = [dict(s=m["s"], e=m["e"], score=m["score"], first=m["hook_text"][:120], why=m.get("why")) for m in moments]; save()
         if not moments:
             tg.send(chat, "לא מצאתי קטעים מתאימים באורך שביקשת. נכשל בשלב בחירת הקטעים."); return
         lst = "\n".join(f"{i + 1}. {time.strftime('%M:%S', time.gmtime(m['s']))}-{time.strftime('%M:%S', time.gmtime(m['e']))}: {m['hook_text'][:80]}" for i, m in enumerate(moments))
         style = req["style"] or ("editorial-clean" if audio_only else "cinematic")
-        tg.send(chat, f"בחרתי {len(moments)} קטעים (בחירה לפי כללים, בלי מודל שפה):\n{lst}\n\nסגנון: {style}{' (ברירת מחדל)' if not req['style'] else ''}. מתחיל לרנדר.")
+        tg.send(chat, (f"על מה הפרק: {summary}\n\n" if summary else "") + f"בחרתי {len(moments)} קטעים (המוח: {brain}):\n{lst}\n\nסגנון: {style}{' (ברירת מחדל)' if not req['style'] else ''}. מתחיל לרנדר.")
         pub = job_dir / "public"; pub.mkdir(exist_ok=True)
         if not (pub / src.name).exists(): os.link(src, pub / src.name)
         for k, m in enumerate(moments):
@@ -167,7 +184,7 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
         tg.send(chat, "סיכום בדיקה:\n"
                 f"• זמן כולל: {log['total_seconds'] / 60:.1f} דקות\n• ניתוח: {st.get('index', {}).get('seconds', 0) / 60:.1f} דקות\n"
                 f"• רינדור: {', '.join(f'{x / 60:.1f}' for x in rs)} דקות לריל\n• זיכרון שיא: {log['resources']['peak_rss_mb']} MB, מעבד ממוצע {log['resources']['mean_cpu_pct']}%\n"
-                f"• עלות: $0 (אין קריאות בתשלום)\n• תקלות: {len(log['failures'])}")
+                + (f"• עלות Claude: ${log['cost_usd']:.3f} ({log['paid_calls']} קריאות)\n" if log["paid_calls"] else "• עלות: $0 (אין קריאות בתשלום)\n") + f"• תקלות: {len(log['failures'])}")
     except Exception as e:
         log.update(total_seconds=round(time.time() - T0, 1), resources=met.stop()); save()
         tg.send(chat, f"העבודה נכשלה בשלב {list(log['stages'])[-1] if log['stages'] else 'התחלה'}: {str(e)[:300]}")
