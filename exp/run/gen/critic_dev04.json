@@ -7,13 +7,6 @@
    "value": -18.4,
    "severity": "med",
    "fix": "raise gain (capped) or add compression; source may be too quiet"
-  },
-  {
-   "type": "small_picture_on_canvas",
-   "t0": 0,
-   "t1": 22.0,
-   "severity": "med",
-   "fix": "zoom to content (safe crop) or stack with a graphic panel; avoid tiny picture over blur"
   }
  ]
 }

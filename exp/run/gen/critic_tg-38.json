@@ -1,0 +1,12 @@
+{
+ "video": "/downloads/m_tg-38.mp4",
+ "lufs": -17.2,
+ "problems": [
+  {
+   "type": "quiet",
+   "value": -17.2,
+   "severity": "med",
+   "fix": "raise gain (capped) or add compression; source may be too quiet"
+  }
+ ]
+}
