@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-11-29 · session 1, part 2 (font library + visual catalog)
+
+Done
+- New Remotion project `render/` (Remotion 4.0.547, React 19.3.1, pinned). `render/scripts/chrome.mjs` finds the
+  cloud Chrome automatically.
+- Font library: 46 OFL families via npm `@fontsource/*` (36 Hebrew, 10 Latin). Facts (weights, scripts, licence)
+  extracted from the installed packages → `design/fonts.verified.json`; art-direction curation (category, voice, role
+  scores, caption/headline weights, pairings, slop risk, notes) in `design/build_fonts.py` → `design/fonts.json`.
+- Licensing research incl. AlefAlefAlef AI clause → `design/FONT_LICENSING.md`. AAA free fonts excluded.
+- Visual catalog rendered by the real renderer: `render/scripts/catalog.mjs` (46 cards in ~70 s) →
+  `catalog/fonts/*.jpg`; `design/build_catalog_html.py` → `catalog/index.html` (filters by role/script/category/slop).
+  Published privately: https://claude.ai/artifact/6x2cnTj8iPf4B1k8JETTui
+- Bugs found and fixed while checking renders: English cards squeezed the caption box (flex shrink); catalog filter
+  script had a syntax error (verified each filter with Playwright).
+
+Next (art direction)
+- Tokens + 3-4 design languages + anti-slop validator; caption-style and motion samples in the catalog (videos);
+  render specimens over real footage once the corpus is downloaded.
+
 ## 2026-11-29 · session 1 (audit, plan, first fix)
 
 Done

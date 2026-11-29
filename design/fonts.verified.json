@@ -1,0 +1,721 @@
+{
+ "alef": {
+  "family": "Alef",
+  "npm": "@fontsource/alef",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "amatic-sc": {
+  "family": "Amatic SC",
+  "npm": "@fontsource/amatic-sc",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "archivo": {
+  "family": "Archivo",
+  "npm": "@fontsource/archivo",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": true,
+  "hebrew": false,
+  "latin": true
+ },
+ "arimo": {
+  "family": "Arimo",
+  "npm": "@fontsource/arimo",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "assistant": {
+  "family": "Assistant",
+  "npm": "@fontsource/assistant",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "bebas-neue": {
+  "family": "Bebas Neue",
+  "npm": "@fontsource/bebas-neue",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": false,
+  "latin": true
+ },
+ "bellefair": {
+  "family": "Bellefair",
+  "npm": "@fontsource/bellefair",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "bona-nova": {
+  "family": "Bona Nova",
+  "npm": "@fontsource/bona-nova",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "bricolage-grotesque": {
+  "family": "Bricolage Grotesque",
+  "npm": "@fontsource/bricolage-grotesque",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "italic": false,
+  "hebrew": false,
+  "latin": true
+ },
+ "cardo": {
+  "family": "Cardo",
+  "npm": "@fontsource/cardo",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "cousine": {
+  "family": "Cousine",
+  "npm": "@fontsource/cousine",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "david-libre": {
+  "family": "David Libre",
+  "npm": "@fontsource/david-libre",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   500,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "dm-serif-display": {
+  "family": "DM Serif Display",
+  "npm": "@fontsource/dm-serif-display",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": true,
+  "hebrew": false,
+  "latin": true
+ },
+ "frank-ruhl-libre": {
+  "family": "Frank Ruhl Libre",
+  "npm": "@fontsource/frank-ruhl-libre",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "fraunces": {
+  "family": "Fraunces",
+  "npm": "@fontsource/fraunces",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": true,
+  "hebrew": false,
+  "latin": true
+ },
+ "fredoka": {
+  "family": "Fredoka",
+  "npm": "@fontsource/fredoka",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "google-sans": {
+  "family": "Google Sans",
+  "npm": "@fontsource/google-sans",
+  "version": "5.3.2",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "gveret-levin": {
+  "family": "Gveret Levin",
+  "npm": "@fontsource/gveret-levin",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "handjet": {
+  "family": "Handjet",
+  "npm": "@fontsource/handjet",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "heebo": {
+  "family": "Heebo",
+  "npm": "@fontsource/heebo",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "ibm-plex-sans-hebrew": {
+  "family": "IBM Plex Sans Hebrew",
+  "npm": "@fontsource/ibm-plex-sans-hebrew",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "inter": {
+  "family": "Inter",
+  "npm": "@fontsource/inter",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": true,
+  "hebrew": false,
+  "latin": true
+ },
+ "jetbrains-mono": {
+  "family": "JetBrains Mono",
+  "npm": "@fontsource/jetbrains-mono",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "italic": true,
+  "hebrew": false,
+  "latin": true
+ },
+ "karantina": {
+  "family": "Karantina",
+  "npm": "@fontsource/karantina",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   300,
+   400,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "libertinus-serif": {
+  "family": "Libertinus Serif",
+  "npm": "@fontsource/libertinus-serif",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   600,
+   700
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "lunasima": {
+  "family": "Lunasima",
+  "npm": "@fontsource/lunasima",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "m-plus-1p": {
+  "family": "M PLUS 1p",
+  "npm": "@fontsource/m-plus-1p",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   300,
+   400,
+   500,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "m-plus-rounded-1c": {
+  "family": "M PLUS Rounded 1c",
+  "npm": "@fontsource/m-plus-rounded-1c",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   300,
+   400,
+   500,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "manrope": {
+  "family": "Manrope",
+  "npm": "@fontsource/manrope",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "italic": false,
+  "hebrew": false,
+  "latin": true
+ },
+ "miriam-libre": {
+  "family": "Miriam Libre",
+  "npm": "@fontsource/miriam-libre",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "noto-rashi-hebrew": {
+  "family": "Noto Rashi Hebrew",
+  "npm": "@fontsource/noto-rashi-hebrew",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "noto-sans-hebrew": {
+  "family": "Noto Sans Hebrew",
+  "npm": "@fontsource/noto-sans-hebrew",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "noto-serif-hebrew": {
+  "family": "Noto Serif Hebrew",
+  "npm": "@fontsource/noto-serif-hebrew",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "open-sans": {
+  "family": "Open Sans",
+  "npm": "@fontsource/open-sans",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "oswald": {
+  "family": "Oswald",
+  "npm": "@fontsource/oswald",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "italic": false,
+  "hebrew": false,
+  "latin": true
+ },
+ "playfair-display": {
+  "family": "Playfair Display",
+  "npm": "@fontsource/playfair-display",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": true,
+  "hebrew": false,
+  "latin": true
+ },
+ "playpen-sans-hebrew": {
+  "family": "Playpen Sans Hebrew",
+  "npm": "@fontsource/playpen-sans-hebrew",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "rubik": {
+  "family": "Rubik",
+  "npm": "@fontsource/rubik",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "rubik-80s-fade": {
+  "family": "Rubik 80s Fade",
+  "npm": "@fontsource/rubik-80s-fade",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "rubik-dirt": {
+  "family": "Rubik Dirt",
+  "npm": "@fontsource/rubik-dirt",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "rubik-wet-paint": {
+  "family": "Rubik Wet Paint",
+  "npm": "@fontsource/rubik-wet-paint",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "secular-one": {
+  "family": "Secular One",
+  "npm": "@fontsource/secular-one",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "solitreo": {
+  "family": "Solitreo",
+  "npm": "@fontsource/solitreo",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "suez-one": {
+  "family": "Suez One",
+  "npm": "@fontsource/suez-one",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ },
+ "tinos": {
+  "family": "Tinos",
+  "npm": "@fontsource/tinos",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "hebrew": true,
+  "latin": true
+ },
+ "varela-round": {
+  "family": "Varela Round",
+  "npm": "@fontsource/varela-round",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "hebrew": true,
+  "latin": true
+ }
+}

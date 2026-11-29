@@ -1,0 +1,2155 @@
+{
+ "version": 1,
+ "fonts": [
+  {
+   "id": "alef",
+   "family": "Alef",
+   "npm": "@fontsource/alef",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-humanist",
+   "voice": [
+    "bilingual",
+    "modest",
+    "literary"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "frank-ruhl-libre",
+    "fraunces"
+   ],
+   "slop_risk": "low",
+   "notes": "Only 2 weights; good for calm, text-heavy content.",
+   "source": "Google Fonts via npm @fontsource/alef",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "amatic-sc",
+   "family": "Amatic SC",
+   "npm": "@fontsource/amatic-sc",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-handdrawn",
+   "voice": [
+    "handmade",
+    "casual",
+    "crafty"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 2,
+    "special": 2
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "assistant"
+   ],
+   "slop_risk": "high",
+   "notes": "Overused 'handmade' cliché; only when the content is genuinely crafty.",
+   "source": "Google Fonts via npm @fontsource/amatic-sc",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "archivo",
+   "family": "Archivo",
+   "npm": "@fontsource/archivo",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": true,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-sans-grotesk",
+   "voice": [
+    "sturdy",
+    "editorial",
+    "wide range"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 3,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700
+   ],
+   "headline_weights": [
+    800,
+    900
+   ],
+   "pair_with": [
+    "heebo",
+    "karantina"
+   ],
+   "slop_risk": "low",
+   "notes": "English headlines; has width axis in variable form.",
+   "source": "Google Fonts via npm @fontsource/archivo",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "arimo",
+   "family": "Arimo",
+   "npm": "@fontsource/arimo",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-neutral",
+   "voice": [
+    "default",
+    "arial-metric"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 0,
+    "special": 0
+   },
+   "caption_weights": [
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [],
+   "slop_risk": "high",
+   "notes": "Arial-metric: reads as default. Fallback only.",
+   "source": "Google Fonts via npm @fontsource/arimo",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "assistant",
+   "family": "Assistant",
+   "npm": "@fontsource/assistant",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-humanist",
+   "voice": [
+    "warm",
+    "readable",
+    "calm"
+   ],
+   "roles": {
+    "captions": 3,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700,
+    800
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "secular-one",
+    "bellefair",
+    "frank-ruhl-libre",
+    "manrope"
+   ],
+   "slop_risk": "low",
+   "notes": "Best long-caption legibility; humane rhythm.",
+   "source": "Google Fonts via npm @fontsource/assistant",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "bebas-neue",
+   "family": "Bebas Neue",
+   "npm": "@fontsource/bebas-neue",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-display-condensed",
+   "voice": [
+    "poster",
+    "loud"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 3,
+    "special": 0
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "karantina",
+    "heebo"
+   ],
+   "slop_risk": "high",
+   "notes": "Overused in auto-edits; use sparingly.",
+   "source": "Google Fonts via npm @fontsource/bebas-neue",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "bellefair",
+   "family": "Bellefair",
+   "npm": "@fontsource/bellefair",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-display-contrast",
+   "voice": [
+    "elegant",
+    "luxury",
+    "fashion"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 3,
+    "special": 1
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "assistant",
+    "heebo"
+   ],
+   "slop_risk": "low",
+   "notes": "High contrast; large sizes only. Luxury, beauty, events.",
+   "source": "Google Fonts via npm @fontsource/bellefair",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "bona-nova",
+   "family": "Bona Nova",
+   "npm": "@fontsource/bona-nova",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    700
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-oldstyle",
+   "voice": [
+    "classic",
+    "warm",
+    "european"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 2,
+    "special": 1
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "heebo"
+   ],
+   "slop_risk": "low",
+   "notes": "Old-style; quotes and titles.",
+   "source": "Google Fonts via npm @fontsource/bona-nova",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "bricolage-grotesque",
+   "family": "Bricolage Grotesque",
+   "npm": "@fontsource/bricolage-grotesque",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "italic": false,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-sans-display",
+   "voice": [
+    "characterful",
+    "contemporary"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 3,
+    "special": 1
+   },
+   "caption_weights": [
+    600
+   ],
+   "headline_weights": [
+    700,
+    800
+   ],
+   "pair_with": [
+    "secular-one",
+    "assistant"
+   ],
+   "slop_risk": "low",
+   "notes": "Distinctive English headlines.",
+   "source": "Google Fonts via npm @fontsource/bricolage-grotesque",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "cardo",
+   "family": "Cardo",
+   "npm": "@fontsource/cardo",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    700
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-scholarly",
+   "voice": [
+    "scholarly",
+    "old-world"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 2,
+    "special": 1
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "alef"
+   ],
+   "slop_risk": "low",
+   "notes": "Historic/academic quotes.",
+   "source": "Google Fonts via npm @fontsource/cardo",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "cousine",
+   "family": "Cousine",
+   "npm": "@fontsource/cousine",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    700
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "mono",
+   "voice": [
+    "code",
+    "terminal"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 2
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "ibm-plex-sans-hebrew"
+   ],
+   "slop_risk": "medium",
+   "notes": "Data/code labels; timestamps.",
+   "source": "Google Fonts via npm @fontsource/cousine",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "david-libre",
+   "family": "David Libre",
+   "npm": "@fontsource/david-libre",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    500,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-classic",
+   "voice": [
+    "traditional",
+    "formal"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 2,
+    "special": 1
+   },
+   "caption_weights": [
+    500,
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "miriam-libre"
+   ],
+   "slop_risk": "medium",
+   "notes": "Formal, traditional; quotes and titles.",
+   "source": "Google Fonts via npm @fontsource/david-libre",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "dm-serif-display",
+   "family": "DM Serif Display",
+   "npm": "@fontsource/dm-serif-display",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": true,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-serif-display",
+   "voice": [
+    "elegant",
+    "editorial"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 3,
+    "special": 0
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "suez-one",
+    "bellefair"
+   ],
+   "slop_risk": "low",
+   "notes": "English editorial headlines.",
+   "source": "Google Fonts via npm @fontsource/dm-serif-display",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "frank-ruhl-libre",
+   "family": "Frank Ruhl Libre",
+   "npm": "@fontsource/frank-ruhl-libre",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-book",
+   "voice": [
+    "authoritative",
+    "literary",
+    "classic"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 3,
+    "special": 1
+   },
+   "caption_weights": [
+    500,
+    700
+   ],
+   "headline_weights": [
+    700,
+    900
+   ],
+   "pair_with": [
+    "heebo",
+    "assistant",
+    "alef"
+   ],
+   "slop_risk": "low",
+   "notes": "Premium headlines, quotes, documentary/editorial voice.",
+   "source": "Google Fonts via npm @fontsource/frank-ruhl-libre",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "fraunces",
+   "family": "Fraunces",
+   "npm": "@fontsource/fraunces",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": true,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-serif-soft",
+   "voice": [
+    "warm",
+    "quirky",
+    "editorial"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 3,
+    "special": 1
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    600,
+    800
+   ],
+   "pair_with": [
+    "frank-ruhl-libre",
+    "alef"
+   ],
+   "slop_risk": "low",
+   "notes": "Characterful English serif; pairs with Frank Ruhl.",
+   "source": "Google Fonts via npm @fontsource/fraunces",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "fredoka",
+   "family": "Fredoka",
+   "npm": "@fontsource/fredoka",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    300,
+    400,
+    500,
+    600,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-rounded",
+   "voice": [
+    "playful",
+    "chunky",
+    "warm"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 3,
+    "special": 1
+   },
+   "caption_weights": [
+    500,
+    600
+   ],
+   "headline_weights": [
+    600,
+    700
+   ],
+   "pair_with": [
+    "assistant"
+   ],
+   "slop_risk": "medium",
+   "notes": "Playful headlines; never for serious topics.",
+   "source": "Google Fonts via npm @fontsource/fredoka",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "google-sans",
+   "family": "Google Sans",
+   "npm": "@fontsource/google-sans",
+   "version": "5.3.2",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-geometric",
+   "voice": [
+    "clean",
+    "product",
+    "tech"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    500,
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "frank-ruhl-libre"
+   ],
+   "slop_risk": "medium",
+   "notes": "Product/tech feel; risk of looking like Google UI.",
+   "source": "Google Fonts via npm @fontsource/google-sans",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "gveret-levin",
+   "family": "Gveret Levin",
+   "npm": "@fontsource/gveret-levin",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-handwriting",
+   "voice": [
+    "personal",
+    "handwritten",
+    "intimate"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 2,
+    "special": 3
+   },
+   "caption_weights": [
+    400
+   ],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "rubik",
+    "heebo"
+   ],
+   "slop_risk": "medium",
+   "notes": "Handwritten annotations, personal notes, callouts.",
+   "source": "Google Fonts via npm @fontsource/gveret-levin",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "handjet",
+   "family": "Handjet",
+   "npm": "@fontsource/handjet",
+   "version": "5.3.1",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-modular",
+   "voice": [
+    "digital",
+    "retro-tech",
+    "pixel"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 2,
+    "special": 3
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    500,
+    700
+   ],
+   "pair_with": [
+    "ibm-plex-sans-hebrew"
+   ],
+   "slop_risk": "medium",
+   "notes": "Tech/gaming accents; one element at most.",
+   "source": "Google Fonts via npm @fontsource/handjet",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "heebo",
+   "family": "Heebo",
+   "npm": "@fontsource/heebo",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-grotesk",
+   "voice": [
+    "neutral",
+    "contemporary",
+    "clean"
+   ],
+   "roles": {
+    "captions": 3,
+    "headlines": 3,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700,
+    800
+   ],
+   "headline_weights": [
+    800,
+    900
+   ],
+   "pair_with": [
+    "frank-ruhl-libre",
+    "secular-one",
+    "karantina",
+    "inter"
+   ],
+   "slop_risk": "medium",
+   "notes": "Israeli workhorse; neutral, so it needs strong hierarchy to avoid looking default.",
+   "source": "Google Fonts via npm @fontsource/heebo",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "ibm-plex-sans-hebrew",
+   "family": "IBM Plex Sans Hebrew",
+   "npm": "@fontsource/ibm-plex-sans-hebrew",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-technical",
+   "voice": [
+    "engineered",
+    "precise",
+    "corporate"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    500,
+    600,
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "jetbrains-mono",
+    "frank-ruhl-libre"
+   ],
+   "slop_risk": "low",
+   "notes": "Tech/business explainers; pairs with its own Latin.",
+   "source": "Google Fonts via npm @fontsource/ibm-plex-sans-hebrew",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "inter",
+   "family": "Inter",
+   "npm": "@fontsource/inter",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": true,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-sans-grotesk",
+   "voice": [
+    "neutral",
+    "precise",
+    "ui"
+   ],
+   "roles": {
+    "captions": 3,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "heebo",
+    "frank-ruhl-libre"
+   ],
+   "slop_risk": "medium",
+   "notes": "Latin partner for Hebrew grotesks; English captions.",
+   "source": "Google Fonts via npm @fontsource/inter",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "jetbrains-mono",
+   "family": "JetBrains Mono",
+   "npm": "@fontsource/jetbrains-mono",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "italic": true,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-mono",
+   "voice": [
+    "code",
+    "technical"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 2
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "ibm-plex-sans-hebrew"
+   ],
+   "slop_risk": "low",
+   "notes": "Code/data labels.",
+   "source": "Google Fonts via npm @fontsource/jetbrains-mono",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "karantina",
+   "family": "Karantina",
+   "npm": "@fontsource/karantina",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    300,
+    400,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-condensed",
+   "voice": [
+    "urgent",
+    "editorial",
+    "poster"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 3,
+    "special": 1
+   },
+   "caption_weights": [
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "heebo",
+    "assistant",
+    "bebas-neue"
+   ],
+   "slop_risk": "low",
+   "notes": "Tall condensed headlines; strong hooks in tight space.",
+   "source": "Google Fonts via npm @fontsource/karantina",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "libertinus-serif",
+   "family": "Libertinus Serif",
+   "npm": "@fontsource/libertinus-serif",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    600,
+    700
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-book",
+   "voice": [
+    "bookish",
+    "calm"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    600,
+    700
+   ],
+   "pair_with": [
+    "assistant"
+   ],
+   "slop_risk": "low",
+   "notes": "Book-like quotes.",
+   "source": "Google Fonts via npm @fontsource/libertinus-serif",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "lunasima",
+   "family": "Lunasima",
+   "npm": "@fontsource/lunasima",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-humanist",
+   "voice": [
+    "light",
+    "editorial"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "frank-ruhl-libre"
+   ],
+   "slop_risk": "low",
+   "notes": "Two weights; secondary text.",
+   "source": "Google Fonts via npm @fontsource/lunasima",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "m-plus-1p",
+   "family": "M PLUS 1p",
+   "npm": "@fontsource/m-plus-1p",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    300,
+    400,
+    500,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-geometric",
+   "voice": [
+    "geometric",
+    "airy"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [
+    700
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "inter"
+   ],
+   "slop_risk": "medium",
+   "notes": "Hebrew is a secondary script here; check glyph quality before heavy use.",
+   "source": "Google Fonts via npm @fontsource/m-plus-1p",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "m-plus-rounded-1c",
+   "family": "M PLUS Rounded 1c",
+   "npm": "@fontsource/m-plus-rounded-1c",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    300,
+    400,
+    500,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-rounded",
+   "voice": [
+    "soft",
+    "geometric"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [
+    700
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "inter"
+   ],
+   "slop_risk": "medium",
+   "notes": "Hebrew is a secondary script; check quality first.",
+   "source": "Google Fonts via npm @fontsource/m-plus-rounded-1c",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "manrope",
+   "family": "Manrope",
+   "npm": "@fontsource/manrope",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "italic": false,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-sans-geometric",
+   "voice": [
+    "modern",
+    "friendly"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "assistant"
+   ],
+   "slop_risk": "low",
+   "notes": "English captions with warmth.",
+   "source": "Google Fonts via npm @fontsource/manrope",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "miriam-libre",
+   "family": "Miriam Libre",
+   "npm": "@fontsource/miriam-libre",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    500,
+    600,
+    700
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-classic-israeli",
+   "voice": [
+    "classic",
+    "local",
+    "straightforward"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "david-libre",
+    "frank-ruhl-libre"
+   ],
+   "slop_risk": "low",
+   "notes": "Revival of an Israeli classic; local, slightly retro.",
+   "source": "Google Fonts via npm @fontsource/miriam-libre",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "noto-rashi-hebrew",
+   "family": "Noto Rashi Hebrew",
+   "npm": "@fontsource/noto-rashi-hebrew",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-rashi",
+   "voice": [
+    "scholarly",
+    "judaica"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 3
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    600
+   ],
+   "pair_with": [
+    "frank-ruhl-libre"
+   ],
+   "slop_risk": "low",
+   "notes": "Special: Torah/Judaica commentary contexts only.",
+   "source": "Google Fonts via npm @fontsource/noto-rashi-hebrew",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "noto-sans-hebrew",
+   "family": "Noto Sans Hebrew",
+   "npm": "@fontsource/noto-sans-hebrew",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-neutral",
+   "voice": [
+    "neutral",
+    "utilitarian"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "noto-serif-hebrew"
+   ],
+   "slop_risk": "high",
+   "notes": "Fallback only; reads as system default.",
+   "source": "Google Fonts via npm @fontsource/noto-sans-hebrew",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "noto-serif-hebrew",
+   "family": "Noto Serif Hebrew",
+   "npm": "@fontsource/noto-serif-hebrew",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-neutral",
+   "voice": [
+    "neutral",
+    "formal"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "noto-sans-hebrew"
+   ],
+   "slop_risk": "medium",
+   "notes": "Wide weight range; neutral serif.",
+   "source": "Google Fonts via npm @fontsource/noto-serif-hebrew",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "open-sans",
+   "family": "Open Sans",
+   "npm": "@fontsource/open-sans",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-humanist",
+   "voice": [
+    "neutral",
+    "web"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [
+    600,
+    700
+   ],
+   "headline_weights": [
+    800
+   ],
+   "pair_with": [
+    "playfair-display"
+   ],
+   "slop_risk": "high",
+   "notes": "Generic web look; avoid as a brand voice.",
+   "source": "Google Fonts via npm @fontsource/open-sans",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "oswald",
+   "family": "Oswald",
+   "npm": "@fontsource/oswald",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    700
+   ],
+   "italic": false,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-display-condensed",
+   "voice": [
+    "sporty",
+    "news"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 2,
+    "special": 0
+   },
+   "caption_weights": [
+    500
+   ],
+   "headline_weights": [
+    600
+   ],
+   "pair_with": [
+    "karantina"
+   ],
+   "slop_risk": "medium",
+   "notes": "Condensed English labels.",
+   "source": "Google Fonts via npm @fontsource/oswald",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "playfair-display",
+   "family": "Playfair Display",
+   "npm": "@fontsource/playfair-display",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": true,
+   "hebrew": false,
+   "latin": true,
+   "category": "latin-serif-display",
+   "voice": [
+    "luxury",
+    "fashion"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 3,
+    "special": 0
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    600,
+    800
+   ],
+   "pair_with": [
+    "bellefair",
+    "assistant"
+   ],
+   "slop_risk": "medium",
+   "notes": "Common 'luxury' choice; can look templated.",
+   "source": "Google Fonts via npm @fontsource/playfair-display",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "playpen-sans-hebrew",
+   "family": "Playpen Sans Hebrew",
+   "npm": "@fontsource/playpen-sans-hebrew",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-handwriting-sans",
+   "voice": [
+    "casual",
+    "friendly",
+    "notes"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 1,
+    "special": 2
+   },
+   "caption_weights": [
+    500,
+    600
+   ],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [
+    "heebo"
+   ],
+   "slop_risk": "medium",
+   "notes": "Casual captions for vlogs; avoid for authority.",
+   "source": "Google Fonts via npm @fontsource/playpen-sans-hebrew",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "rubik",
+   "family": "Rubik",
+   "npm": "@fontsource/rubik",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-rounded-geometric",
+   "voice": [
+    "friendly",
+    "bold",
+    "modern"
+   ],
+   "roles": {
+    "captions": 3,
+    "headlines": 3,
+    "special": 1
+   },
+   "caption_weights": [
+    500,
+    700
+   ],
+   "headline_weights": [
+    800,
+    900
+   ],
+   "pair_with": [
+    "suez-one",
+    "gveret-levin",
+    "inter"
+   ],
+   "slop_risk": "medium",
+   "notes": "Very common in Israeli social video; use with a distinctive partner or restrained colour.",
+   "source": "Google Fonts via npm @fontsource/rubik",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "rubik-80s-fade",
+   "family": "Rubik 80s Fade",
+   "npm": "@fontsource/rubik-80s-fade",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-effect",
+   "voice": [
+    "retro",
+    "80s"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 2
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "heebo"
+   ],
+   "slop_risk": "high",
+   "notes": "Effect face: explicit retro briefs only.",
+   "source": "Google Fonts via npm @fontsource/rubik-80s-fade",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "rubik-dirt",
+   "family": "Rubik Dirt",
+   "npm": "@fontsource/rubik-dirt",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-effect",
+   "voice": [
+    "grunge",
+    "street"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 2
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "heebo"
+   ],
+   "slop_risk": "high",
+   "notes": "Effect face: high slop risk. Only for explicit street/grunge briefs.",
+   "source": "Google Fonts via npm @fontsource/rubik-dirt",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "rubik-wet-paint",
+   "family": "Rubik Wet Paint",
+   "npm": "@fontsource/rubik-wet-paint",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-effect",
+   "voice": [
+    "horror",
+    "drip"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 2
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "heebo"
+   ],
+   "slop_risk": "high",
+   "notes": "Effect face: novelty only.",
+   "source": "Google Fonts via npm @fontsource/rubik-wet-paint",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "secular-one",
+   "family": "Secular One",
+   "npm": "@fontsource/secular-one",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-heavy",
+   "voice": [
+    "loud",
+    "confident",
+    "poster"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 3,
+    "special": 0
+   },
+   "caption_weights": [
+    400
+   ],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "assistant",
+    "heebo",
+    "bricolage-grotesque"
+   ],
+   "slop_risk": "low",
+   "notes": "One heavy weight: great hooks and punch words; captions only for short bursts.",
+   "source": "Google Fonts via npm @fontsource/secular-one",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "solitreo",
+   "family": "Solitreo",
+   "npm": "@fontsource/solitreo",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "display-cursive-ladino",
+   "voice": [
+    "heritage",
+    "cursive"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 3
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "frank-ruhl-libre"
+   ],
+   "slop_risk": "low",
+   "notes": "Special heritage/cultural contexts.",
+   "source": "Google Fonts via npm @fontsource/solitreo",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "suez-one",
+   "family": "Suez One",
+   "npm": "@fontsource/suez-one",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-slab-heavy",
+   "voice": [
+    "sturdy",
+    "retro",
+    "punchy"
+   ],
+   "roles": {
+    "captions": 1,
+    "headlines": 3,
+    "special": 0
+   },
+   "caption_weights": [
+    400
+   ],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "rubik",
+    "assistant"
+   ],
+   "slop_risk": "low",
+   "notes": "Heavy slab headlines with character.",
+   "source": "Google Fonts via npm @fontsource/suez-one",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "tinos",
+   "family": "Tinos",
+   "npm": "@fontsource/tinos",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400,
+    700
+   ],
+   "italic": true,
+   "hebrew": true,
+   "latin": true,
+   "category": "serif-neutral",
+   "voice": [
+    "default",
+    "times-metric"
+   ],
+   "roles": {
+    "captions": 0,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [],
+   "headline_weights": [
+    700
+   ],
+   "pair_with": [],
+   "slop_risk": "high",
+   "notes": "Times-metric default look; avoid.",
+   "source": "Google Fonts via npm @fontsource/tinos",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  },
+  {
+   "id": "varela-round",
+   "family": "Varela Round",
+   "npm": "@fontsource/varela-round",
+   "version": "5.3.0",
+   "license": "OFL-1.1",
+   "weights": [
+    400
+   ],
+   "italic": false,
+   "hebrew": true,
+   "latin": true,
+   "category": "sans-rounded",
+   "voice": [
+    "soft",
+    "approachable"
+   ],
+   "roles": {
+    "captions": 2,
+    "headlines": 1,
+    "special": 0
+   },
+   "caption_weights": [
+    400
+   ],
+   "headline_weights": [
+    400
+   ],
+   "pair_with": [
+    "secular-one"
+   ],
+   "slop_risk": "medium",
+   "notes": "Single weight; soft brands, kids, wellness.",
+   "source": "Google Fonts via npm @fontsource/varela-round",
+   "license_terms": {
+    "server_rendering": true,
+    "commercial_video_output": true,
+    "ai_driven_selection": true,
+    "ai_training": "not needed; OFL has no field-of-use limit",
+    "restriction": "do not sell the font files alone; keep the OFL notice if redistributing files"
+   }
+  }
+ ],
+ "excluded": [
+  {
+   "source": "AlefAlefAlef / Fontimonim free-licence fonts",
+   "reason": "own free licence does not grant server use; EULA AI clause (02.10.2026) needs written consent"
+  },
+  {
+   "source": "Paid Israeli foundries (AAA, Fontbit, Fontype, Masterfont, Hagilda, Hafontia BN...)",
+   "reason": "require purchase + app/broadcast licence; owner approval needed"
+  },
+  {
+   "source": "Rubik effect faces beyond 3 samples",
+   "reason": "high slop risk; add only on explicit brief"
+  }
+ ]
+}
