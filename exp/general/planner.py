@@ -49,13 +49,14 @@ if cuts[-1] < DUR: cuts.append(DUR)
 L = []; O = []; A = []
 moves = ["push", "pull", "drift"]; trans = ["flash", "wipe", "circle", "slash", "slats"] if energy > 0.45 else ["flash", "wipe", "circle"]
 if mood == "cinematic": trans = ["circle", "wipe"]
+bt = prof.get("burned_text", {}); burned = bt.get("bottom_edge", 0) > 0.04 and bt.get("bottom_wide_components", 0) >= 1.0  # burned-in subtitles/lower-thirds: a crop would cut them
 def seg_has_face(a, b):  # per-segment decision from the face track
     n = max(1, int((b-a)/0.5)); k = sum(1 for f in fs if a-0.01 <= f["t"] < b) if face_ok else 0
     return k >= 0.5*n
 for i in range(len(cuts)-1):
     a, b = cuts[i], cuts[i+1]; d = b-a; mv = moves[i % 3]
-    fit = landscape and not seg_has_face(a, b)       # no subject in this segment: show whole frame on a blurred copy
-    end = min(DUR, b + (0.5 if i < len(cuts)-2 else 0))  # overlap so masked reveals never open onto black
+    fit = landscape and (burned or not seg_has_face(a, b))       # no subject in this segment: show whole frame on a blurred copy
+    end = min(DUR, b + (0.8 if i < len(cuts)-2 else 0))  # overlap so masked reveals never open onto black
     z0 = 1.0 if fit else [1.0, 1.22, 1.1][i % 3]
     z1 = z0 + (0.1 if mv == "push" else -0.08 if mv == "pull" else 0.03); z0, z1 = max(1.0, z0), max(1.0, z1)
     if fit:
@@ -87,6 +88,6 @@ if prof.get("has_audio"):
     lufs = prof.get("loudness_lufs", -20); gain = float(np.clip(10**((-14-lufs)/20), 0.25, 4.0))
     A.append(dict(src=media, start=0, end=DUR, srcStart=0, volume=round(min(gain,4.0),3)))
 tl = dict(fps=FPS, width=W, height=H, duration=DUR, grade=grade, vignette=0.2 if mood != "clean" else 0.1, layers=L, overlays=O, audio=A, design=design,
-          plan_notes=dict(instruction=instr, energy=energy, mood=mood, framing="per-segment: face-focus cover or fit+blur", focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
+          plan_notes=dict(instruction=instr, energy=energy, mood=mood, framing="per-segment: face-focus cover or fit+blur", burned_text=burned, focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
 json.dump(tl, open(out, "w"), ensure_ascii=False)
 print(out, "mood", mood, "energy", round(energy,2), "framing", tl["plan_notes"]["framing"], "cuts", len(cuts)-1, "accent", accent)
