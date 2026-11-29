@@ -56,8 +56,9 @@ const Caption = ({ cap, T, W, dir }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
   const t = cap.s + frame / fps; // absolute output time
   const ty = T.type.caption, M = T.motion, C = T.caption;
-  const ease = bez(M.easing), enter = M.enter_ms / 1000, exit = M.exit_ms / 1000;
-  const a = interpolate(t, [cap.s, cap.s + enter, cap.e - exit, cap.e], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const d = Math.max(0.1, cap.e - cap.s);
+  const ease = bez(M.easing), enter = Math.min(M.enter_ms / 1000, d * 0.4), exit = Math.min(M.exit_ms / 1000, d * 0.3);
+  const a = interpolate(t, [cap.s, cap.s + enter, cap.e - exit, cap.e + 0.001], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
   const rise = (1 - a) * (M.rise_px || 0);
   const sc = M.scale_from && M.scale_from !== 1 ? interpolate(t, [cap.s, cap.s + enter], [M.scale_from, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease }) : 1;
   const lines = [];
@@ -85,7 +86,8 @@ const Title = ({ title, T, dir }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
   const t = frame / fps, d = title.e - title.s;
   const ty = T.type.title, M = T.motion, ease = bez(M.easing);
-  const a = interpolate(t, [0, M.enter_ms / 1000, d - M.exit_ms / 1000, d], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const en = Math.min(M.enter_ms / 1000, d * 0.4), ex = Math.min(M.exit_ms / 1000, d * 0.3);
+  const a = interpolate(t, [0, en, d - ex, d + 0.001], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
   const underline = T.color.accent_policy === "hook-underline-only" && title.role === "hook";
   const u = interpolate(t, [0.15, 0.55], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
   return (

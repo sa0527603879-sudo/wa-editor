@@ -23,7 +23,8 @@ Owner: Shlomo (works alone). **Always answer him in Hebrew.** Code, commits and 
 
 ## Environment notes
 - Remotion render: needs Chrome; in cloud sessions use `CHROME=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell` (path may change; look under /opt/pw-browsers).
-- OpenCV must stay `<5` (v5 removed CascadeClassifier). Prefer MediaPipe for faces in new code.
+- OpenCV: MediaPipe pulls opencv 5 (no CascadeClassifier); old exp/ code needs <5. New code uses MediaPipe + ffmpeg decode. MediaPipe needs `apt-get install libegl1 libgles2`.
+- Hugging Face: token is a network secret (proxy-injected); use `HF_HUB_DISABLE_XET=1` if Xet hosts fail. Wikimedia Commons rate-limits this egress (429, Retry-After 600).
 - Tesseract with `heb` is used for the Hebrew word-order check (`apt-get install tesseract-ocr tesseract-ocr-heb`).
 - Git tags cannot be pushed through the session proxy; use `backup/*` branches.
 - PRs: `gh pr create` is blocked (GraphQL); use `gh api repos/sa0527603879-sudo/wa-editor/pulls -f ... -F draft=true`.

@@ -31,7 +31,7 @@ def test_slop_flags_zoom_overuse_and_long_titles():
     assert slop.check(_tl()) == []
 
 def test_caption_groups_break_on_punctuation_and_pauses():
-    W = [dict(w=w, s=i * 0.3, e=i * 0.3 + 0.25) for i, w in enumerate("one two three, four five six seven".split())]
+    W = [dict(w=w, s=i * 0.35, e=i * 0.35 + 0.3) for i, w in enumerate("one two three, four five six seven".split())]
     W[5]["s"] += 1.0; W[5]["e"] += 1.0; W[6]["s"] += 1.0; W[6]["e"] += 1.0
     g = caption_groups(W, 6, 0.0)
     assert [len(x["words"]) for x in g] == [3, 2, 2]
@@ -45,3 +45,8 @@ def test_sentences_split_on_punctuation_and_gaps():
     W = [dict(w="Hello", s=0, e=0.3), dict(w="world.", s=0.35, e=0.7), dict(w="Next", s=2.0, e=2.2), dict(w="one", s=2.25, e=2.5)]
     S = sentences({"asr": {"words": W}})
     assert [s["text"] for s in S] == ["Hello world.", "Next one"]
+
+def test_flash_groups_are_merged_into_neighbours():
+    W = [dict(w=w, s=i * 0.2, e=i * 0.2 + 0.15) for i, w in enumerate("a b, c d".split())]
+    g = caption_groups(W, 6, 0.0)
+    assert len(g) == 1 and len(g[0]["words"]) == 4

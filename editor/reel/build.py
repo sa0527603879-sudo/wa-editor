@@ -10,20 +10,37 @@ def _shot_ranges(idx, s, e):
     return [(a, b) for a, b in zip(edges, edges[1:]) if b - a >= 0.4]
 
 def _subject(idx, a, b):
-    """Median centre of the largest face (else person) in [a,b], or None when nobody usable is visible."""
-    pts = []
+    """Framing for [a,b]: median face centre, face height and person width (normalised), or None when
+    nobody usable is visible in at least half the samples."""
+    faces, people, n = [], [], 0
     for smp in idx["vision"]["samples"]:
-        if a <= smp["t"] <= b:
-            faces = [f for f in smp["faces"] if f["h"] > 0.06]
-            people = [p for p in smp["people"] if p["h"] > 0.35]
-            if faces:
-                f = max(faces, key=lambda f: f["w"] * f["h"]); pts.append((f["x"] + f["w"] / 2, f["y"] + f["h"] * 0.9))
-            elif people:
-                p = max(people, key=lambda p: p["w"] * p["h"]); pts.append((p["x"] + p["w"] / 2, p["y"] + p["h"] * 0.3))
-    n = sum(1 for smp in idx["vision"]["samples"] if a <= smp["t"] <= b)
-    if not pts or len(pts) < 0.5 * max(n, 1):
+        if not a <= smp["t"] <= b:
+            continue
+        n += 1
+        fs = [f for f in smp["faces"] if f["h"] > 0.04]
+        ps = [p for p in smp["people"] if p["h"] > 0.3]
+        if fs:
+            f = max(fs, key=lambda f: f["w"] * f["h"]); faces.append((f["x"] + f["w"] / 2, f["y"] + f["h"] / 2, f["h"]))
+        if ps:
+            p = max(ps, key=lambda p: p["w"] * p["h"]); people.append((p["x"] + p["w"] / 2, p["y"], p["w"], p["h"]))
+    if max(len(faces), len(people)) < 0.5 * max(n, 1):
         return None
-    return statistics.median(p[0] for p in pts), statistics.median(p[1] for p in pts)
+    med = lambda xs, i: statistics.median(x[i] for x in xs)
+    if people:
+        cx, top, pw, ph = med(people, 0), med(people, 1), med(people, 2), med(people, 3)
+        fy = med(faces, 1) if faces else top + ph * 0.12
+        return dict(cx=med(faces, 0) if faces else cx, face_y=fy, person_w=pw)
+    return dict(cx=med(faces, 0), face_y=med(faces, 1), person_w=med(faces, 2) * 2.2)
+
+def _track_keys(subj, sw, sh, W, H):
+    """Zoom so the crop is ~1.35x the person's width (never wider than needed, capped for quality),
+    and place the face on the upper third line."""
+    base = max(H / sh, W / sw)
+    crop_w = W / base / sw                      # visible width (normalised) at zoom 1
+    zoom = min(2.0, max(1.0, crop_w / (subj["person_w"] * 1.35)))
+    vis_h = H / (base * zoom) / sh               # visible height (normalised)
+    cy = subj["face_y"] + vis_h * (0.5 - 0.33)   # face lands on the upper third
+    return [dict(t=0, cx=subj["cx"], cy=cy, zoom=round(zoom, 3))]
 
 def caption_groups(words, max_words, t0):
     groups, cur = [], []
@@ -33,6 +50,15 @@ def caption_groups(words, max_words, t0):
         if len(cur) >= max_words or re.search(r"[.?!,:;]$", w["w"]) or nxt_gap > 0.45:
             groups.append(cur); cur = []
     if cur: groups.append(cur)
+    # a group shorter than MIN_GROUP_S reads as a flash: merge it into its neighbour if that stays within max_words
+    MIN_GROUP_S = 0.6; merged = []
+    for g in groups:
+        short = g[-1]["e"] - g[0]["s"] < MIN_GROUP_S
+        if merged and (short or merged[-1][-1]["e"] - merged[-1][0]["s"] < MIN_GROUP_S) and len(merged[-1]) + len(g) <= max_words:
+            merged[-1] = merged[-1] + g
+        else:
+            merged.append(g)
+    groups = merged
     out = []
     for g in groups:
         out.append(dict(s=round(g[0]["s"] - t0, 3), e=round(g[-1]["e"] - t0 + 0.12, 3),
@@ -58,7 +84,7 @@ def build(idx, moment, src_name, lang, language_id, footage_hue=None, with_title
     for a, b in _shot_ranges(idx, s, e):
         subj = _subject(idx, a, b)
         if subj:
-            reframe = dict(mode="track", keys=[dict(t=0, cx=subj[0], cy=min(0.6, max(0.35, subj[1])), zoom=1.0)])
+            reframe = dict(mode="track", keys=_track_keys(subj, sw, sh, W_, H_))
         else:
             vh = W_ * sh / sw
             reframe = dict(mode="fit", top=round(T["safe"]["top"] + (T["caption"]["y"] - T["safe"]["top"] - vh) * 0.45))

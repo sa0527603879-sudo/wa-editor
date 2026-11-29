@@ -2,6 +2,41 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-11-29 · session 1, part 3 (network, corpus, first end-to-end reel)
+
+Done
+- Environment `wa-editor` created (owner approved from the web app; the phone app's approval window failed).
+  Added later: `us.aws.cdn.hf.co`, `cas-server.xethub.hf.co` (HF file CDN). Hugging Face read token saved as a
+  network secret (proxy-injected; set `HF_TOKEN=proxy-injected` for libraries that insist on a variable).
+- Anthropic API key **cannot** be stored as a network secret (Anthropic hosts excluded by the platform). The owner must
+  add it as an environment variable in the environment settings; paid calls still need his spending approval.
+- Models: ivrit-ai/whisper-large-v3-turbo-ct2 (Hebrew) and mobiuslabsgmbh/faster-whisper-large-v3-turbo (other
+  languages), downloaded with `HF_HUB_DISABLE_XET=1`.
+- Corpus (`editor/corpus/manifest.json`, data in `data/corpus/`, gitignored): 38C3 talks BEESAT + 3DS (CC BY 4.0,
+  via ftp.fau.de mirror), Tears of Steel 720p (CC BY 3.0). **Hebrew Channel 2 clips (14, CC BY-SA 3.0) blocked by
+  Wikimedia HTTP 429 (Retry-After 600)** from this environment; fetch.py now honours Retry-After; retry one at a time.
+- Media index (`editor/index`): ASR words, shots, MediaPipe faces/people (now one sequential ffmpeg decode: 7x faster),
+  loudness curve. Needs `apt-get install libegl1 libgles2` for MediaPipe.
+- Design languages (4) + token resolver + anti-slop validator; Reel composition (track/fit reframe, karaoke variants,
+  hook title); reel builder; heuristic moment miner (baseline); podcast runner `editor/podcast/run.py`
+  (index → moments → timeline → slop check → render → two-pass loudnorm −14 LUFS → contact sheet).
+- Measured on a 90 s excerpt (4 vCPU, loaded): ASR ~43 s, render of 36 s 1080x1920 ≈ 140-150 s (≈4x realtime).
+
+Videos delivered
+- `reel_v2_editorial-clean.mp4` (first end-to-end reel from real footage; −13.9 LUFS) and `framing_v1_vs_v2.jpg`
+  (failure: v1 crop bled into the slide and left the speaker small).
+
+Failures found and fixed
+- 0.14 s caption crashed Remotion interpolate (validator had flagged it): builder now merges flash groups; renderer clamps.
+- Crop bled into the slide panel / speaker too small: zoom from person width, face on upper third.
+
+Known issues / next
+- A thin slide strip still shows at the left edge on side-by-side talk layouts → detect the PiP panel bounds, or
+  add a "stacked" layout (slide on top, speaker below) chosen by the art director.
+- Hooks are verbatim first sentences (weak). Needs the LLM director (blocked on API key + spend approval).
+- Full BEESAT index was running at the end of this part (data/index/en-38c3-beesat.json); then run the full podcast
+  runner with 2-3 languages and deliver the set incl. failures.
+
 ## 2026-11-29 · session 1, part 2 (font library + visual catalog)
 
 Done
