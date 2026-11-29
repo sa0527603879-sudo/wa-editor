@@ -180,7 +180,7 @@ const Caption = ({ cap, T, dir }) => {
           if (C.emphasis === "italic" && w.em) style = { ...style, fontStyle: "italic" };
           if (pop) {
             const k = spring({ frame: Math.round((t - w.s) * fps), fps, config: { damping: 13, stiffness: 240, mass: 0.6 }, durationInFrames: 10 });
-            style = { ...style, display: "inline-block", opacity: spoken ? 1 : 0, transform: `scale(${spoken ? (w.em ? 1.12 : 1) * (0.7 + 0.3 * k) : 0.7})`, transformOrigin: "50% 80%", marginInline: w.em ? "0.26em" : "0.14em" }; // scale does not reflow: an emphasised word needs extra room
+            style = { ...style, display: "inline-block", opacity: spoken ? 1 : 0, transform: `scale(${spoken ? 0.7 + 0.3 * k : 0.7})`, transformOrigin: "50% 80%", marginInline: "0.14em", fontSize: w.em ? "1.12em" : undefined }; // emphasis grows through layout (font-size), never through transform, so neighbours move
           }
           return <span key={wi} style={style}>{w.w}{!pop && wi < ln.length - 1 ? " " : ""}</span>;
         })}</div>
