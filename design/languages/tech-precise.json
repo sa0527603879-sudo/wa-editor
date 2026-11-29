@@ -1,0 +1,10 @@
+{"id": "tech-precise", "name": "Tech precise",
+ "principles": ["Engineered sans with a mono utility voice for labels and numbers", "Grid-locked, left/right aligned blocks instead of centred stacks", "Motion is linear and short, like UI", "Accent marks data and key terms only"],
+ "fit": ["technology", "tutorials", "product", "science"],
+ "type": {"caption": {"font": ["ibm-plex-sans-hebrew", "heebo"], "latin": "inter", "weight": [600, 700], "size_rel": [0.05, 0.058], "line_height": 1.15, "max_words_per_line": 4, "max_lines": 2},
+          "title": {"font": ["ibm-plex-sans-hebrew"], "weight": [700], "size_rel": [0.075, 0.09], "line_height": 1.05},
+          "label": {"font": ["jetbrains-mono", "cousine"], "weight": [500, 700], "size_rel": [0.026, 0.03]}},
+ "caption": {"mode": "phrase-karaoke", "highlight": "accent-underline", "inactive_opacity": 0.8, "position": "lower-third"},
+ "color": {"text": "#FFFFFF", "accent_policy": "key-terms", "scrim": "soft-bottom-gradient"},
+ "motion": {"enter_ms": [120, 160], "exit_ms": [100, 120], "easing": "linear", "rise_px": 6, "word_stagger_ms": 0, "zoom": {"allowed": true, "max": 1.06, "per_seconds": 15}},
+ "transitions": {"default": "cut", "designed_max_per_minute": 1}}

@@ -1,0 +1,8 @@
+# v2 editor (media index, art direction). Python 3.11+.
+faster-whisper==1.2.1
+av==17.1.0
+scenedetect[opencv-headless]==0.7.3
+mediapipe==1.2.3
+pyloudnorm==0.2.0
+soundfile>=0.12
+huggingface_hub>=0.30

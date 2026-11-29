@@ -1,0 +1,9 @@
+{"id": "editorial-clean", "name": "Editorial clean",
+ "principles": ["One grotesk voice, hierarchy by weight and size only", "White text, no accent except one meaningful underline on the hook", "Cuts, never designed transitions", "Captions read as calm phrases; the active word brightens, nothing jumps"],
+ "fit": ["interviews", "explainers", "podcasts", "business"],
+ "type": {"caption": {"font": ["heebo", "assistant"], "latin": "inter", "weight": [700, 800], "size_rel": [0.052, 0.06], "line_height": 1.15, "max_words_per_line": 4, "max_lines": 2},
+          "title": {"font": ["frank-ruhl-libre", "heebo"], "weight": [800, 900], "size_rel": [0.085, 0.1], "line_height": 1.05}},
+ "caption": {"mode": "phrase-karaoke", "highlight": "opacity", "inactive_opacity": 0.62, "position": "lower-third"},
+ "color": {"text": "#FFFFFF", "accent_policy": "hook-underline-only", "scrim": "soft-bottom-gradient"},
+ "motion": {"enter_ms": [180, 240], "exit_ms": [120, 160], "easing": "cubic-bezier(0.2,0.7,0.2,1)", "rise_px": 10, "word_stagger_ms": 0, "zoom": {"allowed": true, "max": 1.08, "per_seconds": 12}},
+ "transitions": {"default": "cut", "designed_max_per_minute": 0}}

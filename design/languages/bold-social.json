@@ -1,0 +1,9 @@
+{"id": "bold-social", "name": "Bold social",
+ "principles": ["Loud hook in a heavy display face, then get out of the way", "Karaoke captions in 2-3 word bursts, active word in the accent colour", "Punch-ins land on stressed words, never on every word", "Accent is a single colour derived from the footage"],
+ "fit": ["viral clips", "podcast highlights", "motivational", "lifestyle"],
+ "type": {"caption": {"font": ["rubik", "heebo"], "latin": "inter", "weight": [800, 900], "size_rel": [0.066, 0.076], "line_height": 1.08, "max_words_per_line": 3, "max_lines": 2},
+          "title": {"font": ["secular-one", "karantina"], "weight": [400, 700], "size_rel": [0.1, 0.12], "line_height": 1.0}},
+ "caption": {"mode": "burst-karaoke", "highlight": "accent-fill", "inactive_opacity": 1.0, "position": "center-low"},
+ "color": {"text": "#FFFFFF", "accent_policy": "active-word", "scrim": "text-shadow"},
+ "motion": {"enter_ms": [140, 180], "exit_ms": [80, 120], "easing": "cubic-bezier(0.3,1.4,0.5,1)", "rise_px": 0, "scale_from": 0.9, "word_stagger_ms": 0, "zoom": {"allowed": true, "max": 1.14, "per_seconds": 6}},
+ "transitions": {"default": "cut", "designed_max_per_minute": 2}}

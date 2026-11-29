@@ -1,0 +1,9 @@
+{"id": "documentary-serif", "name": "Documentary serif",
+ "principles": ["Serif voice carries authority and calm", "Captions are subtitles, not graphics: small, steady, phrase-level", "Long holds, slow fades, no zoom pulses", "Titles appear like chapter cards with generous space"],
+ "fit": ["history", "culture", "storytelling", "cinematic"],
+ "type": {"caption": {"font": ["frank-ruhl-libre", "david-libre"], "latin": "fraunces", "weight": [500, 700], "size_rel": [0.046, 0.052], "line_height": 1.2, "max_words_per_line": 6, "max_lines": 2},
+          "title": {"font": ["bellefair", "frank-ruhl-libre"], "weight": [400, 500], "size_rel": [0.08, 0.095], "line_height": 1.1}},
+ "caption": {"mode": "phrase", "highlight": "none", "inactive_opacity": 1.0, "position": "lower-third"},
+ "color": {"text": "#F4F1EA", "accent_policy": "none", "scrim": "soft-bottom-gradient"},
+ "motion": {"enter_ms": [320, 420], "exit_ms": [260, 320], "easing": "cubic-bezier(0.4,0,0.2,1)", "rise_px": 0, "word_stagger_ms": 0, "zoom": {"allowed": false}},
+ "transitions": {"default": "cut", "designed_max_per_minute": 1}}
