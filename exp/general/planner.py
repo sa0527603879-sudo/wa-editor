@@ -62,8 +62,13 @@ for i in range(len(cuts)-1):
     if fit:
         h = W*prof["height"]/prof["width"]
         L.append(dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, scale=1.9, blur=[{"t":0,"v":26}], grade=dict(brightness=0.55)))
-        lay = dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, w=W, h=round(h), py=round((H-h)/2), focus="50% 50%",
-                   scale=[{"t":0,"v":1.0},{"t":d,"v":1.05,"ease":"linear"}])
+        top = 110  # stacked layout: full frame on top (nothing cropped, so burned-in text stays whole) + zoomed content panel below
+        pan = rnd.choice([-1, 1]) * 36
+        L.append(dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, w=W, h=720, py=H-720-40, focus="50% 45%",
+                      scale=[{"t":0,"v":1.55},{"t":d,"v":1.75,"ease":"linear"}], x=[{"t":0,"v":-pan},{"t":d,"v":pan,"ease":"linear"}]))
+        L.append(dict(type="shape", start=a, end=end, color=accent, px=0, py=H-720-44, w=W, h=4))
+        lay = dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, w=W, h=round(h), py=top, focus="50% 50%",
+                   scale=[{"t":0,"v":1.0},{"t":d,"v":1.04,"ease":"linear"}])
     else:
         lay = dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, focus=focus, scale=[{"t":0,"v":z0},{"t":d,"v":z1,"ease":"linear"}])
     if i > 0:
