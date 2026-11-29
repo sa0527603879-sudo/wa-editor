@@ -31,7 +31,8 @@ caption word-order fix) is open, not deployed.
 - Render speed with the effect chain on 4 vCPU is very slow (a 25 s reel took > 10 min and had not finished when
   the session ended). Measure; options: render effects at half resolution, skip the chain when the look is neutral,
   more workers, or apply grade/grain in ffmpeg after render.
-- Three-style test (`experiments/2026-11-29/{luxury-minimal,viral-bold,cinematic}.json`) was rendering when the
+- Three-style test: luxury-minimal and viral-bold RENDERED (~13 min each on 4 vCPU, delivered to the owner, not in git);
+  cinematic was still rendering when the session ended. Timelines: `experiments/2026-11-29/{luxury-minimal,viral-bold,cinematic}.json`. Old note: the
   session ended; final videos were NOT delivered yet. Previews are in `experiments/2026-11-29/*.jpg`.
 - Hooks are verbatim (weak). Framed portrait crops the hair slightly. onda components are landscape-sized;
   chapter-card fails schema validation. Wikimedia Commons returns 429 to this environment.
