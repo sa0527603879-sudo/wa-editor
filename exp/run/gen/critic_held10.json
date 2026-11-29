@@ -1,20 +1,5 @@
 {
  "video": "/downloads/m_held10.mp4",
- "lufs": -16.9,
- "problems": [
-  {
-   "type": "flat_frame",
-   "t0": 7.0,
-   "t1": 7.5,
-   "severity": "med",
-   "fix": "fill with motion/scale or crop to content"
-  },
-  {
-   "type": "small_picture_on_canvas",
-   "t0": 0,
-   "t1": 22.0,
-   "severity": "med",
-   "fix": "zoom to content (safe crop) or stack with a graphic panel; avoid tiny picture over blur"
-  }
- ]
+ "lufs": -17.0,
+ "problems": []
 }
