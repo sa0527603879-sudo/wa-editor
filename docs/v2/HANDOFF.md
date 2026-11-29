@@ -1,0 +1,71 @@
+# Handoff for the next development agent (2026-11-29, end of session 2)
+
+Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `docs/v2/PLAN.md` → `docs/v2/ART_DIRECTION.md`
+→ `docs/v2/OPEN_SOURCE.md`. Answer the owner (Shlomo) in Hebrew. No keys or secrets in the repo, ever.
+
+## State in one paragraph
+Branch `v2` holds the new engine: Python analysis + design-language-driven timeline builder + Remotion renderer
+(`render/`). It produces real reels from real footage (talk with slides, Hebrew podcast audio) in several design
+languages. There is no LLM in the loop yet: moments come from a heuristic miner and hooks are verbatim first
+sentences, because `ANTHROPIC_API_KEY` is not in the environment. Production (`master`) is untouched; PR #1 (Hebrew
+caption word-order fix) is open, not deployed.
+
+## What works (verified by rendering and looking at frames)
+- Media index `python3 -m editor.index.build <video|audio> <out.json> <lang>`: ASR words (ivrit-ai turbo for he,
+  large-v3-turbo otherwise), loudness curve, shots, MediaPipe faces/people. Resumable per stage.
+- Builder `editor/reel/build.py` (`build()` for video, `build_audio()` for audio-only) with layouts track /
+  framed / stacked / fit, emphasis words, punch-ins, drift/push, intro + impact fx, captions, titles, lower third.
+- Renderer `render/src/Reel.jsx` + `node scripts/render.mjs <timeline.json> <out.mp4> <publicDir>`;
+  GPU effects need Chrome `gl=angle-egl` (set in `render/scripts/chrome.mjs`).
+- Mastering `editor/podcast/run.py: master()` → −14 LUFS (measured −13.9).
+- Languages in `design/languages/`: editorial-clean, bold-social, documentary-serif, tech-precise,
+  luxury-minimal (0), cinematic (2), viral-bold (3).
+- Capability cards `design/capabilities.json` (53, by meaning) + `search()` / `as_prompt()` in `design/capabilities.py`.
+- Font library (46 OFL), effects registry (82 effects + 331 gl-transitions verified), catalogs in `catalog/`.
+- onda components vendored (`render/src/vendor/onda`), 7/8 render with Hebrew via `OndaLab`.
+- Tests: `python3 -m pytest -q tests` (v1 suite + `tests/test_v2_artdirect.py` + `tests/test_caption_bidi.py`).
+
+## What does not work / known issues
+- No LLM: `editor/llm/client.py` (hard $ cap), `editor/podcast/moments_llm.py`, `editor/evals/bakeoff_moments.py`
+  are written but never run. Owner approved up to $20 from existing credit, first round ≤ $5.
+- Render speed with the effect chain on 4 vCPU is very slow (a 25 s reel took > 10 min and had not finished when
+  the session ended). Measure; options: render effects at half resolution, skip the chain when the look is neutral,
+  more workers, or apply grade/grain in ffmpeg after render.
+- Three-style test (`experiments/2026-11-29/{luxury-minimal,viral-bold,cinematic}.json`) was rendering when the
+  session ended; final videos were NOT delivered yet. Previews are in `experiments/2026-11-29/*.jpg`.
+- Hooks are verbatim (weak). Framed portrait crops the hair slightly. onda components are landscape-sized;
+  chapter-card fails schema validation. Wikimedia Commons returns 429 to this environment.
+- `exp/` (Instinct's experiment) is legacy; `app/` is the live bot (v1).
+
+## Environment setup for a fresh container
+```
+apt-get install -y tesseract-ocr tesseract-ocr-heb libegl1 libgles2
+pip install -r requirements.txt -r requirements-editor.txt anthropic pyarrow
+cd render && npm ci
+HF_HUB_DISABLE_XET=1 python3 -c "from huggingface_hub import snapshot_download as s; s('ivrit-ai/whisper-large-v3-turbo-ct2'); s('mobiuslabsgmbh/faster-whisper-large-v3-turbo')"
+python3 -m editor.corpus.fetch            # big video files; Commons items will 429
+python3 -m editor.index.build data/corpus/en-38c3-beesat.mp4 data/index/en-38c3-beesat.json en   # ~25 min CPU
+```
+Hebrew podcast audio comes from HebDB on Hugging Face (internal testing only; see `editor/corpus/manifest.json`).
+Network: environment `wa-editor` has the needed hosts; HF token is a network secret (set `HF_TOKEN=proxy-injected`).
+The Anthropic key can only be an environment variable the owner adds; it is not set now.
+
+## Next tasks, in priority order
+1. Finish the three-style test: re-render the three timelines (`experiments/2026-11-29/render_all.sh`, fix paths),
+   measure render time, inspect frames, fix, deliver the three videos side by side plus failures to the owner.
+   If too slow, first implement the render-speed option above.
+2. Podcast to reels on BEESAT with the new engine (`editor/podcast/run.py`, moments in
+   `experiments/2026-11-29/en-38c3-beesat.moments_heuristic.json`), 2 languages; deliver incl. failures.
+3. When `ANTHROPIC_API_KEY` exists: bake-off round 1 (cap $5) heuristic vs Haiku/Sonnet/Opus 5.5 for moments
+   and hooks; then wire the Director: brief → `design/capabilities.search()` → language + tokens → timeline.
+4. Build `catalog/capabilities.html` (`python3 design/build_capabilities_html.py <lab_dir> <styles_dir>`; needs
+   lab PNGs regenerated with `render/scripts/lab-batch.mjs` and style stills).
+5. Integrate the best onda components into Reel overlays with 9:16 sizes (highlight, word-stagger, stat-card,
+   quote-card); vet Remocn/RemotionUI the same way (render with Hebrew, keep only what passes art direction).
+6. OPEN_SOURCE.md §5 proofs: MediaPipe text-behind-subject, Depth-Anything-Small parallax, CLAP sound retrieval,
+   senko diarization on Hebrew.
+7. Telegram end-to-end with the new pipeline (test bot), then production cutover only with owner approval.
+
+## Rules that must not be broken
+Owner approval for: any paid API call or purchase, security changes, deploys/changes to `master`/server.
+Only OFL/Apache/MIT/CC0/CC BY(-SA) assets; record source + licence. Deliver real videos including failures.

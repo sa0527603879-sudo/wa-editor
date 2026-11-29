@@ -1,0 +1,90 @@
+[
+ {
+  "a": 16,
+  "b": 17,
+  "s": 107.15,
+  "e": 132.19,
+  "score": 5.439,
+  "hook_text": "Well, it turns out my university actually has quite a few of these things They've launched 30 and the interesting thing is the way these things are funded turns out to be they get funded to be built and Then launched and then they get operated for like a year But the thing is a lot of them actually outlast that one -year lifetime And so what do you do with them after that one -year lifetime?",
+  "text": "Well, it turns out my university actually has quite a few of these things They've launched 30 and the interesting thing is the way these things are funded turns out to be they get funded to be built and Then launched and then they get operated for like a year But the thing is a lot of them actually outlast that one -year lifetime And so what do you do with them after that one -year lifetime? And so the unit came up with something called They did a class, basically, which teaches students how to operate spacecraft.",
+  "i0": 214,
+  "i1": 312
+ },
+ {
+  "a": 173,
+  "b": 181,
+  "s": 820.89,
+  "e": 866.21,
+  "score": 5.095,
+  "hook_text": "If the assembly time parameter was really big, it would look like it's never generating telemetry, but actually just doing that every 50 days or something.",
+  "text": "If the assembly time parameter was really big, it would look like it's never generating telemetry, but actually just doing that every 50 days or something. Where do these parameters come from? They're stored in external flash along with the software. It's a shared flash chip. There's three software images in the first part of the flash, and then in In the back of the flash, there's a bunch, one page per subsystem of the onboard computer, four parameters. And you have different images because you want to protect against radiation -induced bit flips so that if one image is corrupted, you can use a different one. That's why there's multiple software images. So okay, what could be corrupting these parameters in flash? So I literally just did control F for flash .write, and we're going to go through everything that writes a flash, because it's actually not a huge list, because this is supposed to be mostly stable.",
+  "i0": 2759,
+  "i1": 2918
+ },
+ {
+  "a": 207,
+  "b": 213,
+  "s": 1050.78,
+  "e": 1075.78,
+  "score": 5.309,
+  "hook_text": "All the telemetry says it's exactly the same state it was in ten years ago in 2013.",
+  "text": "All the telemetry says it's exactly the same state it was in ten years ago in 2013. I also managed to find a telecommand that lets it directly dump flash contents down. It was never used before. I don't know why. Foreshadowing. But it turns out we can dump this down, and that confirms to us that the section is indeed erased. The thing is, we got some telemetry down now, but we can't operate the spacecraft like this because a bunch of features are still broken.",
+  "i0": 3547,
+  "i1": 3634
+ },
+ {
+  "a": 416,
+  "b": 427,
+  "s": 2144.9,
+  "e": 2187.84,
+  "score": 5.814,
+  "hook_text": "Fortunately, we found out earlier that the flight model camera, that's drawing 60 mA, as it should, right?",
+  "text": "Fortunately, we found out earlier that the flight model camera, that's drawing 60 mA, as it should, right? So, that seems functional. So, we're going to do some on -orbit debugging. So, we can use the flashdump command to actually download from SRAM instead. Because it's just a memcopy, it turns out. Which again, that will try and take a picture in itself, but we can try and take a picture while we're taking a picture, and it sort of works out. So, we can do that. And so I did that. And this is one of the transactions from the camera to the OBCI trace. And if you look at the data sheet for the camera, this says, I have taken an image of size 9 .5 kilobytes and I'm ready to downlink to you. Interesting. I thought this thing was not supposed to work.",
+  "i0": 7406,
+  "i1": 7552
+ },
+ {
+  "a": 509,
+  "b": 518,
+  "s": 2576.9,
+  "e": 2624.3,
+  "score": 5.598,
+  "hook_text": "Let's start with how do you go about figuring this out?",
+  "text": "Let's start with how do you go about figuring this out? Is there only the source code or do you have other documentation to look into it? So it's sparse, right? Because nowadays they do this better. But back then this was pretty early days. There wasn't a lot of archival of stuff. So we actually did this, had to do this thing of emailing people to get the software images. It was actually kind of difficult, because for some software images you don't know if it's the right one unless you get the guarantee. The thing is, the reason I actually came to this is because I was working on BZ9, I had the source code for that thing, and I figured out some Sunday evening at 1am that if you go far enough back in the Git history, you get to BZ1. So I was bored one Sunday night and was like, okay, let's see if we can figure it out, and it turns out, yes, we can.",
+  "i0": 8651,
+  "i1": 8821
+ },
+ {
+  "a": 553,
+  "b": 560,
+  "s": 2740.86,
+  "e": 2778.6,
+  "score": 5.494,
+  "hook_text": "How often does the satellite reboot and is this normal behavior?",
+  "text": "How often does the satellite reboot and is this normal behavior? Yes. Interesting question, right? Because having that reset, so it resets quite frequently actually but that's because there's a bug on it that means in save mode it resets every 15 minutes or so. But actually it would still be a pretty big coincidence actually to have it reset at exactly the right point in time, but in that step between the flash arrays and rewrite, wouldn't it? This is some of the code that does that. They erase the page, and that actually takes a little while. They have this timeout function that waits until the erase is done.",
+  "i0": 9212,
+  "i1": 9323
+ },
+ {
+  "a": 571,
+  "b": 575,
+  "s": 2826.56,
+  "e": 2862.16,
+  "score": 5.22,
+  "hook_text": "My question why wasn't the parameter page or the whole parameter section of the flash stored multiple times like the firmware?",
+  "text": "My question why wasn't the parameter page or the whole parameter section of the flash stored multiple times like the firmware? Because it's like common practice for such things like even under NES safe states. So when I first talked about it with the project lead, they had a design that said these primary pages are guarded by checksums. And so what they would do is in case of a checksum failure, they would simply rewrote reload reasonable defaults And that would sort of protect in a similar way to storing multiple times that would protect against that the problem is This is the only line that mentions these checksums there. They never actually checked or written anywhere.",
+  "i0": 9491,
+  "i1": 9609
+ },
+ {
+  "a": 644,
+  "b": 646,
+  "s": 3117.14,
+  "e": 3141.46,
+  "score": 5.627,
+  "hook_text": "I imagine these complicated emails asking for our could you tell me something about this ancient technology?",
+  "text": "I imagine these complicated emails asking for our could you tell me something about this ancient technology? It's quite helpful actually It sounds like microphone number one has a question Yes about the data retention of the flesh chip was our number provided by the manufacturer so I did the math on this the thing is that I Think the the retention of the kitchen is how much longer keeps the how many cycles and how long it keeps it right?",
+  "i0": 10342,
+  "i1": 10423
+ }
+]

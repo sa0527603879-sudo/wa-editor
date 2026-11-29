@@ -3,7 +3,7 @@
 Owner: Shlomo (works alone). **Always answer him in Hebrew.** Code, commits and these docs stay in English.
 
 ## Start of every session
-1. Read `docs/v2/PROGRESS.md` (state, last session, next steps). It is the source of truth for where work stopped.
+1. Read `docs/v2/HANDOFF.md` first, then `docs/v2/PROGRESS.md` (state, last session, next steps). It is the source of truth for where work stopped.
 2. Read `docs/v2/PLAN.md` (architecture, milestones, metrics) and `docs/v2/ART_DIRECTION.md` when touching visuals.
 3. Work on branch `v2` (or a feature branch off it). `master` is what production runs.
 4. Before ending a session: update `docs/v2/PROGRESS.md` (what changed, what was verified, what is next, open questions) and push.
