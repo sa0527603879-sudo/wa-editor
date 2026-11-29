@@ -12,5 +12,5 @@ const inputProps = { timeline };
 const composition = await selectComposition({ serveUrl, id: "Reel", inputProps, browserExecutable, chromiumOptions });
 const t1 = Date.now();
 await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: out, inputProps, browserExecutable, chromiumOptions, crf: 19,
-  scale: Number(scaleArg || 1), concurrency: Math.max(1, os.cpus().length), audioCodec: "aac" });
+  scale: Number(scaleArg || 1), ...(process.env.FRAMES ? { frameRange: process.env.FRAMES.split('-').map(Number) } : {}), concurrency: Math.max(1, os.cpus().length), audioCodec: "aac" });
 console.log(JSON.stringify({ bundle_s: (t1 - t0) / 1000, render_s: (Date.now() - t1) / 1000, frames: composition.durationInFrames, out }));

@@ -1,0 +1,1226 @@
+{
+ "version": 1,
+ "cards": [
+  {
+   "id": "look-soft-matte",
+   "kind": "look",
+   "name": "Soft matte",
+   "says": "quiet confidence; nothing shouts",
+   "feel": [
+    "premium",
+    "calm",
+    "warm",
+    "editorial"
+   ],
+   "intensity": 0,
+   "fit": [
+    "interviews",
+    "wellness",
+    "design",
+    "thought leadership"
+   ],
+   "avoid": [
+    "action",
+    "comedy"
+   ],
+   "how": "language look: contrast 0.94, saturation 0.86, temperature +0.06, lifted blacks, grain 0.035",
+   "status": "in-engine",
+   "motif": "matte",
+   "preview": "styles/luxury-minimal",
+   "source": null
+  },
+  {
+   "id": "look-punchy",
+   "kind": "look",
+   "name": "Punchy saturated",
+   "says": "energy and immediacy",
+   "feel": [
+    "energetic",
+    "bold",
+    "social",
+    "bright"
+   ],
+   "intensity": 3,
+   "fit": [
+    "viral clips",
+    "tech takes",
+    "motivation",
+    "comedy"
+   ],
+   "avoid": [
+    "grief",
+    "serious news",
+    "luxury"
+   ],
+   "how": "language look: contrast 1.12, saturation 1.16, vibrance +0.15",
+   "status": "in-engine",
+   "motif": "pop",
+   "preview": "styles/viral-bold",
+   "source": null
+  },
+  {
+   "id": "look-teal-warm",
+   "kind": "look",
+   "name": "Teal and warm, crushed blacks",
+   "says": "this is a story, not a recording",
+   "feel": [
+    "cinematic",
+    "dramatic",
+    "moody"
+   ],
+   "intensity": 2,
+   "fit": [
+    "storytelling",
+    "documentary",
+    "history",
+    "brand films"
+   ],
+   "avoid": [
+    "bright product demos",
+    "kids"
+   ],
+   "how": "language look: temperature -0.05, blacks -0.08, shadows -0.1, grain 0.09, vignette 0.38",
+   "status": "in-engine",
+   "motif": "film",
+   "preview": "styles/cinematic",
+   "source": null
+  },
+  {
+   "id": "look-bw-contrast",
+   "kind": "look",
+   "name": "Black and white, hard contrast",
+   "says": "memory, gravity, a quote that matters",
+   "feel": [
+    "cinematic",
+    "serious",
+    "timeless"
+   ],
+   "intensity": 2,
+   "fit": [
+    "flashbacks",
+    "quotes",
+    "history"
+   ],
+   "avoid": [
+    "colourful products",
+    "food"
+   ],
+   "how": "@remotion/effects grayscale + curves",
+   "status": "verified",
+   "motif": "film",
+   "preview": "effects/grayscale",
+   "source": null
+  },
+  {
+   "id": "look-duotone",
+   "kind": "look",
+   "name": "Brand duotone",
+   "says": "graphic, designed, owned by a brand",
+   "feel": [
+    "graphic",
+    "bold",
+    "branded"
+   ],
+   "intensity": 2,
+   "fit": [
+    "title cards",
+    "B-roll in a brand palette",
+    "ads"
+   ],
+   "avoid": [
+    "faces in long talking shots"
+   ],
+   "how": "@remotion/effects duotone with the accent pair",
+   "status": "verified",
+   "motif": "print",
+   "preview": "effects/duotone",
+   "source": null
+  },
+  {
+   "id": "tex-grain",
+   "kind": "texture",
+   "name": "Film grain",
+   "says": "organic, shot on film; glues graded footage together",
+   "feel": [
+    "cinematic",
+    "warm",
+    "premium"
+   ],
+   "intensity": 1,
+   "fit": [
+    "any graded look"
+   ],
+   "avoid": [
+    "screen recordings with small text"
+   ],
+   "how": "look.grain 0.03-0.1, animated seed per frame",
+   "status": "in-engine",
+   "motif": "film",
+   "preview": "effects/noise",
+   "source": null
+  },
+  {
+   "id": "tex-paper",
+   "kind": "texture",
+   "name": "Paper",
+   "says": "handmade, editorial print",
+   "feel": [
+    "editorial",
+    "warm",
+    "crafted"
+   ],
+   "intensity": 1,
+   "fit": [
+    "title cards",
+    "quotes"
+   ],
+   "avoid": [
+    "fast social edits"
+   ],
+   "how": "@remotion/effects paper on card backgrounds",
+   "status": "verified",
+   "motif": "print",
+   "preview": "effects/paper",
+   "source": null
+  },
+  {
+   "id": "tex-scanlines",
+   "kind": "texture",
+   "name": "Scanlines",
+   "says": "screens, retro tech",
+   "feel": [
+    "retro",
+    "tech",
+    "playful"
+   ],
+   "intensity": 2,
+   "fit": [
+    "gaming",
+    "retro computing"
+   ],
+   "avoid": [
+    "luxury",
+    "serious"
+   ],
+   "how": "@remotion/effects scanlines, brief accents only",
+   "status": "verified",
+   "motif": "glitch",
+   "preview": "effects/scanlines",
+   "source": null
+  },
+  {
+   "id": "opt-vignette",
+   "kind": "optics",
+   "name": "Vignette",
+   "says": "look here; a lens, not a camera phone",
+   "feel": [
+    "cinematic",
+    "premium",
+    "calm"
+   ],
+   "intensity": 0,
+   "fit": [
+    "almost everything at low amount"
+   ],
+   "avoid": [
+    "already dark footage"
+   ],
+   "how": "look.vignette 0.1-0.4",
+   "status": "in-engine",
+   "motif": "film",
+   "preview": "effects/vignette",
+   "source": null
+  },
+  {
+   "id": "opt-light-leak",
+   "kind": "optics",
+   "name": "Light leak",
+   "says": "warmth, memory, a new chapter opens",
+   "feel": [
+    "cinematic",
+    "warm",
+    "nostalgic"
+   ],
+   "intensity": 2,
+   "fit": [
+    "openings",
+    "chapter changes",
+    "music beats"
+   ],
+   "avoid": [
+    "corporate explainers"
+   ],
+   "how": "fx {kind: light-leak} on intro or a chapter cut, ~1.5 s",
+   "status": "in-engine",
+   "motif": "light",
+   "preview": "effects/light-leak",
+   "source": null
+  },
+  {
+   "id": "opt-film-burn",
+   "kind": "optics",
+   "name": "Film burn",
+   "says": "the reel ends, a memory burns out",
+   "feel": [
+    "cinematic",
+    "nostalgic",
+    "dramatic"
+   ],
+   "intensity": 2,
+   "fit": [
+    "scene changes in nostalgic pieces",
+    "endings"
+   ],
+   "avoid": [
+    "tech",
+    "news"
+   ],
+   "how": "fx {kind: film-burn}",
+   "status": "in-engine",
+   "motif": "film",
+   "preview": "effects/film-burn",
+   "source": null
+  },
+  {
+   "id": "opt-zoom-blur",
+   "kind": "optics",
+   "name": "Zoom blur hit",
+   "says": "impact; this word lands",
+   "feel": [
+    "energetic",
+    "bold",
+    "social"
+   ],
+   "intensity": 3,
+   "fit": [
+    "punch-ins on stressed words",
+    "beat drops"
+   ],
+   "avoid": [
+    "calm or sad moments"
+   ],
+   "how": "fx impact with zoom_blur 20-30 px for 0.2 s, paired with a punch-in",
+   "status": "in-engine",
+   "motif": "impact",
+   "preview": "effects/zoom-blur",
+   "source": null
+  },
+  {
+   "id": "opt-chromatic",
+   "kind": "optics",
+   "name": "Colour fringing hit",
+   "says": "a jolt, digital energy",
+   "feel": [
+    "energetic",
+    "tech",
+    "edgy"
+   ],
+   "intensity": 3,
+   "fit": [
+    "impact frames"
+   ],
+   "avoid": [
+    "luxury",
+    "constant use"
+   ],
+   "how": "fx impact with chromatic 6-10 px for 0.2 s",
+   "status": "in-engine",
+   "motif": "impact",
+   "preview": "effects/chromatic-aberration",
+   "source": null
+  },
+  {
+   "id": "opt-glow",
+   "kind": "optics",
+   "name": "Bloom",
+   "says": "dreamy or heroic light",
+   "feel": [
+    "dreamy",
+    "heroic",
+    "soft"
+   ],
+   "intensity": 2,
+   "fit": [
+    "title cards",
+    "highlights",
+    "music"
+   ],
+   "avoid": [
+    "interviews"
+   ],
+   "how": "@remotion/effects glow on highlights",
+   "status": "verified",
+   "motif": "light",
+   "preview": "effects/glow",
+   "source": null
+  },
+  {
+   "id": "opt-progressive-blur",
+   "kind": "optics",
+   "name": "Progressive blur under text",
+   "says": "readable text without a dark box",
+   "feel": [
+    "premium",
+    "clean",
+    "editorial"
+   ],
+   "intensity": 1,
+   "fit": [
+    "captions over busy footage"
+   ],
+   "avoid": [],
+   "how": "@remotion/effects linear-progressive-blur on the lower band",
+   "status": "verified",
+   "motif": "glass",
+   "preview": "effects/linear-progressive-blur",
+   "source": null
+  },
+  {
+   "id": "opt-lens-blur",
+   "kind": "optics",
+   "name": "Shallow focus plate",
+   "says": "background recedes, the message comes forward",
+   "feel": [
+    "cinematic",
+    "premium"
+   ],
+   "intensity": 1,
+   "fit": [
+    "title over footage",
+    "quotes"
+   ],
+   "avoid": [],
+   "how": "@remotion/effects lens-blur on a background copy",
+   "status": "verified",
+   "motif": "glass",
+   "preview": "effects/lens-blur",
+   "source": null
+  },
+  {
+   "id": "cam-drift",
+   "kind": "camera",
+   "name": "Slow drift",
+   "says": "alive but calm",
+   "feel": [
+    "calm",
+    "premium"
+   ],
+   "intensity": 0,
+   "fit": [
+    "talking heads",
+    "portraits"
+   ],
+   "avoid": [],
+   "how": "zoom.style drift, +3-4 % over the shot",
+   "status": "in-engine",
+   "motif": null,
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "cam-push",
+   "kind": "camera",
+   "name": "Slow push-in",
+   "says": "tension builds, lean in",
+   "feel": [
+    "cinematic",
+    "dramatic"
+   ],
+   "intensity": 1,
+   "fit": [
+    "story beats",
+    "reveals"
+   ],
+   "avoid": [
+    "comedy timing"
+   ],
+   "how": "zoom.style push, +5-9 % over the shot",
+   "status": "in-engine",
+   "motif": null,
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "cam-punch",
+   "kind": "camera",
+   "name": "Punch-in on the word",
+   "says": "emphasis with the cut's energy",
+   "feel": [
+    "energetic",
+    "social",
+    "bold"
+   ],
+   "intensity": 3,
+   "fit": [
+    "viral",
+    "opinions",
+    "punchlines"
+   ],
+   "avoid": [
+    "documentary"
+   ],
+   "how": "zoom.style punch on emphasised words, 1 per 4-6 s",
+   "status": "in-engine",
+   "motif": "impact",
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "cam-ken-burns",
+   "kind": "camera",
+   "name": "Ken Burns on stills",
+   "says": "photos come alive",
+   "feel": [
+    "documentary",
+    "calm"
+   ],
+   "intensity": 1,
+   "fit": [
+    "archive photos",
+    "B-roll stills"
+   ],
+   "avoid": [],
+   "how": "onda ken-burns component (MIT)",
+   "status": "planned",
+   "motif": null,
+   "preview": null,
+   "source": "onda"
+  },
+  {
+   "id": "cam-parallax",
+   "kind": "camera",
+   "name": "2.5D parallax",
+   "says": "depth, the photo becomes a place",
+   "feel": [
+    "cinematic",
+    "premium"
+   ],
+   "intensity": 2,
+   "fit": [
+    "stills",
+    "establishing shots"
+   ],
+   "avoid": [
+    "text-heavy frames"
+   ],
+   "how": "Depth-Anything-V2-Small depth + three.js displacement",
+   "status": "planned",
+   "motif": null,
+   "preview": null,
+   "source": "Depth-Anything-V2 (Apache-2.0)"
+  },
+  {
+   "id": "lay-track",
+   "kind": "layout",
+   "name": "Full-bleed speaker",
+   "says": "intimacy, the person fills the screen",
+   "feel": [
+    "direct",
+    "social"
+   ],
+   "intensity": 1,
+   "fit": [
+    "talking heads with enough resolution"
+   ],
+   "avoid": [
+    "tiny speaker in a picture-in-picture"
+   ],
+   "how": "builder: track (crop follows the person, face on the upper third)",
+   "status": "in-engine",
+   "motif": null,
+   "preview": "styles/viral-bold",
+   "source": null
+  },
+  {
+   "id": "lay-framed",
+   "kind": "layout",
+   "name": "Framed portrait",
+   "says": "editorial restraint; quality over size",
+   "feel": [
+    "premium",
+    "editorial",
+    "calm"
+   ],
+   "intensity": 0,
+   "fit": [
+    "small or low-res speaker",
+    "luxury"
+   ],
+   "avoid": [
+    "high-energy edits"
+   ],
+   "how": "builder: framed (speaker card with margins on the ground, title above, caption below)",
+   "status": "in-engine",
+   "motif": null,
+   "preview": "styles/luxury-minimal",
+   "source": null
+  },
+  {
+   "id": "lay-stacked",
+   "kind": "layout",
+   "name": "Screen over speaker",
+   "says": "show the thing and the person explaining it",
+   "feel": [
+    "informative",
+    "cinematic"
+   ],
+   "intensity": 1,
+   "fit": [
+    "talks with slides",
+    "screen shares",
+    "tutorials"
+   ],
+   "avoid": [
+    "no screen content"
+   ],
+   "how": "builder: stacked (content panel top, speaker panel bottom, between letterbox bars)",
+   "status": "in-engine",
+   "motif": null,
+   "preview": "styles/cinematic",
+   "source": null
+  },
+  {
+   "id": "lay-fit",
+   "kind": "layout",
+   "name": "Whole frame",
+   "says": "nothing cropped: slides, wide shots",
+   "feel": [
+    "informative"
+   ],
+   "intensity": 0,
+   "fit": [
+    "slides only",
+    "wide shots"
+   ],
+   "avoid": [],
+   "how": "builder: fit",
+   "status": "in-engine",
+   "motif": null,
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "lay-split-speakers",
+   "kind": "layout",
+   "name": "Two speakers split",
+   "says": "a conversation, both faces",
+   "feel": [
+    "social",
+    "podcast"
+   ],
+   "intensity": 1,
+   "fit": [
+    "two-person podcasts"
+   ],
+   "avoid": [
+    "monologue"
+   ],
+   "how": "split layout driven by active-speaker detection",
+   "status": "planned",
+   "motif": null,
+   "preview": null,
+   "source": "OpenShorts split_layout (MIT) + LR-ASD"
+  },
+  {
+   "id": "lay-letterbox",
+   "kind": "layout",
+   "name": "Letterbox bars",
+   "says": "cinema framing; type lives on the bars",
+   "feel": [
+    "cinematic"
+   ],
+   "intensity": 1,
+   "fit": [
+    "story",
+    "brand film"
+   ],
+   "avoid": [
+    "dense captions"
+   ],
+   "how": "look.letterbox 0.08-0.12",
+   "status": "in-engine",
+   "motif": "film",
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "cap-phrase",
+   "kind": "caption",
+   "name": "Calm phrase",
+   "says": "subtitle, not graphic; respects the words",
+   "feel": [
+    "premium",
+    "calm",
+    "documentary"
+   ],
+   "intensity": 0,
+   "fit": [
+    "luxury",
+    "documentary",
+    "interviews"
+   ],
+   "avoid": [],
+   "how": "caption.mode phrase, fade, no highlight",
+   "status": "in-engine",
+   "motif": null,
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "cap-karaoke-light",
+   "kind": "caption",
+   "name": "Words light up",
+   "says": "follow the voice without noise",
+   "feel": [
+    "clean",
+    "editorial"
+   ],
+   "intensity": 1,
+   "fit": [
+    "podcasts",
+    "explainers",
+    "audio-only"
+   ],
+   "avoid": [],
+   "how": "caption.mode phrase-karaoke, highlight opacity",
+   "status": "in-engine",
+   "motif": null,
+   "preview": "audio/he_reel_v2_typographic",
+   "source": null
+  },
+  {
+   "id": "cap-word-pop",
+   "kind": "caption",
+   "name": "Word pop",
+   "says": "every word is a beat",
+   "feel": [
+    "energetic",
+    "viral",
+    "bold"
+   ],
+   "intensity": 3,
+   "fit": [
+    "viral",
+    "hooks",
+    "short punchy speech"
+   ],
+   "avoid": [
+    "slow reflective speech",
+    "luxury"
+   ],
+   "how": "caption.mode word-pop (spring per word), emphasis words in accent",
+   "status": "in-engine",
+   "motif": "pop",
+   "preview": "styles/viral-bold",
+   "source": null
+  },
+  {
+   "id": "cap-accent-karaoke",
+   "kind": "caption",
+   "name": "Accent karaoke",
+   "says": "the active word glows in the brand colour",
+   "feel": [
+    "social",
+    "bold"
+   ],
+   "intensity": 2,
+   "fit": [
+    "podcast highlights"
+   ],
+   "avoid": [
+    "luxury"
+   ],
+   "how": "caption.highlight accent-fill",
+   "status": "in-engine",
+   "motif": "pop",
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "cap-cinema",
+   "kind": "caption",
+   "name": "Cinema subtitle",
+   "says": "small serif under the picture; the important word leans italic",
+   "feel": [
+    "cinematic",
+    "literary"
+   ],
+   "intensity": 1,
+   "fit": [
+    "story",
+    "documentary"
+   ],
+   "avoid": [
+    "silent autoplay feeds where text must be big"
+   ],
+   "how": "caption.position letterbox, emphasis italic",
+   "status": "in-engine",
+   "motif": "film",
+   "preview": "styles/cinematic",
+   "source": null
+  },
+  {
+   "id": "ttl-underline",
+   "kind": "title",
+   "name": "Hook with a drawn underline",
+   "says": "one clear idea, one accent",
+   "feel": [
+    "clean",
+    "editorial"
+   ],
+   "intensity": 1,
+   "fit": [
+    "explainers"
+   ],
+   "avoid": [],
+   "how": "title.style underline (default)",
+   "status": "in-engine",
+   "motif": null,
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "ttl-box",
+   "kind": "title",
+   "name": "Boxed hook",
+   "says": "stop scrolling: loud, tilted, accent block",
+   "feel": [
+    "viral",
+    "bold",
+    "playful"
+   ],
+   "intensity": 3,
+   "fit": [
+    "viral hooks"
+   ],
+   "avoid": [
+    "luxury",
+    "grief"
+   ],
+   "how": "title.style box",
+   "status": "in-engine",
+   "motif": "pop",
+   "preview": "styles/viral-bold",
+   "source": null
+  },
+  {
+   "id": "ttl-card",
+   "kind": "title",
+   "name": "Chapter card",
+   "says": "a film starts; dims the picture, hairlines, label",
+   "feel": [
+    "cinematic",
+    "premium"
+   ],
+   "intensity": 2,
+   "fit": [
+    "openings",
+    "chapters"
+   ],
+   "avoid": [
+    "fast social edits"
+   ],
+   "how": "title.style card (+ dim)",
+   "status": "in-engine",
+   "motif": "film",
+   "preview": "styles/cinematic",
+   "source": null
+  },
+  {
+   "id": "ttl-whisper",
+   "kind": "title",
+   "name": "Whispered label",
+   "says": "small serif title with a tracked label above",
+   "feel": [
+    "premium",
+    "calm",
+    "editorial"
+   ],
+   "intensity": 0,
+   "fit": [
+    "luxury",
+    "interviews"
+   ],
+   "avoid": [],
+   "how": "title.style whisper",
+   "status": "in-engine",
+   "motif": "matte",
+   "preview": "styles/luxury-minimal",
+   "source": null
+  },
+  {
+   "id": "ovl-lower-third",
+   "kind": "overlay",
+   "name": "Name bar",
+   "says": "who is speaking, broadcast-grade",
+   "feel": [
+    "clean",
+    "editorial"
+   ],
+   "intensity": 0,
+   "fit": [
+    "first appearance of a speaker"
+   ],
+   "avoid": [
+    "repeated in every clip"
+   ],
+   "how": "overlays lower-third (name, accent hairline, role)",
+   "status": "in-engine",
+   "motif": null,
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "ovl-progress",
+   "kind": "overlay",
+   "name": "Progress bar",
+   "says": "keep watching, it is short",
+   "feel": [
+    "social",
+    "viral"
+   ],
+   "intensity": 2,
+   "fit": [
+    "viral clips"
+   ],
+   "avoid": [
+    "luxury",
+    "cinematic"
+   ],
+   "how": "ui.progress",
+   "status": "in-engine",
+   "motif": "pop",
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "ovl-highlight",
+   "kind": "overlay",
+   "name": "Marker highlight on a word",
+   "says": "this exact term matters",
+   "feel": [
+    "educational",
+    "editorial"
+   ],
+   "intensity": 1,
+   "fit": [
+    "explainers",
+    "quotes"
+   ],
+   "avoid": [],
+   "how": "@remotion/rough-notation or onda highlight",
+   "status": "planned",
+   "motif": null,
+   "preview": null,
+   "source": "onda / @remotion/rough-notation"
+  },
+  {
+   "id": "ovl-callout",
+   "kind": "overlay",
+   "name": "Callout pointing at something",
+   "says": "look at this part of the screen",
+   "feel": [
+    "educational",
+    "tech"
+   ],
+   "intensity": 1,
+   "fit": [
+    "screen shares",
+    "products"
+   ],
+   "avoid": [],
+   "how": "onda callout + SAM 2 box",
+   "status": "planned",
+   "motif": null,
+   "preview": null,
+   "source": "onda (MIT)"
+  },
+  {
+   "id": "ovl-text-behind",
+   "kind": "overlay",
+   "name": "Text behind the speaker",
+   "says": "magazine cover depth",
+   "feel": [
+    "premium",
+    "bold",
+    "editorial"
+   ],
+   "intensity": 2,
+   "fit": [
+    "hooks",
+    "covers"
+   ],
+   "avoid": [
+    "busy backgrounds"
+   ],
+   "how": "MediaPipe selfie matte + layered title",
+   "status": "planned",
+   "motif": null,
+   "preview": null,
+   "source": "MediaPipe (Apache-2.0)"
+  },
+  {
+   "id": "tr-cut",
+   "kind": "transition",
+   "name": "Cut",
+   "says": "the professional default",
+   "feel": [
+    "all"
+   ],
+   "intensity": 0,
+   "fit": [
+    "everything"
+   ],
+   "avoid": [],
+   "how": "no transition",
+   "status": "in-engine",
+   "motif": null,
+   "preview": null,
+   "source": null
+  },
+  {
+   "id": "tr-dip",
+   "kind": "transition",
+   "name": "Dip to black",
+   "says": "time passes, a new section",
+   "feel": [
+    "calm",
+    "cinematic"
+   ],
+   "intensity": 0,
+   "fit": [
+    "section changes"
+   ],
+   "avoid": [
+    "mid-sentence"
+   ],
+   "how": "gl FadeColor (black)",
+   "status": "verified",
+   "motif": "film",
+   "preview": "gl/FadeColor",
+   "source": null
+  },
+  {
+   "id": "tr-crossfade",
+   "kind": "transition",
+   "name": "Soft dissolve",
+   "says": "gentle continuation",
+   "feel": [
+    "calm",
+    "premium"
+   ],
+   "intensity": 0,
+   "fit": [
+    "B-roll over voice"
+   ],
+   "avoid": [
+    "talking-head jump cuts"
+   ],
+   "how": "gl Fade",
+   "status": "verified",
+   "motif": null,
+   "preview": "gl/Fade",
+   "source": null
+  },
+  {
+   "id": "tr-whip",
+   "kind": "transition",
+   "name": "Whip pan",
+   "says": "fast energy, same topic",
+   "feel": [
+    "energetic",
+    "social"
+   ],
+   "intensity": 2,
+   "fit": [
+    "fast montages"
+   ],
+   "avoid": [
+    "calm pieces"
+   ],
+   "how": "gl WhipPan",
+   "status": "verified",
+   "motif": "impact",
+   "preview": "gl/WhipPan",
+   "source": null
+  },
+  {
+   "id": "tr-directional",
+   "kind": "transition",
+   "name": "Directional push",
+   "says": "next item, same list",
+   "feel": [
+    "clean",
+    "social"
+   ],
+   "intensity": 1,
+   "fit": [
+    "lists",
+    "steps"
+   ],
+   "avoid": [],
+   "how": "gl Directional / DirectionalWipe",
+   "status": "verified",
+   "motif": null,
+   "preview": "gl/Directional",
+   "source": null
+  },
+  {
+   "id": "tr-crosszoom",
+   "kind": "transition",
+   "name": "Cross zoom",
+   "says": "rush into the next idea",
+   "feel": [
+    "energetic",
+    "bold"
+   ],
+   "intensity": 2,
+   "fit": [
+    "hype",
+    "reveals"
+   ],
+   "avoid": [
+    "luxury"
+   ],
+   "how": "gl CrossZoom",
+   "status": "verified",
+   "motif": "impact",
+   "preview": "gl/CrossZoom",
+   "source": null
+  },
+  {
+   "id": "tr-dreamy",
+   "kind": "transition",
+   "name": "Dreamy wave",
+   "says": "memory, imagination",
+   "feel": [
+    "dreamy",
+    "nostalgic"
+   ],
+   "intensity": 2,
+   "fit": [
+    "flashbacks"
+   ],
+   "avoid": [
+    "business"
+   ],
+   "how": "gl Dreamy",
+   "status": "verified",
+   "motif": "light",
+   "preview": "gl/Dreamy",
+   "source": null
+  },
+  {
+   "id": "tr-film-burn",
+   "kind": "transition",
+   "name": "Film burn cut",
+   "says": "the reel changes",
+   "feel": [
+    "cinematic",
+    "nostalgic"
+   ],
+   "intensity": 2,
+   "fit": [
+    "chapter changes"
+   ],
+   "avoid": [
+    "tech"
+   ],
+   "how": "gl FilmBurn / FilmDissolve",
+   "status": "verified",
+   "motif": "film",
+   "preview": "gl/FilmBurn",
+   "source": null
+  },
+  {
+   "id": "tr-defocus",
+   "kind": "transition",
+   "name": "Defocus",
+   "says": "a breath between thoughts",
+   "feel": [
+    "cinematic",
+    "premium"
+   ],
+   "intensity": 1,
+   "fit": [
+    "section changes"
+   ],
+   "avoid": [],
+   "how": "gl DefocusBlur / BokehDissolve",
+   "status": "verified",
+   "motif": "glass",
+   "preview": "gl/DefocusBlur",
+   "source": null
+  },
+  {
+   "id": "tr-page",
+   "kind": "transition",
+   "name": "Page curl",
+   "says": "turning a page, a story chapter",
+   "feel": [
+    "playful",
+    "editorial"
+   ],
+   "intensity": 2,
+   "fit": [
+    "storytelling for kids",
+    "recaps"
+   ],
+   "avoid": [
+    "serious"
+   ],
+   "how": "gl InvertedPageCurl",
+   "status": "verified",
+   "motif": "print",
+   "preview": "gl/InvertedPageCurl",
+   "source": null
+  },
+  {
+   "id": "tr-glitch",
+   "kind": "transition",
+   "name": "Glitch memories",
+   "says": "digital disruption",
+   "feel": [
+    "tech",
+    "edgy"
+   ],
+   "intensity": 3,
+   "fit": [
+    "tech",
+    "gaming"
+   ],
+   "avoid": [
+    "luxury",
+    "documentary"
+   ],
+   "how": "gl GlitchMemories",
+   "status": "verified",
+   "motif": "glitch",
+   "preview": "gl/GlitchMemories",
+   "source": null
+  },
+  {
+   "id": "tr-cube",
+   "kind": "transition",
+   "name": "Cube turn",
+   "says": "switching sides, playful",
+   "feel": [
+    "playful",
+    "social"
+   ],
+   "intensity": 3,
+   "fit": [
+    "comparisons",
+    "before/after"
+   ],
+   "avoid": [
+    "serious"
+   ],
+   "how": "gl Cube / Remotion cube",
+   "status": "verified",
+   "motif": "playful",
+   "preview": "gl/Cube",
+   "source": null
+  }
+ ]
+}

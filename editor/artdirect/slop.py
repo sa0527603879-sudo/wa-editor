@@ -3,9 +3,14 @@ before rendering. Returns a list of violations (rule, detail, where). Empty list
 
 def check(tl: dict) -> list[dict]:
     v, T = [], tl["tokens"]
-    fams = {T["type"][r]["family"] for r in T["type"]} | {T["type"][r]["latin_family"] for r in T["type"] if T["type"][r].get("latin_family")}
-    if len({f for f in fams if f}) > 3:
-        v.append(dict(rule="max-families", detail=f"{len(fams)} families: {sorted(fams)}"))
+    # Families the viewer actually sees: Hebrew text uses the main family (+ Latin partner for mixed runs);
+    # other languages use the Latin partner. Display voices: at most 2; a utility label voice may be a third.
+    he = tl.get("lang") == "he"
+    eff = lambda ty: ({ty["family"], ty.get("latin_family") or ty["family"]} if he else {ty.get("latin_family") or ty["family"]})
+    voice = set().union(*(eff(T["type"][r]) for r in T["type"] if r != "label"))
+    limit = 4 if he else 2  # Hebrew pairs each voice with a Latin partner
+    if len(voice) > limit:
+        v.append(dict(rule="max-families", detail=f"{len(voice)} display families: {sorted(voice)}"))
     weights = {T["type"][r]["weight"] for r in T["type"]}
     if len(weights) > 3:
         v.append(dict(rule="max-weights", detail=sorted(weights)))

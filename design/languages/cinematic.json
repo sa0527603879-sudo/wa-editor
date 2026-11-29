@@ -1,0 +1,142 @@
+{
+ "id": "cinematic",
+ "name": "Cinematic",
+ "intensity": 2,
+ "principles": [
+  "Compose in layers: letterbox bars, the screen and the speaker as two framed pictures, type on the bars",
+  "Open like a film: a light leak resolving into a chapter card in serif",
+  "Slow push-ins instead of cuts; the camera is always gently moving",
+  "Teal-and-warm grade with crushed blacks, visible grain, a real vignette",
+  "Subtitles sit low and small like cinema subtitles; the important word leans italic"
+ ],
+ "fit": [
+  "storytelling",
+  "documentary",
+  "history",
+  "science",
+  "brand films"
+ ],
+ "type": {
+  "caption": {
+   "font": [
+    "frank-ruhl-libre",
+    "david-libre"
+   ],
+   "latin": "fraunces",
+   "weight": [
+    500,
+    600
+   ],
+   "size_rel": [
+    0.043,
+    0.047
+   ],
+   "line_height": 1.22,
+   "max_words_per_line": 6,
+   "max_lines": 2
+  },
+  "title": {
+   "font": [
+    "frank-ruhl-libre",
+    "bellefair"
+   ],
+   "latin": "fraunces",
+   "weight": [
+    500,
+    700
+   ],
+   "size_rel": [
+    0.082,
+    0.092
+   ],
+   "line_height": 1.1
+  },
+  "label": {
+   "font": [
+    "heebo"
+   ],
+   "latin": "inter",
+   "weight": [
+    500,
+    600
+   ],
+   "size_rel": [
+    0.024,
+    0.026
+   ]
+  }
+ },
+ "caption": {
+  "mode": "phrase",
+  "highlight": "none",
+  "inactive_opacity": 1.0,
+  "position": "letterbox",
+  "shadow": "soft",
+  "emphasis": "italic"
+ },
+ "title": {
+  "style": "card",
+  "hook_seconds": 4.0
+ },
+ "color": {
+  "text": "#F3EEE2",
+  "accent_policy": "hairline-only",
+  "scrim": "none",
+  "accent_set": [
+   "#E0B36A",
+   "#D99A5B"
+  ]
+ },
+ "look": {
+  "grade": {
+   "contrast": 1.14,
+   "saturation": 0.9,
+   "temperature": -0.05,
+   "tint": 0.02,
+   "blacks": -0.08,
+   "shadows": -0.1,
+   "highlights": 0.06
+  },
+  "grain": 0.09,
+  "vignette": 0.38,
+  "letterbox": 0.11,
+  "ground": "#07090A"
+ },
+ "motion": {
+  "enter_ms": [
+   380,
+   460
+  ],
+  "exit_ms": [
+   300,
+   360
+  ],
+  "easing": "cubic-bezier(0.4,0,0.2,1)",
+  "rise_px": 0,
+  "zoom": {
+   "allowed": true,
+   "max": 1.09,
+   "per_seconds": 999,
+   "style": "push"
+  }
+ },
+ "fx": {
+  "intro": {
+   "kind": "light-leak",
+   "seconds": 1.6
+  },
+  "impact": null,
+  "emphasis_per_10s": 1.2
+ },
+ "layout": {
+  "screen_speaker": "stacked",
+  "lower_third": true
+ },
+ "ui": {
+  "progress": false
+ },
+ "transitions": {
+  "default": "cut",
+  "designed_max_per_minute": 2
+ }
+}

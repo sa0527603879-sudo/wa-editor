@@ -27,7 +27,7 @@ def main(index_path, src_name, lang, language_id, out_dir, n=4):
     pub = out / "public"; pub.mkdir(exist_ok=True)
     src = ROOT / "data" / "corpus" / src_name
     if not (pub / src_name).exists():
-        os.symlink(src, pub / src_name)
+        os.link(src, pub / src_name)  # hard link: the Remotion bundler does not follow symlinks into public/
     moments = mine(idx, lang, n=n)
     (out / "moments.json").write_text(json.dumps(moments, ensure_ascii=False, indent=1))
     report = []
