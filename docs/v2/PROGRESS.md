@@ -35,9 +35,11 @@ Videos delivered
 - `he_reel_v2_typographic.mp4` (Hebrew, osim-history) and `he_reel_documentary-serif.mp4` (failure example: small,
   boring subtitle-on-black look).
 
+Open Source First research: DONE → docs/v2/OPEN_SOURCE.md (decision: keep Remotion + libraries; HyperFrames tested
+hands-on: Hebrew OK, ~1.8x faster on a text-only scene; proofs still owed are listed in §5 there).
+
 Next
-1. When the research agents report: write docs/v2/OPEN_SOURCE.md (comparison, adopt list, HyperFrames hands-on proof
-   vs Remotion on the same reel) and report to the owner in Hebrew.
+1. OPEN_SOURCE.md §5 proofs (full-reel Remotion vs HyperFrames; vet Remocn/onda/RemotionUI; matte; parallax; CLAP).
 2. When the API key is present: run bake-off round 1 (cap $5), report table + examples.
 3. BEESAT full index (data/index/en-38c3-beesat.json, resumable) → run editor/podcast/run.py in 2-3 languages.
 4. Wire a curated effect subset + transitions into Reel.jsx as Director tools (intensity dial); motion blur; speed ramps.
