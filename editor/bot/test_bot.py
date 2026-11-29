@@ -135,7 +135,7 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
             nonlocal brain, summary
             if os.environ.get("ANTHROPIC_API_KEY"):
                 from editor.podcast import moments_llm
-                model = os.environ.get("WA_LLM_MODEL", "claude-sonnet-5-5"); cap = float(os.environ.get("WA_LLM_CAP_USD", "5"))
+                model = os.environ.get("WA_LLM_MODEL", "claude-sonnet-5-5"); cap = float(os.environ.get("WA_LLM_CAP_USD", "100"))
                 try:
                     r = moments_llm.mine(idx, lang, model, cap, n=req["n"], min_s=req["min_s"], max_s=req["max_s"], label="bot-moments")
                     log["cost_usd"] += r["meta"].get("cost_usd") or 0; log["paid_calls"] += 1; log["llm"] = dict(model=model, returned=r["returned"], valid=r["valid"], summary=r["summary"])
