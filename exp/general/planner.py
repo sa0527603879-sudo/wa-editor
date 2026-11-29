@@ -1,0 +1,86 @@
+"""General rule-based planner (no LLM, no per-video code): media profile + free-form instruction -> Timeline JSON.
+Dynamic design system: style params are derived from the instruction + footage statistics, not fixed templates.
+Usage: planner.py profile.json "instruction" out_timeline.json [asr.json] [seed]"""
+import json, sys, random, re, subprocess, numpy as np, cv2
+prof = json.load(open(sys.argv[1])); instr = sys.argv[2]; out = sys.argv[3]
+asr = json.load(open(sys.argv[4])) if len(sys.argv) > 4 and sys.argv[4] != "-" else None
+seed = int(sys.argv[5]) if len(sys.argv) > 5 else 1; rnd = random.Random(seed)
+W, H, FPS = 720, 1280, 30; DUR = round(min(prof["duration"], 30), 2); media = "media/clip.mp4"
+# ---- 1. understand free-form instruction (keyword intents, Hebrew + English) ----
+I = instr.lower()
+has = lambda *k: any(x in I for x in k)
+energy = 0.5 + 0.3*has("אנרגט","קצב","מהיר","fast","energetic","punchy","dynamic","דינמ") - 0.3*has("רגוע","איטי","calm","slow","gentle","קולנוע","cinematic","אלגנט")
+mood = "cinematic" if has("קולנוע","cinematic","דרמט") else "bold" if has("נועז","bold","viral","ויראל","טיקטוק","tiktok") else "clean"
+want_captions = has("כתוביות","captions","subtitles") or (asr is not None)
+want_music = has("מוזיקה","music","שיר") and not has("בלי מוזיקה","no music")
+# ---- 2. design system from footage + intent ----
+cap = cv2.VideoCapture(prof["clip"]); cap.set(cv2.CAP_PROP_POS_MSEC, prof["duration"]*400); ok, fr = cap.read()
+accent = "#FFD23F"
+if ok:
+    hsv = cv2.cvtColor(cv2.resize(fr,(64,64)), cv2.COLOR_BGR2HSV).reshape(-1,3).astype(float)
+    wgt = hsv[:,1]*hsv[:,2]; hue = float(np.average(hsv[:,0], weights=wgt+1e-6))*2  # dominant hue in degrees
+    comp = (hue+180) % 360  # complementary accent for contrast with the footage
+    import colorsys; r,g,b = colorsys.hsv_to_rgb(comp/360, 0.75 if mood!="cinematic" else 0.45, 1.0); accent = "#%02X%02X%02X"%(int(r*255),int(g*255),int(b*255))
+design = dict(accent=accent, mood=mood, energy=round(energy,2), caption_size=62 if mood!="bold" else 74, weight=800 if mood!="cinematic" else 600, stroke=3 if mood!="cinematic" else 1)
+# ---- 3. framing: face-aware or fit-with-blur ----
+fs = prof["face"]["track"]; landscape = prof["orientation"] == "landscape"; face_ok = prof["face"]["ratio"] >= 0.3 and len(fs) >= 3
+if face_ok:  # reject unstable detections (screen recordings, patterns): centre must be consistent over time and the face large enough
+    sx = float(np.std([f["x"]+f["w"]/2 for f in fs])); sy = float(np.std([f["y"]+f["h"]/2 for f in fs])); mh = float(np.median([f["h"] for f in fs]))
+    face_ok = sx < 0.12 and sy < 0.12 and mh > 0.12
+cx = float(np.median([f["x"]+f["w"]/2 for f in fs])) if face_ok else 0.5; cy = float(np.median([f["y"]+f["h"]/2 for f in fs])) if face_ok else 0.5
+fh = float(np.median([f["h"] for f in fs])) if face_ok else 0
+use_fit = landscape and not face_ok      # wide scene without a subject: show whole frame on a blurred copy, no destructive crop
+focus = f"{cx*100:.0f}% {max(0, min(100, cy*100)):.0f}%"
+# ---- 4. rhythm: cut points ----
+natural = [c for c in prof["scene_cuts"] if 0.8 < c < DUR-0.8]
+seg = 4.2 - 2.6*energy; bpm = prof.get("audio_tempo_bpm") or 0
+beat = 60/bpm if 50 < bpm < 200 else None
+cuts = [0.0]
+while cuts[-1] < DUR - 1.0:
+    nxt = cuts[-1] + seg*rnd.uniform(0.8, 1.25)
+    snap = [c for c in natural if abs(c-nxt) < 0.9]
+    if snap: nxt = snap[0]
+    elif beat: nxt = round(nxt/beat)*beat
+    if DUR - nxt < 1.0: nxt = DUR
+    cuts.append(round(nxt, 2))
+    if nxt >= DUR: break
+if cuts[-1] < DUR: cuts.append(DUR)
+# ---- 5. layers ----
+L = []; O = []; A = []
+moves = ["push", "pull", "drift"]; trans = ["flash", "wipe", "circle", "slash", "slats"] if energy > 0.45 else ["flash", "wipe", "circle"]
+if mood == "cinematic": trans = ["circle", "wipe"]
+if use_fit:
+    L.append(dict(type="video", start=0, end=DUR, src=media, srcStart=0, muted=True, scale=1.9, blur=[{"t":0,"v":26}], grade=dict(brightness=0.55)))
+for i in range(len(cuts)-1):
+    a, b = cuts[i], cuts[i+1]; d = b-a; mv = moves[i % 3]; z0 = [1.0, 1.22, 1.1][i % 3] if face_ok or not use_fit else 1.0
+    z1 = z0 + (0.1 if mv == "push" else -0.08 if mv == "pull" else 0.03); z0, z1 = max(1.0, z0), max(1.0, z1)
+    lay = dict(type="video", start=a, end=b, src=media, srcStart=a, muted=True, focus=focus,
+               scale=[{"t":0,"v":z0},{"t":d,"v":z1,"ease":"linear"}])
+    if use_fit:
+        h = W*prof["height"]/prof["width"]; lay.update(w=W, h=round(h), py=round((H-h)/2)); lay["focus"]="50% 50%"
+        lay["scale"] = [{"t":0,"v":1.0},{"t":d,"v":1.06,"ease":"linear"}]
+    if i > 0 and not use_fit:
+        t = trans[(i+seed) % len(trans)]
+        if t in ("wipe","circle","slash"): lay["mask"] = {"type": t, "p": [{"t":0,"v":0,"ease":"out"},{"t":min(0.45,d/2),"v":1}]}
+        elif t == "slats": lay["mask"] = {"type":"slats","n":7,"p":[{"t":0,"v":0},{"t":0.4,"v":1}]}
+    L.append(lay)
+    if i > 0 and (energy > 0.45) and not use_fit:
+        O.append(dict(type="color", color="#fff", start=a, end=a+0.22, opacity=[{"t":0,"v":0.7},{"t":0.22,"v":0,"ease":"out"}]))
+# ---- 6. captions from a verified ASR only (never invented), placed below the face ----
+if asr and want_captions:
+    top = int((cy*H + fh*H*0.9) if face_ok else H*0.78); top = max(900, min(top+40, 1040))
+    i = 0
+    while i < len(asr):
+        g = asr[i:i+3]; s = g[0]["s"]; e = (asr[i+3]["s"] if i+3 < len(asr) else g[-1]["e"]+0.3) - 0.02
+        O.append(dict(type="text", start=round(s,2), end=round(min(e,DUR),2), text=" ".join(x["w"] for x in g), size=design["caption_size"], top=top, weight=design["weight"], stroke=design["stroke"], stagger=0.07, wordDur=0.2, color="#FFFFFF"))
+        i += 3
+# ---- 7. grade from exposure + loudness normalisation ----
+lum = prof["exposure"]["mean_luma"]; bright = float(np.clip(1.0 + (118-lum)/255*0.8, 0.85, 1.25))
+grade = dict(brightness=round(bright,3), contrast=1.08 if mood != "cinematic" else 1.15, saturate=1.08 if mood != "cinematic" else 0.95, sepia=0.04, hue=0)
+if prof.get("has_audio"):
+    lufs = prof.get("loudness_lufs", -20); gain = float(np.clip(10**((-14-lufs)/20), 0.25, 4.0))
+    A.append(dict(src=media, start=0, end=DUR, srcStart=0, volume=round(min(gain,4.0),3)))
+tl = dict(fps=FPS, width=W, height=H, duration=DUR, grade=grade, vignette=0.2 if mood != "clean" else 0.1, layers=L, overlays=O, audio=A, design=design,
+          plan_notes=dict(instruction=instr, energy=energy, mood=mood, framing="fit+blur" if use_fit else "face-focus cover", focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
+json.dump(tl, open(out, "w"), ensure_ascii=False)
+print(out, "mood", mood, "energy", round(energy,2), "framing", tl["plan_notes"]["framing"], "cuts", len(cuts)-1, "accent", accent)
