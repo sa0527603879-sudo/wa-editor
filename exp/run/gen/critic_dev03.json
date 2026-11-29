@@ -1,0 +1,13 @@
+{
+ "video": "/downloads/m_dev03.mp4",
+ "lufs": -16.9,
+ "problems": [
+  {
+   "type": "small_picture_on_canvas",
+   "t0": 0,
+   "t1": 14.0,
+   "severity": "med",
+   "fix": "zoom to content (safe crop) or stack with a graphic panel; avoid tiny picture over blur"
+  }
+ ]
+}

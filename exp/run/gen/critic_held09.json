@@ -1,0 +1,12 @@
+{
+ "video": "/downloads/m_held09.mp4",
+ "lufs": -21.1,
+ "problems": [
+  {
+   "type": "quiet",
+   "value": -21.1,
+   "severity": "med",
+   "fix": "raise gain (capped) or add compression; source may be too quiet"
+  }
+ ]
+}
