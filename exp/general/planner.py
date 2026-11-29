@@ -29,7 +29,7 @@ if face_ok:  # reject unstable detections (screen recordings, patterns): centre 
     face_ok = sx < 0.12 and sy < 0.12 and mh > 0.12
 cx = float(np.median([f["x"]+f["w"]/2 for f in fs])) if face_ok else 0.5; cy = float(np.median([f["y"]+f["h"]/2 for f in fs])) if face_ok else 0.5
 fh = float(np.median([f["h"] for f in fs])) if face_ok else 0
-use_fit = landscape and not face_ok      # wide scene without a subject: show whole frame on a blurred copy, no destructive crop
+use_fit = False # wide scene without a subject: show whole frame on a blurred copy, no destructive crop
 focus = f"{cx*100:.0f}% {max(0, min(100, cy*100)):.0f}%"
 # ---- 4. rhythm: cut points ----
 natural = [c for c in prof["scene_cuts"] if 0.8 < c < DUR-0.8]
@@ -49,22 +49,28 @@ if cuts[-1] < DUR: cuts.append(DUR)
 L = []; O = []; A = []
 moves = ["push", "pull", "drift"]; trans = ["flash", "wipe", "circle", "slash", "slats"] if energy > 0.45 else ["flash", "wipe", "circle"]
 if mood == "cinematic": trans = ["circle", "wipe"]
-if use_fit:
-    L.append(dict(type="video", start=0, end=DUR, src=media, srcStart=0, muted=True, scale=1.9, blur=[{"t":0,"v":26}], grade=dict(brightness=0.55)))
+def seg_has_face(a, b):  # per-segment decision from the face track
+    n = max(1, int((b-a)/0.5)); k = sum(1 for f in fs if a-0.01 <= f["t"] < b) if face_ok else 0
+    return k >= 0.5*n
 for i in range(len(cuts)-1):
-    a, b = cuts[i], cuts[i+1]; d = b-a; mv = moves[i % 3]; z0 = [1.0, 1.22, 1.1][i % 3] if face_ok or not use_fit else 1.0
+    a, b = cuts[i], cuts[i+1]; d = b-a; mv = moves[i % 3]
+    fit = landscape and not seg_has_face(a, b)       # no subject in this segment: show whole frame on a blurred copy
+    end = min(DUR, b + (0.5 if i < len(cuts)-2 else 0))  # overlap so masked reveals never open onto black
+    z0 = 1.0 if fit else [1.0, 1.22, 1.1][i % 3]
     z1 = z0 + (0.1 if mv == "push" else -0.08 if mv == "pull" else 0.03); z0, z1 = max(1.0, z0), max(1.0, z1)
-    lay = dict(type="video", start=a, end=b, src=media, srcStart=a, muted=True, focus=focus,
-               scale=[{"t":0,"v":z0},{"t":d,"v":z1,"ease":"linear"}])
-    if use_fit:
-        h = W*prof["height"]/prof["width"]; lay.update(w=W, h=round(h), py=round((H-h)/2)); lay["focus"]="50% 50%"
-        lay["scale"] = [{"t":0,"v":1.0},{"t":d,"v":1.06,"ease":"linear"}]
-    if i > 0 and not use_fit:
+    if fit:
+        h = W*prof["height"]/prof["width"]
+        L.append(dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, scale=1.9, blur=[{"t":0,"v":26}], grade=dict(brightness=0.55)))
+        lay = dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, w=W, h=round(h), py=round((H-h)/2), focus="50% 50%",
+                   scale=[{"t":0,"v":1.0},{"t":d,"v":1.05,"ease":"linear"}])
+    else:
+        lay = dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, focus=focus, scale=[{"t":0,"v":z0},{"t":d,"v":z1,"ease":"linear"}])
+    if i > 0:
         t = trans[(i+seed) % len(trans)]
         if t in ("wipe","circle","slash"): lay["mask"] = {"type": t, "p": [{"t":0,"v":0,"ease":"out"},{"t":min(0.45,d/2),"v":1}]}
         elif t == "slats": lay["mask"] = {"type":"slats","n":7,"p":[{"t":0,"v":0},{"t":0.4,"v":1}]}
     L.append(lay)
-    if i > 0 and (energy > 0.45) and not use_fit:
+    if i > 0 and energy > 0.45:
         O.append(dict(type="color", color="#fff", start=a, end=a+0.22, opacity=[{"t":0,"v":0.7},{"t":0.22,"v":0,"ease":"out"}]))
 # ---- 6. captions from a verified ASR only (never invented), placed below the face ----
 if asr and want_captions:
@@ -81,6 +87,6 @@ if prof.get("has_audio"):
     lufs = prof.get("loudness_lufs", -20); gain = float(np.clip(10**((-14-lufs)/20), 0.25, 4.0))
     A.append(dict(src=media, start=0, end=DUR, srcStart=0, volume=round(min(gain,4.0),3)))
 tl = dict(fps=FPS, width=W, height=H, duration=DUR, grade=grade, vignette=0.2 if mood != "clean" else 0.1, layers=L, overlays=O, audio=A, design=design,
-          plan_notes=dict(instruction=instr, energy=energy, mood=mood, framing="fit+blur" if use_fit else "face-focus cover", focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
+          plan_notes=dict(instruction=instr, energy=energy, mood=mood, framing="per-segment: face-focus cover or fit+blur", focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
 json.dump(tl, open(out, "w"), ensure_ascii=False)
 print(out, "mood", mood, "energy", round(energy,2), "framing", tl["plan_notes"]["framing"], "cuts", len(cuts)-1, "accent", accent)

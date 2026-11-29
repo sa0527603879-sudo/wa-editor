@@ -1,0 +1,7 @@
+# Phase 1 progress log (branch exp/timeline-v3)
+- Corpus: exp/corpus/MANIFEST.json (Wikimedia Commons, CC BY / BY-SA / CC0; source URL + license per clip). 7 clips so far (dev: dev00 dev01 dev03 dev04; held-out: held05 held09 held10). Commons returns HTTP 429 when parallelised: fetch one index at a time.
+- exp/general/probe.py: generic media profile (faces, cuts, loudness, beats, exposure). Works on all 8 clips.
+- exp/general/planner.py v0: instruction keywords -> energy/mood -> design (accent = complement of footage hue), per-segment framing (face-focus cover vs fit+blur), beat/scene-cut aligned cuts, exposure grade, loudness gain. No LLM, no per-video code.
+- Render check round 2 (frames inspected, dev01 dev03 dev04 held09; held10 not yet fetched):
+  OK: face-centred reframing of landscape talking head (dev01), per-segment fit for non-face scenes, no black reveal gap on dev01.
+  FAILURES / TODO: (1) burned-in subtitles and lower-thirds get cropped (dev04, held09): needs text-region detection to choose fit; (2) fit+blur layout shows a small picture in a 1280px canvas: weak, needs zoom-to-content or split layouts; (3) a black wedge appears on a slash reveal after a fit segment (dev04 ~17s): overlap logic must extend the previous layer past the mask duration; (4) no captions yet (needs ASR; faster-whisper available locally, Hebrew accuracy unverified); (5) critic loop not built (Gemini cap about $0.288 left, Claude about $0.546 left, ask main before more spend); (6) no music/beat sync used in this round; (7) audio not listened to.

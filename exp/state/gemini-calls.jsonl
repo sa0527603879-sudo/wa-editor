@@ -1,0 +1,2 @@
+{"label": "analysis", "model": "gemini-3.8-flash", "video_bytes": 7990704, "in_tokens": 3616, "out_tokens": 874, "cost_usd": 0.00599, "total_usd": 0.005989, "ts": "2026-11-29T02:40:03+0200"}
+{"label": "critic", "model": "gemini-3.8-flash", "video_bytes": 4928262, "in_tokens": 3085, "out_tokens": 1083, "cost_usd": 0.006375, "total_usd": 0.012364, "ts": "2026-11-29T02:49:35+0200"}

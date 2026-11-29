@@ -1,0 +1,3 @@
+{"label": "director", "model": "claude-opus-5-5", "in_tokens": 3931, "out_tokens": 9000, "stop": "max_tokens", "cost_usd": 0.195724, "total_usd": 0.195724, "ts": "2026-11-29T02:43:35+0200"}
+{"label": "director", "model": "claude-opus-5-5", "in_tokens": 4412, "out_tokens": 4853, "stop": "end_turn", "cost_usd": 0.114708, "total_usd": 0.310432, "ts": "2026-11-29T02:44:50+0200"}
+{"label": "director", "model": "claude-opus-5-5", "in_tokens": 5051, "out_tokens": 6180, "stop": "end_turn", "cost_usd": 0.143804, "total_usd": 0.454236, "ts": "2026-11-29T02:50:39+0200"}

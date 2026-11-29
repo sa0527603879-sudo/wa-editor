@@ -1,0 +1,610 @@
+{
+ "rationale": [
+  "Story arc: hook title (0-1.8s), build at 3.51, feature list punch-ins (7.78-11.2), call to action (11.2-17.2), clean end card after speech.",
+  "Fixes the critic's notes: no mirrored collage and no split screen. Single-frame virtual camera only, with 5 deliberate beat-locked cuts.",
+  "Uses 3 transition types: wipe mask, slats mask and hard punch cut with a light flash.",
+  "Keyword pops for the four features sit in the lower strip (y>1080), replacing captions there, so the face (y150-900) stays clear. Zoom is capped at 1.26 so the chin stays above the text.",
+  "Titles sit only in the top 140px or after speech ends. Captions are skipped while a title or the pops are on screen.",
+  "Typography is Rubik 800 in white with one yellow accent (#FFD23F) for highlights, pops and titles.",
+  "Grade tames the blown highlights (brightness 0.96) and adds contrast/saturation with a slight warm sepia, plus a soft vignette.",
+  "End: a gentle 35% dim fade over a clean, readable face (no blur). Music ducks under speech, swells after it and fades out. SFX land on the cuts."
+ ],
+ "captions": {
+  "groups": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    7,
+    9
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    12,
+    14
+   ],
+   [
+    15,
+    16
+   ],
+   [
+    17,
+    19
+   ],
+   [
+    20,
+    22
+   ],
+   [
+    23,
+    24
+   ],
+   [
+    25,
+    26
+   ],
+   [
+    27,
+    29
+   ],
+   [
+    30,
+    32
+   ],
+   [
+    33,
+    35
+   ],
+   [
+    36,
+    38
+   ],
+   [
+    39,
+    40
+   ],
+   [
+    41,
+    42
+   ],
+   [
+    43,
+    45
+   ]
+  ],
+  "style": {
+   "size": 64,
+   "top": 1000,
+   "weight": 800,
+   "stroke": 6,
+   "color": "#FFFFFF",
+   "hlColor": "#FFD23F",
+   "stagger": 0.08,
+   "wordDur": 0.25
+  },
+  "highlight_idx": [
+   6,
+   11,
+   17,
+   19,
+   31,
+   36,
+   44
+  ],
+  "skip": [
+   [
+    0,
+    1.79
+   ],
+   [
+    8.34,
+    11.38
+   ],
+   [
+    17.85,
+    18.6
+   ]
+  ]
+ },
+ "keywords": [
+  {
+   "idx": 23,
+   "top": 1090,
+   "color": "#FFD23F",
+   "size": 110,
+   "until": 9.08
+  },
+  {
+   "idx": 24,
+   "top": 1090,
+   "color": "#FFD23F",
+   "size": 110,
+   "until": 9.84
+  },
+  {
+   "idx": 25,
+   "top": 1090,
+   "color": "#FFD23F",
+   "size": 110,
+   "until": 10.72
+  },
+  {
+   "idx": 26,
+   "top": 1090,
+   "color": "#FFD23F",
+   "size": 110,
+   "until": 11.38
+  }
+ ],
+ "timeline": {
+  "fps": 30,
+  "width": 720,
+  "height": 1280,
+  "duration": 18.6,
+  "grade": {
+   "brightness": 0.96,
+   "contrast": 1.12,
+   "saturate": 1.1,
+   "sepia": 0.05,
+   "hue": -3
+  },
+  "vignette": 0.25,
+  "layers": [
+   {
+    "type": "video",
+    "start": 0,
+    "end": 3.81,
+    "src": "media/raw.mp4",
+    "srcStart": 0,
+    "focus": "50% 40%",
+    "scale": [
+     {
+      "t": 0,
+      "v": 1.12
+     },
+     {
+      "t": 3.81,
+      "v": 1.22,
+      "ease": "linear"
+     }
+    ],
+    "y": [
+     {
+      "t": 0,
+      "v": 23
+     },
+     {
+      "t": 3.81,
+      "v": 42,
+      "ease": "linear"
+     }
+    ]
+   },
+   {
+    "type": "video",
+    "start": 3.51,
+    "end": 7.78,
+    "src": "media/raw.mp4",
+    "srcStart": 3.51,
+    "focus": "50% 40%",
+    "mask": {
+     "type": "wipe",
+     "p": [
+      {
+       "t": 0,
+       "v": 0
+      },
+      {
+       "t": 0.3,
+       "v": 1,
+       "ease": "inout"
+      }
+     ]
+    },
+    "scale": [
+     {
+      "t": 0,
+      "v": 1
+     },
+     {
+      "t": 4.27,
+      "v": 1.08,
+      "ease": "linear"
+     }
+    ],
+    "y": [
+     {
+      "t": 0,
+      "v": 0
+     },
+     {
+      "t": 4.27,
+      "v": 15,
+      "ease": "linear"
+     }
+    ]
+   },
+   {
+    "type": "video",
+    "start": 7.78,
+    "end": 11.57,
+    "src": "media/raw.mp4",
+    "srcStart": 7.78,
+    "focus": "50% 40%",
+    "scale": [
+     {
+      "t": 0,
+      "v": 1.12
+     },
+     {
+      "t": 0.86,
+      "v": 1.12
+     },
+     {
+      "t": 0.96,
+      "v": 1.16,
+      "ease": "out"
+     },
+     {
+      "t": 1.72,
+      "v": 1.16
+     },
+     {
+      "t": 1.82,
+      "v": 1.2,
+      "ease": "out"
+     },
+     {
+      "t": 2.58,
+      "v": 1.2
+     },
+     {
+      "t": 2.68,
+      "v": 1.24,
+      "ease": "out"
+     }
+    ],
+    "y": [
+     {
+      "t": 0,
+      "v": 23
+     },
+     {
+      "t": 0.86,
+      "v": 23
+     },
+     {
+      "t": 0.96,
+      "v": 31,
+      "ease": "out"
+     },
+     {
+      "t": 1.72,
+      "v": 31
+     },
+     {
+      "t": 1.82,
+      "v": 38,
+      "ease": "out"
+     },
+     {
+      "t": 2.58,
+      "v": 38
+     },
+     {
+      "t": 2.68,
+      "v": 46,
+      "ease": "out"
+     }
+    ]
+   },
+   {
+    "type": "video",
+    "start": 11.22,
+    "end": 13.77,
+    "src": "media/raw.mp4",
+    "srcStart": 11.22,
+    "focus": "50% 40%",
+    "mask": {
+     "type": "slats",
+     "n": 8,
+     "p": [
+      {
+       "t": 0,
+       "v": 0
+      },
+      {
+       "t": 0.35,
+       "v": 1,
+       "ease": "out"
+      }
+     ]
+    },
+    "scale": [
+     {
+      "t": 0,
+      "v": 1.04
+     },
+     {
+      "t": 2.55,
+      "v": 1.1,
+      "ease": "linear"
+     }
+    ],
+    "y": [
+     {
+      "t": 0,
+      "v": 8
+     },
+     {
+      "t": 2.55,
+      "v": 19,
+      "ease": "linear"
+     }
+    ]
+   },
+   {
+    "type": "video",
+    "start": 13.77,
+    "end": 17.21,
+    "src": "media/raw.mp4",
+    "srcStart": 13.77,
+    "focus": "50% 40%",
+    "scale": [
+     {
+      "t": 0,
+      "v": 1.18
+     },
+     {
+      "t": 1.72,
+      "v": 1.2,
+      "ease": "linear"
+     },
+     {
+      "t": 1.85,
+      "v": 1.26,
+      "ease": "out"
+     }
+    ],
+    "y": [
+     {
+      "t": 0,
+      "v": 35
+     },
+     {
+      "t": 1.72,
+      "v": 38,
+      "ease": "linear"
+     },
+     {
+      "t": 1.85,
+      "v": 50,
+      "ease": "out"
+     }
+    ]
+   },
+   {
+    "type": "video",
+    "start": 17.21,
+    "end": 18.6,
+    "src": "media/raw.mp4",
+    "srcStart": 17.21,
+    "focus": "50% 40%",
+    "scale": [
+     {
+      "t": 0,
+      "v": 1.08
+     },
+     {
+      "t": 1.39,
+      "v": 1,
+      "ease": "out"
+     }
+    ],
+    "y": [
+     {
+      "t": 0,
+      "v": 15
+     },
+     {
+      "t": 1.39,
+      "v": 0,
+      "ease": "out"
+     }
+    ]
+   }
+  ],
+  "overlays": [
+   {
+    "type": "text",
+    "start": 0.07,
+    "end": 1.79,
+    "text": "עורך אוטומטי",
+    "size": 72,
+    "top": 50,
+    "color": "#FFFFFF",
+    "weight": 800,
+    "stroke": 4,
+    "shadow": true,
+    "stagger": 0.12,
+    "highlight": [
+     "אוטומטי"
+    ],
+    "hlColor": "#FFD23F",
+    "opacity": [
+     {
+      "t": 0,
+      "v": 1
+     },
+     {
+      "t": 1.5,
+      "v": 1
+     },
+     {
+      "t": 1.72,
+      "v": 0
+     }
+    ]
+   },
+   {
+    "type": "color",
+    "start": 7.78,
+    "end": 7.98,
+    "color": "#FFFFFF",
+    "opacity": [
+     {
+      "t": 0,
+      "v": 0.45
+     },
+     {
+      "t": 0.2,
+      "v": 0,
+      "ease": "out"
+     }
+    ]
+   },
+   {
+    "type": "color",
+    "start": 13.77,
+    "end": 13.97,
+    "color": "#FFFFFF",
+    "opacity": [
+     {
+      "t": 0,
+      "v": 0.4
+     },
+     {
+      "t": 0.2,
+      "v": 0,
+      "ease": "out"
+     }
+    ]
+   },
+   {
+    "type": "color",
+    "start": 17.9,
+    "end": 18.6,
+    "color": "#000000",
+    "opacity": [
+     {
+      "t": 0,
+      "v": 0
+     },
+     {
+      "t": 0.7,
+      "v": 0.35,
+      "ease": "inout"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "start": 17.85,
+    "end": 18.6,
+    "text": "בוט העריכה בטלגרם",
+    "size": 70,
+    "top": 1040,
+    "color": "#FFFFFF",
+    "weight": 800,
+    "stroke": 4,
+    "shadow": true,
+    "stagger": 0.1,
+    "highlight": [
+     "בטלגרם"
+    ],
+    "hlColor": "#FFD23F"
+   }
+  ],
+  "audio": [
+   {
+    "src": "media/raw.mp4",
+    "start": 0,
+    "end": 18.6,
+    "srcStart": 0,
+    "volume": 1
+   },
+   {
+    "src": "media/music.mp3",
+    "start": 0,
+    "end": 18.6,
+    "srcStart": 0,
+    "volume": [
+     {
+      "t": 0,
+      "v": 0.3
+     },
+     {
+      "t": 0.5,
+      "v": 0.12
+     },
+     {
+      "t": 17.7,
+      "v": 0.12
+     },
+     {
+      "t": 18.0,
+      "v": 0.3
+     },
+     {
+      "t": 18.6,
+      "v": 0
+     }
+    ]
+   },
+   {
+    "src": "media/hit1.mp3",
+    "start": 0.07,
+    "end": 0.59,
+    "srcStart": 0,
+    "volume": 0.45
+   },
+   {
+    "src": "media/whoosh.mp3",
+    "start": 3.2,
+    "end": 5.55,
+    "srcStart": 0,
+    "volume": 0.4
+   },
+   {
+    "src": "media/hit1.mp3",
+    "start": 7.78,
+    "end": 8.3,
+    "srcStart": 0,
+    "volume": 0.5
+   },
+   {
+    "src": "media/whoosh.mp3",
+    "start": 10.9,
+    "end": 13.25,
+    "srcStart": 0,
+    "volume": 0.35
+   },
+   {
+    "src": "media/hit1.mp3",
+    "start": 13.77,
+    "end": 14.29,
+    "srcStart": 0,
+    "volume": 0.45
+   },
+   {
+    "src": "media/hit2.mp3",
+    "start": 17.21,
+    "end": 18.6,
+    "srcStart": 0,
+    "volume": 0.35
+   }
+  ]
+ }
+}
