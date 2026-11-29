@@ -96,3 +96,21 @@ def build(idx, moment, src_name, lang, language_id, footage_hue=None, with_title
     if with_title and moment.get("hook_text"):
         tl["titles"].append(dict(s=0.0, e=min(3.2, e - s), text=hook_title(moment["hook_text"]), role="hook"))
     return tl
+
+
+def build_audio(idx, moment, src_name, lang, language_id, label=None, envelope=None):
+    """Audio-only source (podcast): designed plate + captions centred; same tokens and caption rules."""
+    T = resolve(language_id); T["caption"]["y"] = round(T["height"] * 0.5)
+    # No footage: the type is the picture. Large, few words per line, words light up as they are spoken.
+    cap = T["type"]["caption"]; cap.update(size=round(T["width"] * 0.098), max_words_per_line=3, max_lines=3, line_height=1.12)
+    T["caption"].update(mode="phrase-karaoke", highlight="opacity", inactive_opacity=0.32)
+    s, e = moment["s"], moment["e"]
+    words = idx["asr"]["words"][moment["i0"]:moment["i1"]]
+    cap_max = T["type"]["caption"]["max_words_per_line"] * T["type"]["caption"]["max_lines"]
+    tl = dict(version=2, width=T["width"], height=T["height"], fps=30, duration=round(e - s, 3), lang=lang, tokens=T, clips=[],
+              background=dict(kind="plate", ground="#0E1012", label=label),
+              audio=dict(src=src_name, **{"in": round(s, 3)}, out=round(e, 3), envelope=envelope or [], envelope_fps=10),
+              captions=caption_groups(words, cap_max, s), titles=[], transitions=[])
+    if moment.get("hook_text") and moment.get("hook_authored"):  # a verbatim hook would only repeat the first caption
+        tl["titles"].append(dict(s=0.0, e=min(3.2, e - s), text=hook_title(moment["hook_text"]), role="hook"))
+    return tl

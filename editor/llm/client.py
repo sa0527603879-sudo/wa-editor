@@ -1,0 +1,63 @@
+"""Claude calls with a hard dollar cap. Every call: reserve worst case -> call -> settle with real usage -> log.
+The cap is cumulative across runs (data/llm/ledger.json). Raises BudgetExceeded BEFORE a call that could cross it.
+Key comes from ANTHROPIC_API_KEY in the environment only."""
+import fcntl, json, os, time
+from pathlib import Path
+import anthropic
+
+ROOT = Path(__file__).resolve().parents[2]
+LEDGER = ROOT / "data" / "llm" / "ledger.json"
+LOG = ROOT / "data" / "llm" / "calls.jsonl"
+# USD per 1M tokens (input, output). Source: Anthropic price list cached 2026-11-03 (claude-api skill).
+PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+def cost(model: str, tin: int, tout: int) -> float:
+    pi, po = PRICES[model]
+    return (tin * pi + tout * po) / 1e6
+
+def _locked(fn):
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with open(LEDGER.with_suffix(".lock"), "w") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        d = json.loads(LEDGER.read_text()) if LEDGER.exists() else {"spent_usd": 0.0, "reserved_usd": 0.0, "calls": 0}
+        out = fn(d); LEDGER.write_text(json.dumps(d)); return out
+
+def spent() -> float:
+    return json.loads(LEDGER.read_text())["spent_usd"] if LEDGER.exists() else 0.0
+
+def call(label: str, model: str, system: str, user_content, schema, cap_usd: float, max_tokens: int = 8000, effort: str | None = None):
+    """Structured-output call. `schema` is a pydantic model. Returns (parsed, meta)."""
+    client = anthropic.Anthropic()
+    msgs = [{"role": "user", "content": user_content}]
+    tin = client.messages.count_tokens(model=model, system=system, messages=msgs).input_tokens  # free endpoint
+    worst = cost(model, tin, max_tokens)
+    def reserve(d):
+        if d["spent_usd"] + d["reserved_usd"] + worst > cap_usd:
+            raise BudgetExceeded(f"cap ${cap_usd:.2f}: spent ${d['spent_usd']:.4f} + worst-case ${worst:.4f}")
+        d["reserved_usd"] += worst
+    _locked(reserve)
+    t0 = time.time(); usage = None; entry = {"label": label, "model": model, "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    try:
+        kw = dict(model=model, max_tokens=max_tokens, system=system, messages=msgs, output_format=schema)
+        if effort:
+            kw["output_config"] = {"effort": effort}
+        with client.messages.stream(**kw) as stream:
+            resp = stream.get_final_message()
+        usage = resp.usage
+        if resp.stop_reason in ("refusal", "max_tokens"):
+            raise RuntimeError(f"stop_reason={resp.stop_reason}")
+        parsed = resp.parsed_output
+        return parsed, entry
+    finally:
+        actual = cost(model, usage.input_tokens + (usage.cache_creation_input_tokens or 0) + (usage.cache_read_input_tokens or 0), usage.output_tokens) if usage else worst
+        def settle(d):
+            d["reserved_usd"] = max(0.0, d["reserved_usd"] - worst); d["spent_usd"] = round(d["spent_usd"] + actual, 6); d["calls"] += 1
+            return d["spent_usd"]
+        total = _locked(settle)
+        entry.update(in_tokens=usage.input_tokens if usage else None, out_tokens=usage.output_tokens if usage else None,
+                     cost_usd=round(actual, 6), total_usd=total, seconds=round(time.time() - t0, 1), billed_as="actual" if usage else "worst-case (no usage returned)")
+        with open(LOG, "a") as f:
+            f.write(json.dumps(entry) + "\n")

@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, Easing, Audio } from "remotion";
+import { noise2D } from "@remotion/noise";
 
 // Reel v2: every look comes from timeline.tokens (resolved from a design language). Primitives:
 // clip (tracked reframe + punch-ins), captions (phrase / karaoke variants), title (hook / chapter), scrim.
@@ -100,14 +101,36 @@ const Title = ({ title, T, dir }) => {
   );
 };
 
+// Audio-only sources (podcasts): a designed plate instead of footage. Two soft light fields drift slowly
+// (noise-driven, so it never loops visibly) over a deep ground tinted by the accent; a level meter breathes with the voice.
+const Plate = ({ tl, T }) => {
+  const frame = useCurrentFrame(); const { fps } = useVideoConfig(); const t = frame / fps;
+  const W = tl.width, H = tl.height, a = T.color.accent;
+  const p = (seed, amp) => [50 + noise2D(seed, t * 0.05, 0) * amp, 50 + noise2D(seed, 0, t * 0.05) * amp];
+  const [x1, y1] = p("a", 30), [x2, y2] = p("b", 34);
+  const env = tl.audio?.envelope || []; const lv = env.length ? env[Math.min(env.length - 1, Math.floor(t * (tl.audio.envelope_fps || 10)))] : 0;
+  return (
+    <AbsoluteFill style={{ background: tl.background?.ground || "#0E1012" }}>
+      <AbsoluteFill style={{ background: `radial-gradient(60% 45% at ${x1}% ${y1}%, ${a}3D 0%, transparent 70%), radial-gradient(55% 40% at ${x2}% ${y2}%, #ffffff14 0%, transparent 70%)` }} />
+      <div style={{ position: "absolute", left: T.safe.side, right: T.safe.side, bottom: T.safe.bottom + 20, height: 6, background: "#ffffff1c", borderRadius: 3 }}>
+        <div style={{ width: `${Math.min(100, 12 + lv * 88)}%`, height: "100%", background: a, borderRadius: 3, marginInline: "auto" }} />
+      </div>
+      {tl.background?.label && <div dir={tl.lang === "he" ? "rtl" : "ltr"} style={{ position: "absolute", left: T.safe.side, right: T.safe.side, top: T.safe.top - 40, textAlign: "center",
+        fontFamily: fontStack(T.type.caption), fontWeight: 600, fontSize: Math.round(T.type.caption.size * 0.5), letterSpacing: 1, color: "#ffffffb0" }}>{tl.background.label}</div>}
+    </AbsoluteFill>
+  );
+};
+
 export const Reel = ({ timeline: tl }) => {
   const { fps } = useVideoConfig(); const T = tl.tokens; const W = tl.width, H = tl.height; const dir = tl.lang === "he" ? "rtl" : "ltr";
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {tl.clips.map((c, i) => (
+      {tl.background && <Plate tl={tl} T={T} />}
+      {tl.audio && <Audio src={staticFile(tl.audio.src)} startFrom={Math.round(tl.audio.in * fps)} endAt={Math.round(tl.audio.out * fps)} />}
+      {(tl.clips || []).map((c, i) => (
         <Sequence key={"c" + i} from={Math.round(c.at * fps)} durationInFrames={Math.max(1, Math.round((c.out - c.in) * fps))}><Clip clip={c} W={W} H={H} /></Sequence>
       ))}
-      <Scrim T={T} />
+      {!tl.background && <Scrim T={T} />}
       {(tl.captions || []).map((c, i) => (
         <Sequence key={"k" + i} from={Math.round(c.s * fps)} durationInFrames={Math.max(1, Math.round((c.e - c.s) * fps))}><Caption cap={c} T={T} W={W} dir={dir} /></Sequence>
       ))}

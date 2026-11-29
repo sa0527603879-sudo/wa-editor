@@ -209,6 +209,30 @@
    "attribution": "Tears of Steel (CC) Blender Foundation | mango.blender.org",
    "duration": 734,
    "size": "1280x534"
+  },
+  {
+   "id": "he-osim-history-ep137-uboats",
+   "kind": "hebrew-podcast-audio",
+   "lang": "he",
+   "url": "https://huggingface.co/datasets/SLPRL-HUJI/HebDB/resolve/main/raw/osim-history/data-00224-of-00243.arrow",
+   "page": "https://huggingface.co/datasets/SLPRL-HUJI/HebDB",
+   "license": "CC BY 4.0 (dataset licence)",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "license_note": "INTERNAL TESTING ONLY. The dataset is CC BY 4.0, but the underlying podcast rights belong to the podcast owners; do not publish derived reels.",
+   "attribution": "HebDB (Turetzky et al., 2024), file EP137_WW2_UBoats.mp3",
+   "extract": "EP137_WW2_UBoats.mp3"
+  },
+  {
+   "id": "he-geekonomy-656",
+   "kind": "hebrew-podcast-audio",
+   "lang": "he",
+   "url": "https://huggingface.co/datasets/SLPRL-HUJI/HebDB/resolve/main/raw/geekonomy/data-00129-of-00243.arrow",
+   "page": "https://huggingface.co/datasets/SLPRL-HUJI/HebDB",
+   "license": "CC BY 4.0 (dataset licence)",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "license_note": "INTERNAL TESTING ONLY. The dataset is CC BY 4.0, but the underlying podcast rights belong to the podcast owners; do not publish derived reels.",
+   "attribution": "HebDB (Turetzky et al., 2024), file geekonomy656.mp3",
+   "extract": "geekonomy656.mp3"
   }
  ]
 }

@@ -1,0 +1,5480 @@
+{
+ "version": 1,
+ "renderer": "Remotion 4.0.547, headless Chrome gl=angle-egl",
+ "effects": [
+  {
+   "id": "barrel-distortion",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 2,
+   "note": "Lens bulge for comic emphasis.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "bevel-alpha",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "blur",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "error",
+   "error": "\"radius\" must be a finite number, but got undefined",
+   "needs_params": true
+  },
+  {
+   "id": "brightness",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "burlap",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "checkerboard",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "chromatic-aberration",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 2,
+   "note": "Lens fringing for impact frames; never constant.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "color-correction",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Lift/gamma/gain style correction.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "color-key",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "contour-lines",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "contrast",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "corner-pin",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 1,
+   "note": "Place footage on a plane (screens, 3D cards).",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "curves",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Tone curve: contrast shaping, matte blacks.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "cylinder",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 3,
+   "note": "Wrap on a cylinder; novelty.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "dot-grid",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "drop-shadow",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 0,
+   "note": "Separates cut-out subjects and cards from the background.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "duotone",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 2,
+   "note": "Two-colour treatment for title cards and B-roll in a brand palette.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "emboss",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "evolve",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "exposure",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Exposure correction.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "film-burn",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 2,
+   "note": "Film burn for scene changes in nostalgic pieces.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "fisheye",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 3,
+   "note": "Action-cam look; brief.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "flannel",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "fractal-noise",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "glow",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 1,
+   "note": "Bloom on highlights or text; cheap when strong.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "grayscale",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 1,
+   "note": "B&W for flashbacks, quotes, contrast with colour.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "gridlines",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "halftone",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 3,
+   "note": "Print/pop-art look for stills and punch words.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "halftone-linear-gradient",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "hue",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "invert",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "iris-wipe",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "lens-blur",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 1,
+   "note": "Depth-of-field look; background plates behind titles.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "levels",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Black/white point.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "light-leak",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 2,
+   "note": "Organic warm leak on transitions or beat changes.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "light-trail",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "lightning",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "linear-gradient",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "linear-gradient-tint",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "linear-progressive-blur",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 1,
+   "note": "Tilt-shift style gradient blur; great under captions instead of a dark scrim.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "linear-progressive-pixelate",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "lines",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "liquid-contours",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "long-shadows",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 2,
+   "note": "Graphic long shadow on type.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "lut",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Film look from a .cube LUT. The main grading tool.",
+   "curated": true,
+   "status": "error",
+   "error": "\"content\" must be a non-empty string, but got undefined",
+   "needs_params": true
+  },
+  {
+   "id": "magnify",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "mirror",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 2,
+   "note": "Symmetry for music-driven pieces.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "noise",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "texture",
+   "min_intensity": 1,
+   "note": "Film grain: glue for graded footage; animate it.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "noise-displacement",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "error",
+   "error": "\"center\" must be a [number, number] tuple",
+   "needs_params": true
+  },
+  {
+   "id": "outline",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 2,
+   "note": "Sticker outline around cut-out subjects.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "page-turn",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 2,
+   "note": "Page turn between chapters.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "paper",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "texture",
+   "min_intensity": 1,
+   "note": "Paper texture for title cards.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "pattern",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "pixel-dissolve",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "pixelate",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 2,
+   "note": "Censor/reveal gag; pixel-dissolve entrances.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "radial-progressive-blur",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 1,
+   "note": "Draws the eye to the centre.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "radial-progressive-pixelate",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "radial-wipe",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "rain-fall",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "region-blur",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 0,
+   "note": "Blur a region (privacy, backing for text).",
+   "curated": true,
+   "status": "error",
+   "error": "\"topLeft\" must be a [number, number] tuple",
+   "needs_params": true
+  },
+  {
+   "id": "rings",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "roughen-edges",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "saturation",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "scale",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "error",
+   "error": "\"scale\" must be a finite number, but got undefined",
+   "needs_params": true
+  },
+  {
+   "id": "scanlines",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "texture",
+   "min_intensity": 2,
+   "note": "CRT/tech feel; brief accents only.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "shadows-highlights",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Recover shadows, tame highlights.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "shatter",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 3,
+   "note": "Glass shatter reveal; one big moment at most.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "shine",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 2,
+   "note": "Light sweep across a logo or title.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "shrinkwrap",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "skew",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "snow-fall",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "speckle",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "texture",
+   "min_intensity": 1,
+   "note": "Dust/speckle for archival feel.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "sphere",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 3,
+   "note": "Wrap on a sphere; novelty.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "starburst",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "error",
+   "error": "\"rays\" must be a finite number, but got undefined",
+   "needs_params": true
+  },
+  {
+   "id": "tear",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "thermal-vision",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 3,
+   "note": "Novelty; explicit briefs only.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "tile",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "tint",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "stylize",
+   "min_intensity": 1,
+   "note": "Colour wash for B-roll consistency.",
+   "curated": true,
+   "status": "error",
+   "error": "\"color\" must be a non-empty string, but got undefined",
+   "needs_params": true
+  },
+  {
+   "id": "turbulent-displace",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 3,
+   "note": "Liquid distortion on titles or transitions.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "tv-signal-off",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "venetian-blinds",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "vibrance",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Saturation that protects skin.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "vignette",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 0,
+   "note": "Subtle focus on the subject; keep under 0.3.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "wave",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "distort",
+   "min_intensity": 3,
+   "note": "Wave warp; dreamy or underwater.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "waves",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "white-balance",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "grade",
+   "min_intensity": 0,
+   "note": "Fix or stylise temperature and tint.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "white-noise",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "zigzag",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "uncurated",
+   "min_intensity": null,
+   "note": "",
+   "curated": false,
+   "status": "ok",
+   "needs_params": null
+  },
+  {
+   "id": "zoom-blur",
+   "kind": "effect",
+   "lib": "@remotion/effects",
+   "licence": "Remotion licence (free for individuals)",
+   "role": "optics",
+   "min_intensity": 2,
+   "note": "Impact on punch-ins and beat hits; 3-6 frames.",
+   "curated": true,
+   "status": "ok",
+   "needs_params": null
+  }
+ ],
+ "transitions": [
+  {
+   "id": "Accordion",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "pleats",
+    "direction",
+    "shading",
+    "perspective",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ApertureWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "blades",
+    "rotation",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ArrowWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "notch",
+    "width",
+    "count",
+    "origin",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Ascii",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cellSize",
+    "colored",
+    "ink",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BandWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "bands",
+    "vertical",
+    "smoothness",
+    "stagger"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BeadUp",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "holes",
+    "rim",
+    "gloss"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BillowWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "spacing",
+    "winding",
+    "drift"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Bite",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "bites",
+    "jolt",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BlockCover",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "blocks",
+    "color",
+    "pop",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BlockSlide",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "grid",
+    "direction",
+    "stagger",
+    "zoom",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BloomDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "spread",
+    "threshold",
+    "intensity",
+    "tint"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Blossom",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "petals",
+    "curl",
+    "overlap",
+    "twist"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BokehDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "radius",
+    "blades",
+    "threshold",
+    "intensity"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BookFlip",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "hong",
+   "params": [
+    "perspective",
+    "shading",
+    "curl"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Bottleneck",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "depth",
+    "neck",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Bounce",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Adrian Purser",
+   "params": [
+    "shadow_colour",
+    "shadow_height",
+    "bounces"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BowTie",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "KMojek",
+   "params": [
+    "adjust",
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BowTieHorizontal",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "huynx",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "BrickCollapse",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "origin",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BrushWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strokes",
+    "angle",
+    "roughness",
+    "waviness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "BurnThrough",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "liubailin2020@gmail.com",
+   "params": [
+    "burnColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ButterflyFlight",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "beats"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ButterflyWaveScrawler",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "mandubian",
+   "params": [
+    "amplitude",
+    "waves",
+    "colorSeparation"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CameraShake",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strength",
+    "jolts",
+    "blur",
+    "split"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CardDeal",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "grid",
+    "deck",
+    "spin",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CardSwipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "rotation",
+    "depth",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CellDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cells",
+    "smoothness",
+    "border",
+    "borderColor",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Chessboard",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "lql",
+   "params": [
+    "grid_num"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CircleBurst",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "color1",
+    "color2",
+    "color3",
+    "stagger"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CircleIris",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Fernando Kuteken",
+   "params": [
+    "center",
+    "backColor"
+   ],
+   "status": "blank"
+  },
+  {
+   "id": "CircleOpen",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "smoothness",
+    "opening"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CirclePacking",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "depth",
+    "lineColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Cleave",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "opening",
+    "squash",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ClockWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Fernando Kuteken",
+   "params": [
+    "startingAngle"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Clothesline",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "sway",
+    "size",
+    "background",
+    "lineColor",
+    "pinColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CloudDive",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "density",
+    "shade"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CodeRain",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cellSize",
+    "trail",
+    "tint",
+    "glow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CoinSettle",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "whirls",
+    "twist",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ColorCoords",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "haiyoucuv",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "ColorDistance",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "P-Seebauer",
+   "params": [
+    "power"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ColorPanelWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "panels",
+    "color1",
+    "color2",
+    "color3",
+    "stagger",
+    "skew"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ColorPhase",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "fromStep",
+    "toStep"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ColorWrap",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Yoni Maltsman @friendlyspinach",
+   "params": [
+    "r_strength",
+    "g_strength",
+    "b_strength"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Comb",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strips",
+    "vertical"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ComicPanels",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "gutter",
+    "gutterColor",
+    "borderColor",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Condensation",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "droplets",
+    "milk"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CorePunch",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "thickness",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CornerPin",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "start",
+    "overshoot",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Crankshaft",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "slats",
+    "depth"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Craze",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "levels",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CrazyParametricFun",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "mandubian",
+   "params": [
+    "a",
+    "b",
+    "amplitude",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CrossWarp",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Eke P\u00e9ter <peterekepeter@gmail.com>",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "CrossZoom",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "rectalogic",
+   "params": [
+    "strength"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Crosshatch",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "pthrasher",
+   "params": [
+    "center",
+    "threshold",
+    "fadeEdge"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Crumple",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "creases",
+    "size",
+    "direction",
+    "paper",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Cube",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "persp",
+    "unzoom",
+    "reflection",
+    "floating",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CurtainRise",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "swags",
+    "sag",
+    "ruffles",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Curtains",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "folds",
+    "shading",
+    "bunch",
+    "sway"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CurvedWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "curvature",
+    "smoothness",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "CylinderRoll",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "curvature",
+    "blur",
+    "shading",
+    "chroma",
+    "downward"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Cymatics",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "modeX",
+    "modeY",
+    "lineWidth"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DamBreak",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "gloss",
+    "foam",
+    "leftward"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DefocusBlur",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Sergey Kosarevsky",
+   "params": [
+    "blurSize"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Deinterleave",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "stages",
+    "gap"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DiamondWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DiffuseDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "radius",
+    "grainSize",
+    "shimmer"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Directional",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Ga\u00ebtan Renaudeau",
+   "params": [
+    "direction"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DirectionalEased",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Max Plotnikov",
+   "params": [
+    "direction"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DirectionalScaled",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Thibaut Foussard",
+   "params": [
+    "direction",
+    "scale"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DirectionalWarp",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "pschroen",
+   "params": [
+    "smoothness",
+    "direction"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DirectionalWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DiscCascade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "levels",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Disintegrate",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "particleSize",
+    "direction",
+    "spread"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DisplacementMap",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Travis Fischer",
+   "params": [
+    "strength"
+   ],
+   "status": "error",
+   "error": "DisplacementMap: ERROR: 0:19: 'displacementMap' : undeclared identifier"
+  },
+  {
+   "id": "DitherDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "dotSize"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DominoFall",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "count",
+    "reverse",
+    "knock",
+    "lean",
+    "perspective",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Donut",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "DoomMelt",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Zeh Fernando",
+   "params": [
+    "bars",
+    "amplitude",
+    "noise",
+    "frequency",
+    "dripScale"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Doorway",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "reflection",
+    "perspective",
+    "depth"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Drape",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "folds",
+    "depth",
+    "sway",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Dreamy",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "mikolalysenko",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "DreamyZoom",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Zeh Fernando",
+   "params": [
+    "rotation",
+    "scale"
+   ],
+   "status": "blank"
+  },
+  {
+   "id": "DropHop",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "steps",
+    "gloss"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "DuotoneFade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "shadowInk",
+    "highlightInk",
+    "contrast",
+    "grain"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "EchoSlide",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "echoes",
+    "trail",
+    "decay"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "EdgeGlow",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Woohyun Kim",
+   "params": [
+    "edge_thickness",
+    "edge_brightness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "EqualizerWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "bars",
+    "bounce",
+    "segments",
+    "capColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "EyeBlink",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "blur",
+    "softness",
+    "blinks",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FacetedGlass",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "facets",
+    "refraction",
+    "bevel",
+    "highlight",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Fade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "FadeColor",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "color",
+    "colorPhase"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FadeGrayscale",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "intensity"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Faint",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "separation",
+    "blur",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FallOver",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "perspective",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FalseReflection",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "ripples",
+    "tint",
+    "clockwise"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FieldReversal",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "needles",
+    "stretch",
+    "relief"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FilmBurn",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Anastasia Dunbar",
+   "params": [
+    "Seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FilmDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "overlap",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FilmLeader",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "count",
+    "wear",
+    "leaderColor",
+    "inkColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FilmStrip",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "frames",
+    "shrink",
+    "blur",
+    "weave",
+    "filmColor",
+    "holeColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Fisheye",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strength"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FlameWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "height",
+    "scorch",
+    "glow",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FlashFade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "color"
+   ],
+   "status": "error",
+   "error": "FlashFade: ERROR: 0:14: 'color' : redefinition"
+  },
+  {
+   "id": "FlowDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "travel",
+    "swirl",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FlowerWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Fernando Kuteken",
+   "params": [
+    "segments"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Flutter",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "swings",
+    "sway",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FlyEye",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "zoom",
+    "colorSeparation"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Fold",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "nwoeanhinnogaehr",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "FrostWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "spread",
+    "scale",
+    "blur",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Funnel",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "target",
+    "curvature",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "FurShake",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "fur",
+    "density",
+    "shake"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Gallery",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "tilt",
+    "gap",
+    "zoom",
+    "reflection",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Gape",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "slit"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GeometricCollage",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cells",
+    "stagger",
+    "plates",
+    "color1",
+    "color2",
+    "color3",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GlassRelief",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "refraction",
+    "shine",
+    "light"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GlintDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "threshold",
+    "intensity",
+    "diagonals",
+    "rotation",
+    "rainbow",
+    "tint"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GlitchBands",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Yoni Maltsman @friendlyspinach",
+   "params": [
+    "ampx",
+    "ampy"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GlitchDisplace",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Matt DesLauriers",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "GlitchFlicker",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "bread",
+   "params": [
+    "frameRate",
+    "rgbOffset",
+    "blockAmount",
+    "ghostAmount",
+    "redCyan",
+    "scanline"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GlitchMemories",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Gunnar Roth",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "GlitterDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "tiles",
+    "hexagons",
+    "sparkle",
+    "glint",
+    "seed",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Globe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GlowDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "hjm1fb",
+   "params": [
+    "uLineWidth",
+    "uSpreadClr",
+    "uHotClr",
+    "uPow",
+    "uIntensity"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GoldenSpiral",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "lines",
+    "lineColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GooeyWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "blobs",
+    "smoothness",
+    "highlight",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GravityLens",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "strength",
+    "glow",
+    "hole"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "GridFlip",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "TimDonselaar",
+   "params": [
+    "size",
+    "pause",
+    "dividerWidth",
+    "bgcolor",
+    "randomness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Halftone",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "dots",
+    "angle",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "HeartWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "smoothness",
+    "pulse",
+    "glowColor",
+    "glow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "HeatHaze",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strength",
+    "scale",
+    "speed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "HerringboneFold",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Hexagonalize",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Fernando Kuteken",
+   "params": [
+    "steps",
+    "horizontalHexagons"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "HingedSquares",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cells",
+    "shading",
+    "zoom"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Hologram",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "tint",
+    "background",
+    "scanlines",
+    "jitter",
+    "flicker"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "HoneyDrip",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "snap",
+    "gloss"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Honeycomb",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "HorizontalClose",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "martiniti",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "HorizontalHold",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "slips",
+    "shear",
+    "barWidth",
+    "barColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "HorizontalOpen",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "martiniti",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "HsvFade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "nwoeanhinnogaehr",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "HyperbolicMosaic",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "joints"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Inchworm",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "arch"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "InkBleed",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "drops",
+    "tendrils",
+    "rim",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "InsetWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "anchor",
+    "smoothness",
+    "borderWidth",
+    "borderColor",
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "InsideCube",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "fov",
+    "shading",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "InterlaceWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "passes",
+    "glow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "InvertedPageCurl",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "BSD 3 Clause",
+   "author": "Hewlett-Packard",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "IrisFold",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "sides",
+    "rounds",
+    "twist",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Kaleidoscope",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "nwoeanhinnogaehr",
+   "params": [
+    "speed",
+    "angle",
+    "power"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "KeyholeWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "rim",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Kite",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "flutter",
+    "shading",
+    "ribbon",
+    "lineColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Knead",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "kneads",
+    "shadow",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LayoutGrid",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "gutter",
+    "overlap",
+    "band",
+    "shadow",
+    "paper",
+    "accent"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LeafWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "@Flexi23",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "LedWall",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cells",
+    "glow",
+    "flash",
+    "zoom",
+    "triads",
+    "direction",
+    "panel"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LeftRight",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "zhmy",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "LensFlare",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "angle",
+    "height",
+    "intensity",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LensPush",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "strength",
+    "fringe",
+    "blur"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LensWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "strength",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LichtenbergBurn",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "origin",
+    "branches"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LightRays",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "drift",
+    "reach",
+    "threshold",
+    "intensity",
+    "tint"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LightStreaks",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "reach",
+    "threshold",
+    "intensity",
+    "tint",
+    "blur",
+    "vertical"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LightWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "width",
+    "intensity",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LightningFlash",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "bolts",
+    "strike",
+    "seed",
+    "color",
+    "glow",
+    "flashes"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LightningRift",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strikes",
+    "jag"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LineFeed",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "cells",
+    "cursor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LiquidFill",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "amplitude",
+    "waves",
+    "highlight",
+    "refraction",
+    "bubbles"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LissajousTiles",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Boundless <info@boundless-beta.com>",
+   "params": [
+    "speed",
+    "freq",
+    "offset",
+    "zoom",
+    "fade"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "LumaWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [],
+   "status": "error",
+   "error": "LumaWipe: ERROR: 0:18: 'luma' : undeclared identifier"
+  },
+  {
+   "id": "LuminanceMelt",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "0gust1",
+   "params": [
+    "direction",
+    "l_threshold",
+    "above"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "MarblingDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "tines",
+    "pull",
+    "bands",
+    "veins"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "MicroBrickCascade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Gilad Levi",
+   "params": [
+    "tileSize",
+    "fall",
+    "drift",
+    "diagonal",
+    "stagger",
+    "softness",
+    "glow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "MoireWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "density",
+    "bands",
+    "drift",
+    "lines"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Morph",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "paniq",
+   "params": [
+    "strength"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Mosaic",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Xaychru",
+   "params": [
+    "endx",
+    "endy"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "MultiplyBlend",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Fernando Kuteken",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "Nightfall",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "night",
+    "darkness",
+    "bow",
+    "dusk",
+    "dawn",
+    "moon"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "NoiseDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "towrabbit",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "OutlineCrumble",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cells",
+    "follow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "OutlineFill",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "reach",
+    "threshold"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "OutlineTear",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rim",
+    "roughness",
+    "paper",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Overexposure",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Ben Zhang",
+   "params": [
+    "strength"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PaintBucket",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "seedA",
+    "seedB",
+    "hold"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PaintDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "brushSize",
+    "angle",
+    "crossing",
+    "impasto"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PaperFold",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "tilt",
+    "shading",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PaperLayers",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "layers",
+    "colorful",
+    "shadow",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PaperPlane",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "shading",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PaperTear",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "roughness",
+    "tilt",
+    "rim",
+    "paper",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ParallaxPush",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "parallax",
+    "width",
+    "blur",
+    "pillar"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Perforate",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "wave"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PerlinDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Rich Harris",
+   "params": [
+    "scale",
+    "smoothness",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PhotoDevelop",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "card",
+    "wash",
+    "tint"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PinchLift",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "pleats",
+    "depth",
+    "swing",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Pinwheel",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Mr Speaker",
+   "params": [
+    "speed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PixelStretch",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "stretch",
+    "chroma",
+    "softness",
+    "jitter"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Pixelize",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "squaresMin",
+    "steps"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PlasmaDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "scale",
+    "smoothness",
+    "flow",
+    "edgeColor",
+    "edgeStrength"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PlusWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "smoothness",
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PointCharges",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "charges",
+    "turns",
+    "rim"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PolkaDotsCurtain",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "bobylito",
+   "params": [
+    "dots",
+    "center"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PopIn",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "bounce",
+    "corner",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PosterPaste",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "sheets",
+    "wrinkles"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PowerKaleido",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Boundless",
+   "params": [
+    "scale",
+    "z",
+    "speed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PrimaryLights",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "darkness",
+    "softness",
+    "glow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Prisms",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "slats",
+    "stagger",
+    "perspective",
+    "shading",
+    "horizontal",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ProjectorThrow",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "darkness",
+    "keystone",
+    "blur"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Pupil",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "pinpoint",
+    "fibers",
+    "sclera"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Puzzle",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "pieces",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "PuzzleCube",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "gap",
+    "shading",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "QuadTurn",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "tiles",
+    "stagger",
+    "shadow",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "QuadtreeBlocks",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "tolerance",
+    "seams"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RadialWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Xaychru",
+   "params": [
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RainPuddle",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "dropSize",
+    "refraction",
+    "shine"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RandomSquares",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Reassemble",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "depth",
+    "spread",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RectangleCover",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "martiniti",
+   "params": [
+    "bgcolor"
+   ],
+   "status": "blank"
+  },
+  {
+   "id": "RectangleIris",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "martiniti",
+   "params": [
+    "bgcolor"
+   ],
+   "status": "blank"
+  },
+  {
+   "id": "ReededGlass",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "paneWidth",
+    "ribs",
+    "strength",
+    "shine"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Reflow",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "lines",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Refraction",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strength",
+    "scale",
+    "dispersion",
+    "brightness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Revolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "bread",
+   "params": [
+    "center",
+    "direction",
+    "maxRotation",
+    "peakZoom",
+    "swirl",
+    "barrel",
+    "motionBlur",
+    "switchStart",
+    "switchEnd",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RibbonTwist",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "spread",
+    "perspective",
+    "shading",
+    "vertical",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RingSpin",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rings",
+    "square",
+    "turns",
+    "stagger",
+    "blur",
+    "settle"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RingsWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "count",
+    "center",
+    "stagger",
+    "radial",
+    "borderWidth",
+    "borderColor",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Ripple",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "amplitude",
+    "speed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Rolls",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Mark Craig",
+   "params": [
+    "type",
+    "RotDown"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RotateScaleFade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Fernando Kuteken",
+   "params": [
+    "center",
+    "rotations",
+    "scale",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "RotateScaleVanish",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Mark Craig",
+   "params": [
+    "FadeInSecond",
+    "ReverseEffect",
+    "ReverseRotation"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Runway",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "lift",
+    "reflection"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SandDrift",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "light",
+    "sand",
+    "drift",
+    "swirl"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SawtoothWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "teeth",
+    "depth",
+    "jaws",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ScreenPrintWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "dots",
+    "misregistration",
+    "grit"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SequinStroke",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "sparkle"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Shatter",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "lbl",
+   "params": [
+    "center",
+    "shards",
+    "gravity",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Shockwave",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Gilad Levi, github @Giladx",
+   "params": [
+    "tileSize",
+    "scatter",
+    "diagonal",
+    "prism",
+    "glow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ShoreWash",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "foam",
+    "refraction",
+    "water"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Shred",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strips",
+    "stagger",
+    "tilt",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ShutterWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "blades",
+    "tilt",
+    "gate",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SimpleFlip",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "nwoeanhinnogaehr",
+   "params": [],
+   "status": "blank"
+  },
+  {
+   "id": "SimpleZoom",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "0gust1",
+   "params": [
+    "zoom_quickness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SimpleZoomOut",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Tianshuo",
+   "params": [
+    "zoom_quickness",
+    "fade"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SketchDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "lineWidth",
+    "edges",
+    "hatching",
+    "paper",
+    "ink"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SkyLanterns",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "dusk",
+    "glow",
+    "flame"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SlashSplit",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "angle",
+    "separation",
+    "flash",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SlideAwayRight",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "lizhongjian",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "SlideProjector",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "bounce",
+    "defocus",
+    "flicker",
+    "lampColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Slides",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Mark Craig",
+   "params": [
+    "type",
+    "In"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SlitStretch",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "stretch",
+    "shading",
+    "neck",
+    "horizontal"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SlitThread",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "sheet",
+    "depth"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SlotReels",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "reels",
+    "blur",
+    "stagger",
+    "bounce",
+    "separator"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SmokeDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "scale",
+    "spread",
+    "softness",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SnakeBlockWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "grid",
+    "vertical",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Snap",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "sag",
+    "jaggedness",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Snapshot",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "tilt",
+    "border",
+    "flash",
+    "shadow",
+    "borderColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Snowflake",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Soak",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "seeThrough",
+    "sag"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SoapDrop",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "crumple"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SoapFilm",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "swirl",
+    "iridescence"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SourceSink",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "source",
+    "sink",
+    "flow",
+    "swirl",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SpeedLines",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "lineColor",
+    "density",
+    "focus",
+    "zoom"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Sphere",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "size",
+    "shading",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SpinningTop",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "wobble",
+    "turns"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SpiralBlockWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "grid",
+    "inward",
+    "clockwise",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SpiralLines",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strokes",
+    "winding",
+    "ink",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SpiralWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "turns",
+    "smoothness",
+    "clockwise"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplatterWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "splats",
+    "spikiness",
+    "droplets",
+    "drips",
+    "rim",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplitFlap",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "stagger",
+    "randomness",
+    "flaps",
+    "gap",
+    "perspective",
+    "shading",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplitSlideInHorizontal",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "OllyOllyOlly",
+   "params": [
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplitSlideInOutHorizontal",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "OllyOllyOlly",
+   "params": [
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplitSlideInOutVertical",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "OllyOllyOlly",
+   "params": [
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplitSlideInVertical",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "OllyOllyOlly",
+   "params": [
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplitSlideOutHorizontal",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "OllyOllyOlly",
+   "params": [
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SplitSlideOutVertical",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "OllyOllyOlly",
+   "params": [
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SpotlightWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "size",
+    "darkness",
+    "warmth"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "SquaresWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "squares",
+    "direction",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Squeeze",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "colorSeparation"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StarWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Ben Lucas",
+   "params": [
+    "border_thickness",
+    "star_rotation",
+    "border_color",
+    "star_center"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StaticFade",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Ben Lucas",
+   "params": [
+    "n_noise_pixels",
+    "static_luminosity"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StaticWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Ben Lucas",
+   "params": [
+    "u_transitionUpToDown",
+    "u_max_static_span"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Steamroll",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "radius",
+    "press"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StereoViewer",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "BSD 2 Clause",
+   "author": "Ted Schundler",
+   "params": [
+    "zoom",
+    "corner_radius"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StickySplit",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "strings",
+    "sag",
+    "gloss",
+    "seed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StopMotion",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "steps",
+    "jitter",
+    "shadow",
+    "backColor",
+    "rimColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Stratify",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "shadow",
+    "softness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StretchSlide",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "stretch",
+    "bounce"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StripDatamoshGlitch",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "bread",
+   "params": [
+    "strength",
+    "horizontalBars",
+    "verticalSlits",
+    "tear",
+    "chroma",
+    "residue",
+    "noiseAmount",
+    "scanAmount",
+    "flashAmount"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "StrobeToss",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "flashes",
+    "pop",
+    "dim",
+    "border"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Subdivide",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "gap",
+    "shadow",
+    "background"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Swap",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "reflection",
+    "perspective",
+    "depth"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Swim",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "swing",
+    "beats",
+    "taper",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Swirl",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Sergey Kosarevsky",
+   "params": [
+    "strength",
+    "radius",
+    "center"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Tableau",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "folds",
+    "shading",
+    "hitch"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TangentMotionBlur",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "chenkai",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "TileBlast",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "center",
+    "spin",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TileConveyor",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "order",
+    "gap",
+    "shading",
+    "tray",
+    "track"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TileRings",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rings",
+    "stagger",
+    "shadow",
+    "backColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TileShuffle",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "tiles",
+    "gap",
+    "shadow",
+    "tray"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TilesWave",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "numb3r23",
+   "params": [
+    "tileCount",
+    "flipX",
+    "flipY"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TopBottom",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "zhmy",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "TriangleFlip",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "center",
+    "stagger",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TruchetWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cells",
+    "outline",
+    "spread"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Tumble",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "flips",
+    "spin",
+    "direction",
+    "perspective",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Tunnel",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "speed",
+    "twist"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TvLostSignal",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "mernking (gitlab.com/Godswork)",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "TvRoll",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rolls",
+    "barHeight",
+    "barColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TvStatic",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Brandon Anzaldi",
+   "params": [
+    "offset"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "TvTurnOff",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "color",
+    "glow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Umbrella",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "ribs",
+    "shading",
+    "spin",
+    "metal"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Unbox",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "depth",
+    "perspective",
+    "shading",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "UndulatingBurnOut",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "pthrasher",
+   "params": [
+    "smoothness",
+    "center",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Unstack",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "bands",
+    "bounce",
+    "slot"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Unstir",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "stir",
+    "size"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Vaporize",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "rise",
+    "swirl",
+    "color"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "VerticalClose",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "martiniti",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "VerticalOpen",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "martiniti",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "VhsTracking",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "bands",
+    "noise",
+    "bleed",
+    "wobble"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ViscousFingers",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "fingers"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Vortex",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "grid",
+    "center",
+    "spin",
+    "randomness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WarpSpeed",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "center",
+    "streaks",
+    "streakColor",
+    "strength",
+    "flash"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WaterDrop",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Pawe\u0142 P\u0142\u00f3ciennik",
+   "params": [
+    "amplitude",
+    "speed",
+    "center",
+    "refraction",
+    "highlight"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WatercolorDissolve",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "edges",
+    "blooms",
+    "granulation",
+    "paper"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WaterfallWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "columns",
+    "stagger",
+    "bounce",
+    "shadow",
+    "reverse"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WaveWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "curl",
+    "foam",
+    "refraction",
+    "water",
+    "foamColor"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WedgeWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "angle",
+    "smoothness",
+    "center"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WhipPan",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "direction",
+    "blur"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WhipSpin",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "turns",
+    "blur",
+    "chroma",
+    "zoom"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WhipTilt",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "down",
+    "blur",
+    "chroma",
+    "perspective"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Whirlwind",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "turns",
+    "size"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Whittle",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "cuts",
+    "score",
+    "shadow"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Wind",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "size",
+    "reversed"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "WindowBlinds",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Fabien Benetou",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "WindowSlices",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "count",
+    "smoothness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Wormhole",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "swirl",
+    "ring"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "Wrench",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rows",
+    "twist",
+    "shading"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "XorWipe",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "gre",
+   "params": [
+    "rim"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ZoomInCircles",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "dycm8009",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "ZoomInOut",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "OllyOllyOlly",
+   "params": [],
+   "status": "ok"
+  },
+  {
+   "id": "ZoomWipeLeft",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Handk",
+   "params": [
+    "zoom_quickness"
+   ],
+   "status": "ok"
+  },
+  {
+   "id": "ZoomWipeRight",
+   "kind": "transition",
+   "lib": "gl-transitions",
+   "licence": "MIT",
+   "author": "Handk",
+   "params": [
+    "zoom_quickness"
+   ],
+   "status": "ok"
+  }
+ ]
+}

@@ -2,6 +2,46 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-11-29 · session 1, part 4 (effects engine proof, Hebrew podcast reel, Open Source First)
+
+Owner decisions in this part
+- Budget: up to $20 from the existing Claude API credit; first round ≤ $5. **Blocked: ANTHROPIC_API_KEY is not in
+  the environment** (cannot be a network secret; the owner must add it as an environment variable; a new session
+  picks it up). Harness is ready: `editor/llm/client.py` (hard cap, ledger in data/llm), `editor/podcast/moments_llm.py`,
+  `editor/evals/bakeoff_moments.py` (heuristic vs Haiku/Sonnet/Opus 5.5, blind Opus judge).
+- Strategy is now **Open Source First**: reuse the best existing projects; research + comparison only for now, do not
+  replace the current system before a real proof of capability. Two research agents were launched (frameworks/full
+  projects incl. HyperFrames and onda; models for vision/audio/sound design). Their reports must be turned into
+  `docs/v2/OPEN_SOURCE.md` and a Hebrew summary for the owner.
+- Roadmap extended: Professional Effects Engine, Typography Engine, Creative Intelligence (docs/v2/PLAN.md);
+  anti-slop reframed as craft checks with an intensity dial (docs/v2/ART_DIRECTION.md).
+
+Done
+- Effects proof in OUR renderer (all on a real frame with a Hebrew caption):
+  `@remotion/effects` 82/89 render (7 only need required params); `gl-transitions` 331/339 render through
+  `glPresentation()` adapter (render/src/lab/FxLab.jsx); Remotion shader presentations work.
+  **Requires Chrome `gl=angle-egl`** (default in render/scripts/chrome.mjs; "angle"/"swangle" give white frames).
+  Registry: `design/effects.json` (status per item + art-direction notes for 42 curated effects);
+  contact sheets: `catalog/effects/*.jpg`. Rebuild: `node scripts/gen-fx.mjs`, `node scripts/lab-batch.mjs ...`,
+  `python3 design/build_effects.py <lab_dir>`.
+- Hebrew: Wikimedia file host still returns 429 for this egress (even single requests). Hebrew test material now
+  comes from HebDB on Hugging Face (CC BY 4.0 dataset; podcast rights are third-party → **internal testing only**):
+  `he-osim-history-ep137-uboats.mp3`, `he-geekonomy-656.mp3`. ivrit-ai turbo ASR on 6 min: mean word p 0.959,
+  ~1.9x realtime on loaded 4 vCPU.
+- Audio-only podcast reels: `build_audio()` + `Plate` in Reel.jsx (typography is the picture; words light up).
+- Media index: per-stage caching (resume), audio-only sources.
+
+Videos delivered
+- `he_reel_v2_typographic.mp4` (Hebrew, osim-history) and `he_reel_documentary-serif.mp4` (failure example: small,
+  boring subtitle-on-black look).
+
+Next
+1. When the research agents report: write docs/v2/OPEN_SOURCE.md (comparison, adopt list, HyperFrames hands-on proof
+   vs Remotion on the same reel) and report to the owner in Hebrew.
+2. When the API key is present: run bake-off round 1 (cap $5), report table + examples.
+3. BEESAT full index (data/index/en-38c3-beesat.json, resumable) → run editor/podcast/run.py in 2-3 languages.
+4. Wire a curated effect subset + transitions into Reel.jsx as Director tools (intensity dial); motion blur; speed ramps.
+
 ## 2026-11-29 · session 1, part 3 (network, corpus, first end-to-end reel)
 
 Done
