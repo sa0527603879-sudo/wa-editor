@@ -1,0 +1,39 @@
+{
+ "clip": "/home/sandbox/corpus/clips/dev00.mp4",
+ "duration": 4.29,
+ "width": 1080,
+ "height": 1920,
+ "orientation": "portrait",
+ "has_audio": true,
+ "scene_cuts": [],
+ "face": {
+  "frames_sampled": 9,
+  "with_face": 2,
+  "ratio": 0.22,
+  "track": [
+   {
+    "t": 1.5,
+    "x": 0.131,
+    "y": 0.679,
+    "w": 0.123,
+    "h": 0.069
+   },
+   {
+    "t": 3.0,
+    "x": 0.167,
+    "y": 0.718,
+    "w": 0.294,
+    "h": 0.165
+   }
+  ]
+ },
+ "exposure": {
+  "mean_luma": 89.7,
+  "min": 81.4,
+  "max": 99.8
+ },
+ "loudness_lufs": -13.5,
+ "voice_activity_ratio": 1.0,
+ "audio_tempo_bpm": 99.4,
+ "peak_dbfs": -2.4
+}

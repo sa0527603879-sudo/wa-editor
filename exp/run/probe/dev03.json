@@ -1,0 +1,24 @@
+{
+ "clip": "/home/sandbox/corpus/clips/dev03.mp4",
+ "duration": 14.0,
+ "width": 1280,
+ "height": 720,
+ "orientation": "landscape",
+ "has_audio": true,
+ "scene_cuts": [],
+ "face": {
+  "frames_sampled": 28,
+  "with_face": 0,
+  "ratio": 0.0,
+  "track": []
+ },
+ "exposure": {
+  "mean_luma": 53.1,
+  "min": 30.5,
+  "max": 64.8
+ },
+ "loudness_lufs": -18.5,
+ "voice_activity_ratio": 1.0,
+ "audio_tempo_bpm": 99.4,
+ "peak_dbfs": -2.4
+}

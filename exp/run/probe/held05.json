@@ -1,0 +1,67 @@
+{
+ "clip": "/home/sandbox/corpus/clips/held05.mp4",
+ "duration": 7.87,
+ "width": 1080,
+ "height": 1920,
+ "orientation": "portrait",
+ "has_audio": true,
+ "scene_cuts": [],
+ "face": {
+  "frames_sampled": 16,
+  "with_face": 6,
+  "ratio": 0.38,
+  "track": [
+   {
+    "t": 0.5,
+    "x": 0.262,
+    "y": 0.417,
+    "w": 0.121,
+    "h": 0.068
+   },
+   {
+    "t": 1.0,
+    "x": 0.083,
+    "y": 0.322,
+    "w": 0.238,
+    "h": 0.134
+   },
+   {
+    "t": 2.0,
+    "x": 0.298,
+    "y": 0.321,
+    "w": 0.146,
+    "h": 0.082
+   },
+   {
+    "t": 2.5,
+    "x": 0.388,
+    "y": 0.165,
+    "w": 0.121,
+    "h": 0.068
+   },
+   {
+    "t": 3.5,
+    "x": 0.633,
+    "y": 0.821,
+    "w": 0.123,
+    "h": 0.069
+   },
+   {
+    "t": 7.0,
+    "x": 0.194,
+    "y": 0.546,
+    "w": 0.194,
+    "h": 0.109
+   }
+  ]
+ },
+ "exposure": {
+  "mean_luma": 67.6,
+  "min": 15.2,
+  "max": 130.2
+ },
+ "loudness_lufs": -20.6,
+ "voice_activity_ratio": 1.0,
+ "audio_tempo_bpm": 129.2,
+ "peak_dbfs": -2.1
+}

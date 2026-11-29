@@ -1,0 +1,26 @@
+{
+ "clip": "/home/sandbox/corpus/clips/held10.mp4",
+ "duration": 22.01,
+ "width": 1280,
+ "height": 800,
+ "orientation": "landscape",
+ "has_audio": true,
+ "scene_cuts": [
+  18.52
+ ],
+ "face": {
+  "frames_sampled": 44,
+  "with_face": 0,
+  "ratio": 0.0,
+  "track": []
+ },
+ "exposure": {
+  "mean_luma": 159.8,
+  "min": 155.0,
+  "max": 184.8
+ },
+ "loudness_lufs": -24.5,
+ "voice_activity_ratio": 0.81,
+ "audio_tempo_bpm": 86.1,
+ "peak_dbfs": -9.8
+}
