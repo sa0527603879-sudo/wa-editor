@@ -15,3 +15,9 @@
 ## Round 4
 - Planner: fit+blur replaced by stacked layout (full frame on top so nothing is cropped, zoomed content panel below with a slow pan, accent divider). dev03 (street footage) is clearly better: canvas filled, motion. held10 (slide/screen recording): the zoom panel crops text and is unreadable = failure; rule needed: text-heavy content must not get the zoom panel (use full-frame enlarge or highlight crop of one text region).
 - Two-pass loudnorm master (exp/general master.sh pattern): result about -17 LUFS, not -14 (linear mode falls back because of the true-peak limit on dynamic sources). Still below target; needs a limiter before normalisation.
+
+## Round 5
+- Slide/screen content ("doc" layout): shown whole and legible (held10), but small on canvas: inherent limit of landscape slides in 9:16.
+- Gemini visual critic on dev01 (cost $0.0072, Gemini total now $0.0196): overall 4/10; real findings: no captions, slats transition across the face, red cast from added saturation. It also reported a "warp ripple" and a "film scratch" effect that the timeline does not contain: critic hallucinations, so critic output must be cross-checked against the timeline before acting.
+- ASR: ivrit-ai whisper-large-v3 and turbo ct2 models downloaded locally (not committed) but local box (2GB RAM) OOMs; server has about 2.4GB free while production runs, so not run there. Captions for corpus clips are therefore not generated (no invented text). Needs a GPU/serverless ASR (approval) or a safe memory window on the server.
+- Corpus: Commons rate-limits (429). archive.org Hebrew items are uploader-declared CC0/PD (children DVDs etc.), provenance doubtful, not used.

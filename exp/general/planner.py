@@ -62,6 +62,13 @@ for i in range(len(cuts)-1):
     if fit:
         h = W*prof["height"]/prof["width"]
         L.append(dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, scale=1.9, blur=[{"t":0,"v":26}], grade=dict(brightness=0.55)))
+        doc = (not face_ok) and (bt.get("bottom_edge", 0) > 0.06 or bt.get("top_wide_components", 0) > 0.7) and not burned  # slide / screen recording: never crop text
+        if doc:
+            L.append(dict(type="shape", start=a, end=end, color=accent, px=0, py=round((H-h)/2)-8, w=W, h=4))
+            L.append(dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, w=W, h=round(h), py=round((H-h)/2), focus="50% 50%",
+                          scale=[{"t":0,"v":1.0},{"t":d,"v":1.0}]))
+            L.append(dict(type="shape", start=a, end=end, color=accent, px=0, py=round((H+h)/2)+4, w=W, h=4))
+            continue
         top = 110  # stacked layout: full frame on top (nothing cropped, so burned-in text stays whole) + zoomed content panel below
         pan = rnd.choice([-1, 1]) * 36
         L.append(dict(type="video", start=a, end=end, src=media, srcStart=a, muted=True, w=W, h=720, py=H-720-40, focus="50% 45%",
