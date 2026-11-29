@@ -8,6 +8,7 @@ import { zoomBlur } from "@remotion/effects/zoom-blur";
 import { chromaticAberration } from "@remotion/effects/chromatic-aberration";
 import { lightLeak } from "@remotion/effects/light-leak";
 import { filmBurn } from "@remotion/effects/film-burn";
+import { MotionScene } from "./motion/MotionScene.jsx";
 
 // Reel v3. Every look comes from timeline.tokens (resolved from a design language); the timeline only says
 // what happens when. Picture layer: clips (tracked reframe / fit / panels) inside one GPU effect chain
@@ -240,6 +241,7 @@ export const Reel = ({ timeline: tl }) => {
       {!tl.background && <Scrim T={T} />}
       <Letterbox T={T} H={H} />
       {(tl.overlays || []).map((o, i) => o.type === "lower-third" ? seq(o, i, "o", <LowerThird o={o} T={T} dir={dir} />) : null)}
+      {(tl.motion || []).map((s, i) => <Sequence key={"motion"+i} from={Math.round(s.s*fps)} durationInFrames={Math.max(1,Math.round(s.e*fps)-Math.round(s.s*fps))}><MotionScene scene={s} T={T} dir={dir} /></Sequence>)}
       {(tl.captions || []).map((c, i) => seq(c, i, "k", <Caption cap={c} T={T} dir={dir} />))}
       {(tl.titles || []).map((t, i) => seq(t, i, "t", <Title title={t} T={T} dir={dir} />))}
       {T.ui?.progress && <Progress tl={tl} T={T} />}

@@ -1,0 +1,110 @@
+{
+  "motion": [
+    {
+      "id": "process-demo",
+      "s": 5,
+      "e": 9,
+      "purpose": "Show a generic three-stage process",
+      "evidence": "Synthetic illustration; do not use over unrelated real speech",
+      "background": "dark",
+      "layers": [
+        {
+          "kind": "text",
+          "x": 0.05,
+          "y": 0.05,
+          "w": 0.9,
+          "h": 0.14,
+          "start": 0,
+          "end": 4,
+          "enter": "rise",
+          "color": "text",
+          "text": "איך זה עובד?",
+          "size": 0.07,
+          "role": "title",
+          "align": "center"
+        },
+        {
+          "kind": "rect",
+          "x": 0.16,
+          "y": 0.25,
+          "w": 0.68,
+          "h": 0.17,
+          "start": 0,
+          "end": 4,
+          "enter": "pop",
+          "color": "accent",
+          "outline": true
+        },
+        {
+          "kind": "text",
+          "x": 0.18,
+          "y": 0.25,
+          "w": 0.64,
+          "h": 0.17,
+          "start": 0.15,
+          "end": 4,
+          "enter": "fade",
+          "color": "text",
+          "text": "קלט",
+          "size": 0.058,
+          "role": "caption",
+          "align": "center"
+        },
+        {
+          "kind": "rect",
+          "x": 0.16,
+          "y": 0.48,
+          "w": 0.68,
+          "h": 0.17,
+          "start": 0.45,
+          "end": 4,
+          "enter": "pop",
+          "color": "accent",
+          "outline": true
+        },
+        {
+          "kind": "text",
+          "x": 0.18,
+          "y": 0.48,
+          "w": 0.64,
+          "h": 0.17,
+          "start": 0.6,
+          "end": 4,
+          "enter": "fade",
+          "color": "text",
+          "text": "עיבוד",
+          "size": 0.058,
+          "role": "caption",
+          "align": "center"
+        },
+        {
+          "kind": "rect",
+          "x": 0.16,
+          "y": 0.71,
+          "w": 0.68,
+          "h": 0.17,
+          "start": 0.9,
+          "end": 4,
+          "enter": "pop",
+          "color": "accent",
+          "outline": true
+        },
+        {
+          "kind": "text",
+          "x": 0.18,
+          "y": 0.71,
+          "w": 0.64,
+          "h": 0.17,
+          "start": 1.05,
+          "end": 4,
+          "enter": "fade",
+          "color": "text",
+          "text": "פלט",
+          "size": 0.058,
+          "role": "caption",
+          "align": "center"
+        }
+      ]
+    }
+  ]
+}

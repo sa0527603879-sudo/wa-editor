@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-11-29 · ChatGPT continuation (isolated feature branch)
+- Added portable render benchmark and configurable concurrency; real render still blocked by missing runtime/media.
+- Added bounded declarative semantic motion cutaways, renderer integration, CLI validation and synthetic demo. 22 pure JS checks passed; no actual video rendered here. See docs/v2/SEMANTIC_MOTION.md and RENDER_BENCHMARK.md. No paid calls, no production changes.
+- Next: benchmark real effects, render motion demo and verify captions/audio/RTL, wire Director only after visual proof. No arbitrary code execution.
+
+
 ## 2026-11-29 · session 2 (creative proof: engine v3, three styles, capability catalog, onda)
 
 Owner direction: stay on Remotion and integrate existing projects; move from research to creative proof:
