@@ -5,7 +5,8 @@ import json, sys, time, shutil
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
-import cgi
+from email.parser import BytesParser
+from email.policy import HTTP
 
 PORT, MEDIA, CAPTION, OUT = int(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
 OUT.mkdir(parents=True, exist_ok=True); LOG = OUT / "sent.jsonl"; served = {"done": False}
@@ -25,10 +26,15 @@ class H(BaseHTTPRequestHandler):
         method = self.path.rsplit("/", 1)[-1]
         ctype = self.headers.get("Content-Type", "")
         if ctype.startswith("multipart/form-data"):
-            form = cgi.FieldStorage(fp=self.rfile, headers=self.headers, environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": ctype})
-            params = {k: form[k].value for k in form.keys() if k != "video"}
-            if "video" in form:
-                n = len(list(OUT.glob("video*.mp4"))) + 1; (OUT / f"video{n}.mp4").write_bytes(form["video"].file.read()); params["video"] = f"video{n}.mp4"
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            msg = BytesParser(policy=HTTP).parsebytes(b"Content-Type: " + ctype.encode() + b"\r\n\r\n" + body)
+            params = {}
+            for part in msg.iter_parts():
+                name = part.get_param("name", header="content-disposition"); data = part.get_payload(decode=True)
+                if name == "video":
+                    n = len(list(OUT.glob("video*.mp4"))) + 1; (OUT / f"video{n}.mp4").write_bytes(data); params["video"] = f"video{n}.mp4"
+                else:
+                    params[name] = data.decode()
         else:
             n = int(self.headers.get("Content-Length", 0)); params = {k: v[0] for k, v in parse_qs(self.rfile.read(n).decode()).items()}
         if method == "getMe":
