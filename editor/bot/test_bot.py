@@ -4,7 +4,7 @@ Runs by long polling (no public URL). Every stage is the real system; nothing is
   WA_TEST_BOT_TOKEN=... python3 -m editor.bot.test_bot
 Env: WA_TEST_BOT_TOKEN (required), WA_TEST_BOT_OWNER (Telegram user id, default the owner's), TELEGRAM_API_BASE
 (default https://api.telegram.org; a mock server in tests). No paid APIs are called by this bot."""
-import json, os, re, subprocess, threading, time, traceback, queue, urllib.parse
+import json, os, re, shutil, subprocess, threading, time, traceback, queue, urllib.parse
 from pathlib import Path
 import httpx
 
@@ -13,7 +13,8 @@ DATA = ROOT / "data" / "bot"
 API = os.environ.get("TELEGRAM_API_BASE", "https://api.telegram.org").rstrip("/")
 TOKEN = os.environ.get("WA_TEST_BOT_TOKEN", "")
 OWNER = int(os.environ.get("WA_TEST_BOT_OWNER", "8589910216"))
-CLOUD_GETFILE_LIMIT = 20 * 1024 * 1024   # Telegram cloud Bot API: bots can download files up to 20 MB
+LOCAL_API = not API.startswith("https://api.telegram.org")   # local telegram-bot-api server (--local): files up to 2 GB
+CLOUD_GETFILE_LIMIT = (2000 if LOCAL_API else 20) * 1024 * 1024
 SEND_LIMIT = 49 * 1024 * 1024
 
 STYLE_WORDS = [("luxury-minimal", ["יוקרת", "מינימל", "אלגנט", "luxury", "minimal", "premium"]),
@@ -54,6 +55,8 @@ class Telegram:
         r.raise_for_status(); return r.json()
     def download(self, file_id, dest: Path):
         info = self.call("getFile", file_id=file_id)
+        if os.path.isabs(info["file_path"]) and os.path.exists(info["file_path"]):  # local server returns a path on disk
+            shutil.copyfile(info["file_path"], dest); return dest
         with self.c.stream("GET", f"{self.file_base}/{info['file_path']}") as r, open(dest, "wb") as f:
             r.raise_for_status()
             for chunk in r.iter_bytes(1 << 20): f.write(chunk)
