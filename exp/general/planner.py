@@ -9,7 +9,9 @@ if asr:  # quality gate: caption only when the transcript is trustworthy (mixed-
     mp = sum(w.get("p", 1) for w in asr)/max(len(asr), 1)
     if mp < 0.85: asr_note = f"rejected (mean word probability {mp:.2f} < 0.85): no captions"; asr = None
     else: asr_note = f"accepted (mean p {mp:.2f})"
-seed = int(sys.argv[5]) if len(sys.argv) > 5 else 1; rnd = random.Random(seed)
+seed = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+D = json.load(open(sys.argv[6])) if len(sys.argv) > 6 and sys.argv[6] != "-" else {}  # optional Claude director choices
+rnd = random.Random(seed)
 W, H, FPS = 720, 1280, 30; DUR = round(min(prof["duration"], 30), 2); media = "media/clip.mp4"
 # ---- 1. understand free-form instruction (keyword intents, Hebrew + English) ----
 I = instr.lower()
@@ -98,15 +100,28 @@ if asr and want_captions and not burned:
     i = 0
     while i < len(asr):
         g = asr[i:i+3]; s = g[0]["s"]; e = (asr[i+3]["s"] if i+3 < len(asr) else g[-1]["e"]+0.3) - 0.02
-        O.append(dict(type="text", start=round(s,2), end=round(min(e,DUR),2), text=" ".join(x["w"] for x in g), size=design["caption_size"], top=top, weight=design["weight"], stroke=design["stroke"], stagger=0.07, wordDur=0.2, color="#FFFFFF"))
+        O.append(dict(type="text", start=round(s,2), end=round(min(e,DUR),2), text=" ".join(x["w"] for x in g), highlight=[x["w"] for j, x in enumerate(g) if (i+j) in set(D.get("highlight_idx", []))], hlColor=accent, size=design["caption_size"], top=top, weight=design["weight"], stroke=design["stroke"], stagger=0.07, wordDur=0.2, color="#FFFFFF"))
         i += 3
+# ---- 6b. director choices (word-index based; text always comes from the verified ASR) ----
+if asr and D:
+    hold = D.get("hold_clean", [])
+    for k in D.get("keywords", [])[:4]:
+        if not (0 <= k.get("idx", -1) < len(asr)): continue
+        w = asr[k["idx"]]; t0 = w["s"]
+        if any(a0 <= t0 < a1 for a0, a1 in hold): continue
+        O.append(dict(type="text", start=round(t0,2), end=round(min(k.get("until", t0+1.4), DUR),2), text=w["w"].strip(",.?!:;"), size=96, top=60, color=accent if k.get("role")=="accent" else "#FFFFFF", stagger=0, wordDur=0.25, stroke=4, weight=900))
+    for ci in D.get("flash_cuts", []):
+        if 1 <= ci < len(cuts)-1 and not any(o.get("type")=="color" and abs(o["start"]-cuts[ci])<0.05 for o in O):
+            O.append(dict(type="color", color="#fff", start=cuts[ci], end=round(cuts[ci]+0.22,2), opacity=[{"t":0,"v":0.7},{"t":0.22,"v":0,"ease":"out"}]))
 # ---- 7. grade from exposure + loudness normalisation ----
 lum = prof["exposure"]["mean_luma"]; bright = float(np.clip(1.0 + (118-lum)/255*0.8, 0.85, 1.25))
 grade = dict(brightness=round(bright,3), contrast=1.08 if mood != "cinematic" else 1.15, saturate=(1.0 if face_ok else 1.08) if mood != "cinematic" else 0.95, sepia=0.04, hue=0)
 if prof.get("has_audio"):
     lufs = prof.get("loudness_lufs", -20); gain = float(np.clip(10**((-14-lufs)/20), 0.25, 4.0))
     A.append(dict(src=media, start=0, end=DUR, srcStart=0, volume=round(min(gain,4.0),3)))
+if D.get("music", {}).get("use") and prof["duration"] >= 8:
+    mv = float(D["music"].get("volume", 0.12)); A.append(dict(src="media/music.mp3", start=0, end=DUR, srcStart=0, volume=[{"t":0,"v":round(mv*2,3)},{"t":0.6,"v":mv},{"t":max(1,DUR-1.2),"v":mv},{"t":DUR,"v":0}]))
 tl = dict(fps=FPS, width=W, height=H, duration=DUR, grade=grade, vignette=0.2 if mood != "clean" else 0.1, layers=L, overlays=O, audio=A, design=design,
-          plan_notes=dict(asr=asr_note, instruction=instr, energy=energy, mood=mood, framing="per-segment: face-focus cover or fit+blur", burned_text=burned, focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
+          plan_notes=dict(director=D.get("rationale"), asr=asr_note, instruction=instr, energy=energy, mood=mood, framing="per-segment: face-focus cover or fit+blur", burned_text=burned, focus=focus, cuts=cuts, note="gain capped x4: very quiet sources stay quiet; check loudness"))
 json.dump(tl, open(out, "w"), ensure_ascii=False)
 print(out, "mood", mood, "energy", round(energy,2), "framing", tl["plan_notes"]["framing"], "cuts", len(cuts)-1, "accent", accent)
