@@ -1,0 +1,62 @@
+[
+ {
+  "clip": "clips/dev00.mp4",
+  "split": "dev",
+  "kind": "vertical street/crowd, Hebrew speech",
+  "title": "File:A Demonstration of Disabled People July 2018.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/A_Demonstration_of_Disabled_People_July_2018.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Demonstration_of_Disabled_People_July_2018.webm",
+  "license": "CC BY-SA 3.0",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Dorian_Gray_Wild\"",
+  "ok": true,
+  "err": "[matroska,webm @ 0x5654a2016f40] File ended prematurely\n"
+ },
+ {
+  "clip": "clips/dev01.mp4",
+  "split": "dev",
+  "kind": "talking head, Hebrew+Russian",
+  "title": "File:WIKITONGUES- Amir speaking Russian and Hebrew.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/WIKITONGUES-_Amir_speaking_Russian_and_Hebrew.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:WIKITONGUES-_Amir_speaking_Russian_and_Hebrew.webm",
+  "license": "CC BY-SA 4.0",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Bogreudell\" title",
+  "ok": true,
+  "err": ""
+ },
+ {
+  "clip": "clips/dev03.mp4",
+  "split": "dev",
+  "kind": "street footage, ambient audio, CC0",
+  "title": "File:Jerusalem 08.08.2011 14-44-42.ogv",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Jerusalem_08.08.2011_14-44-42.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Jerusalem_08.08.2011_14-44-42.ogv",
+  "license": "CC0",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Rudko\" title=\"Use",
+  "ok": true,
+  "err": ""
+ },
+ {
+  "clip": "clips/held09.mp4",
+  "split": "held",
+  "kind": "TV explainer, Hebrew voiceover",
+  "title": "File:Channel 2 - Hanukkah.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Channel_2_-_Hanukkah.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Channel_2_-_Hanukkah.webm",
+  "license": "CC BY-SA 3.0",
+  "author": "<a href=\"https://en.wikipedia.org/wiki/Israeli_News_Company\"",
+  "ok": true,
+  "err": ""
+ },
+ {
+  "clip": "clips/held10.mp4",
+  "split": "held",
+  "kind": "talk/screen+speaker, long lecture",
+  "title": "File:Asaf Bartov on Wikidata Queries.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Asaf_Bartov_on_Wikidata_Queries.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Asaf_Bartov_on_Wikidata_Queries.webm",
+  "license": "CC BY-SA 4.0",
+  "author": "Orna Agmon Ben-Yehuda",
+  "ok": true,
+  "err": ""
+ }
+]
