@@ -36,7 +36,13 @@ Media Index ──► Director: concept ──► ART DIRECTOR: pick/derive a de
 | References library | Curated notes on professional practice and licence-clean example frames | Owner's favourite videos analysed into a personal language |
 | Visual catalog | Local HTML catalog rendered by the real renderer: fonts, caption styles, motion, languages | Side-by-side language comparisons on the same footage |
 
-## Anti-AI-slop rules (v1, enforced)
+## Principle (owner, 2026-11-29): prevent cheap design, never creativity
+Anti-slop is a craft check. It must not make videos boring. When the content calls for it the edit should be bold
+and impressive; when it does not, clean and premium. Each video gets an **intensity level** (0-3) from the Art
+Director; rule budgets below scale with it. A rich edit passes when its effects are motivated, consistent and
+finished. What fails is the cheap look: unmotivated presets, inconsistency, clutter, illegibility, default styling.
+
+## Anti-AI-slop rules (v1, enforced; budgets are for intensity 1 and scale up with the dial)
 
 Typography
 - At most 2 families per video (3 only if one is a numeric/mono utility). At most 3 weights in total.
