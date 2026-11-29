@@ -2,6 +2,38 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-11-29 · session 2 (creative proof: engine v3, three styles, capability catalog, onda)
+
+Owner direction: stay on Remotion and integrate existing projects; move from research to creative proof:
+a Director-searchable effects catalog by meaning/style/intensity/fit, best library components in the general
+toolbox, and one raw moment edited in three styles (luxury-minimal, viral-bold, cinematic) by the general engine
+only. Podcast-to-reels continues in parallel. Quality over quantity.
+
+Done (code)
+- Reel.jsx v3: picture layer inside one `HtmlInCanvas` effect chain from `@remotion/effects` (colour correction,
+  zoom blur and chromatic impacts, light leak, film burn, vignette, animated grain); captions: phrase,
+  karaoke, word-pop (spring per word, emphasis in accent or italic); titles: underline, box (tilted accent block),
+  card (chapter card with dimmed picture and hairlines), whisper (tracked label + light serif); lower third,
+  progress bar, letterbox; multi-panel clips.
+- Builder: emphasis-word scoring (numbers, long content words, pauses), punch-ins limited by the language's zoom
+  budget, drift/push keys, layouts: track (panel-aware crop), framed portrait (luxury: small speaker as a card
+  with margins, no upscaling blur), stacked (cinematic: detected screen panel on top, speaker below, inside bars).
+- Languages added: luxury-minimal (intensity 0), cinematic (2), viral-bold (3). Tokens carry look/fx/title/layout/ui.
+- Slop rule fixed to count families the viewer actually sees (Hebrew main + Latin partner).
+- Capability cards `design/capabilities.json` (53 cards: 29 in-engine, 18 verified, 6 planned) with
+  `search(feel, intensity, content)` and `as_prompt()`; page builder `design/build_capabilities_html.py`.
+- onda vendored to `render/src/vendor/onda` (MIT, commit 3c81405, see VENDORED.md); props go through each
+  component's zod schema. 7/8 sample components render with Hebrew (chapter-card fails validation; most are sized
+  for landscape and need size roles for 9:16).
+
+Known issues found while art-directing previews (fixed unless noted)
+- Luxury crop showed the slide edge and panel borders → framed-portrait layout + crop limits from the detected panel.
+- Cinematic chapter card sat on the speaker's face → card dims the picture.
+- Content-panel detector merged the slide with the dark background below → open/close morphology fix.
+- Remotion bundler does not follow symlinks into public/ → hard links.
+- Hooks are still verbatim first sentences (needs the LLM). Open: framed portrait crops the hair slightly.
+- Render time with the GPU effect chain on this CPU-only box is high (measuring).
+
 ## 2026-11-29 · session 1, part 4 (effects engine proof, Hebrew podcast reel, Open Source First)
 
 Owner decisions in this part
