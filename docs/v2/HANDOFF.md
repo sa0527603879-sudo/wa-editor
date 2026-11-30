@@ -3,6 +3,24 @@
 Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `docs/v2/PLAN.md` → `docs/v2/ART_DIRECTION.md`
 → `docs/v2/OPEN_SOURCE.md`. Answer the owner (Shlomo) in Hebrew. No keys or secrets in the repo, ever.
 
+## FIRST: owner decisions of 2026-11-30 (read before anything else)
+- The owner works ONLY with Claude now. Instinct (WhatsApp agent with server access) is out of the loop.
+- Development moves to the owner's own computer ("שלומיס", folder `sligi-rebuild`) via Claude Code desktop.
+  Keys live in a local `.env` (git-ignored) that the owner fills; never in git or chat.
+- The bot @sligi_video_editor_bot is for the owner only, for 1-2 months of continuous improvement.
+  Run `python3 -m editor.bot.test_bot` from the computer with WA_TEST_BOT_TOKEN and ANTHROPIC_API_KEY set.
+  The Contabo server bot must stay OFF while the computer runs it (one poller per bot).
+  Cloud Bot API = 20MB per file; for bigger files run a local telegram-bot-api on the computer
+  (needs free api_id/api_hash from my.telegram.org) and set TELEGRAM_API_BASE (code already supports it).
+- Claude budget: owner says use up to $100/month freely (`WA_LLM_CAP_USD`, default 100). He believes his API
+  credit may expire within days: ask him to check console.anthropic.com -> Billing for balance and expiry,
+  and spend it on the highest-value work first (moment-selection bake-off, director wiring).
+- Next build: learning loop. After each reel the bot asks for a rating + free comment; store in
+  `data/feedback/*.jsonl`; feed past feedback into the Claude prompts (moments, hooks, style) and into slop rules.
+- Status: bot verified end-to-end with the Telegram mock (`editor/bot/mock_telegram.py`): 3-min Hebrew audio ->
+  1 reel in 6 min, 0 failures, peak RAM 6.9 GB. Claude path wired (`moments_llm`), never run with a real key yet.
+- Plain, short Hebrew answers only. The owner does not read English; give click-by-click steps.
+
 ## FIRST: Telegram test bot (owner is waiting for this)
 The owner created a separate test bot with @BotFather and saved its token as env var `WA_TEST_BOT_TOKEN`
 in the `wa-editor` environment. Do NOT use the live bot @sligi_video_editor_bot (the Contabo server polls it;
