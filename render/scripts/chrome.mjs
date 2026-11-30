@@ -10,5 +10,6 @@ export const browserExecutable = process.env.CHROME || (() => {
   return undefined;
 })();
 
-// GPU effects (@remotion/effects) need ANGLE on EGL in headless Chrome; plain "angle"/"swangle" render white (verified 2026-11-29).
-export const chromiumOptions = { gl: process.env.REMOTION_GL || "angle-egl" };
+// GPU effects (@remotion/effects) need ANGLE on EGL in headless Chrome on Linux; plain "angle"/"swangle" render white there
+// (verified 2026-11-29). EGL does not exist on Windows: there "angle" (Direct3D 11) is the GPU path.
+export const chromiumOptions = { gl: process.env.REMOTION_GL || (process.platform === "win32" ? "angle" : "angle-egl") };

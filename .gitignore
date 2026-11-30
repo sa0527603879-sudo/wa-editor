@@ -4,3 +4,4 @@ __pycache__/
 projects/*
 !projects/.gitkeep
 data/
+.venv/

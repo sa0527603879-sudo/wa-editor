@@ -2,6 +2,45 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-11-30 · session 3 (owner's Windows computer, learning loop)
+
+Context: development moved to the owner's own Windows 11 computer (Claude Code desktop, repo cloned to
+`C:\Users\sa052\עורך טלגרם\wa-editor`). Python is `python` (3.12), never `python3`; local venv `.venv/` (git-ignored).
+
+Done (code)
+- Learning loop (`editor/feedback/store.py`): every reel the bot sends is registered (`data/feedback/sent.jsonl`) and
+  gets inline 1-5 rating buttons; after a tap the bot asks for a free comment ('דלג' skips); a text reply to a reel
+  also counts (optional leading "4" or "4/5"). Events in `data/feedback/feedback.jsonl` (append-only, crash-tolerant).
+  Fed back: `as_prompt()` -> appended to the Claude moments/hooks system prompt together with the owner's request text
+  (`moments_llm.mine(feedback=, request=)`; without them the prompt is byte-identical, so bake-offs stay comparable);
+  `best_style()` -> default design language when the request names none (>= 2 votes, mean >= 3); `/feedback` command
+  shows what was learned. Not yet: slop/craft rules from comments (needs an LLM distillation step).
+- Windows support: `editor/llm/client.py` lock via msvcrt on Windows (fcntl elsewhere); ledger is now monthly
+  (`data/llm/ledger-YYYY-MM.json`) to match the owner's $100/month frame. `render/scripts/chrome.mjs` uses
+  `gl=angle` on Windows (EGL is Linux-only). UTF-8 everywhere the bot writes files; `run_bot.ps1` runs with `-X utf8`.
+- `editor/env.py` loads the git-ignored `.env` (does not override real env vars). `.env.example` has the v2 keys.
+- Mock Telegram: `MOCK_FEEDBACK="4|comment"` simulates the owner tapping a rating and writing a comment after each video.
+- Tests: `tests/test_feedback_loop.py` (store, bot handlers, prompt injection, ledger lock on this OS).
+  Suite on Windows: 145 passed, 3 skipped; 9 v1 (`app/`) tests fail and 6 cannot be collected because `app/` imports
+  `fcntl` (Linux-only). Verified pre-existing: same failures with this session's changes stashed. Not touched (production).
+- `editor/corpus/extract_arrow.py`: pulls the episode mp3 out of a downloaded HebDB .arrow shard (fetch did not).
+
+Verified end-to-end on the owner's computer (mock Telegram, `MOCK_FEEDBACK="4|<comment>"`, no LLM key yet)
+- 3 min of osim-history EP137 (min 10-13) -> 1 reel, 28 s, 1080x1920, editorial-clean: total 10.3 min (language +
+  ASR/index 4.7 min, render 4.5 min with `gl=angle`), peak RAM 4.9 GB, mean CPU 77%, $0, 0 failures.
+- Frames inspected: picture renders (no white frames), glow/vignette visible, Hebrew RTL correct.
+- Rating tap -> "4/5 saved" -> comment -> stored -> `as_prompt()` contains it. Mock feedback was deleted afterwards
+  so it does not bias the owner's real taste profile.
+- Video delivered: `data/e2e/run1/video1.mp4` (not in git). Weak points (known): hook is the verbatim first sentence
+  (no LLM), audio-only plate look is plain.
+
+Next
+1. Owner: fill `.env` (WA_TEST_BOT_TOKEN, ANTHROPIC_API_KEY), stop the Contabo test-bot poller, run `run_bot.ps1`,
+   send real episodes and rate every reel. Check Anthropic credit balance/expiry (console -> Billing).
+2. With the key: bake-off round 1 (moments + hooks, heuristic vs Haiku/Sonnet/Opus 5.5), then wire the Director.
+3. Learning loop v2: distil comments into craft rules (slop checks + builder knobs such as caption size, ending padding)
+   with a cheap Claude call; show the owner the rules it learned so he can veto them.
+
 ## 2026-11-29 · ChatGPT continuation (isolated feature branch)
 - Added portable render benchmark and configurable concurrency; real render still blocked by missing runtime/media.
 - Added bounded declarative semantic motion cutaways, renderer integration, CLI validation and synthetic demo. 22 pure JS checks passed; no actual video rendered here. See docs/v2/SEMANTIC_MOTION.md and RENDER_BENCHMARK.md. No paid calls, no production changes.

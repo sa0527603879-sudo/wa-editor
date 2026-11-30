@@ -15,8 +15,8 @@ Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `doc
 - Claude budget: owner says use up to $100/month freely (`WA_LLM_CAP_USD`, default 100). He believes his API
   credit may expire within days: ask him to check console.anthropic.com -> Billing for balance and expiry,
   and spend it on the highest-value work first (moment-selection bake-off, director wiring).
-- Next build: learning loop. After each reel the bot asks for a rating + free comment; store in
-  `data/feedback/*.jsonl`; feed past feedback into the Claude prompts (moments, hooks, style) and into slop rules.
+- Learning loop: BUILT in session 3 (ratings + comments -> Claude prompt for moments/hooks + default style).
+  Still open: turning comments into slop/craft rules, and per-reel render settings (caption size etc.) from comments.
 - Status: bot verified end-to-end with the Telegram mock (`editor/bot/mock_telegram.py`): 3-min Hebrew audio ->
   1 reel in 6 min, 0 failures, peak RAM 6.9 GB. Claude path wired (`moments_llm`), never run with a real key yet.
 - Plain, short Hebrew answers only. The owner does not read English; give click-by-click steps.
@@ -69,6 +69,21 @@ caption word-order fix) is open, not deployed.
 - Hooks are verbatim (weak). Framed portrait crops the hair slightly. onda components are landscape-sized;
   chapter-card fails schema validation. Wikimedia Commons returns 429 to this environment.
 - `exp/` (Instinct's experiment) is legacy; `app/` is the live bot (v1).
+
+## Environment setup on the owner's Windows computer (session 3, 2026-11-30)
+Repo: `C:\Users\sa052\עורך טלגרם\wa-editor` (not `sligi-rebuild`). Python 3.12 is `python` (never `python3`), Node 26,
+ffmpeg 9 on PATH. No tesseract (only needed for the caption word-order test).
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt -r requirements-editor.txt anthropic pyarrow psutil pytest
+cd render; npm ci; cd ..
+$env:HF_HUB_DISABLE_XET="1"; .venv\Scripts\python -c "from huggingface_hub import snapshot_download as s; s('ivrit-ai/whisper-large-v3-turbo-ct2'); s('mobiuslabsgmbh/faster-whisper-large-v3-turbo')"
+.venv\Scripts\python -m editor.corpus.fetch he-osim-history-ep137-uboats
+.venv\Scripts\python -m editor.corpus.extract_arrow he-osim-history-ep137-uboats   # -> data/corpus/*.mp3
+```
+Run the bot: fill `.env` (copy `.env.example`), then `powershell -File run_bot.ps1`. Always `-X utf8` (Hebrew in files).
+Tests on Windows: the v1 `app/` tests that import `fcntl` cannot run here (Linux server only; pre-existing).
+Learning loop is live: see PROGRESS.md session 3 and `editor/feedback/store.py`.
 
 ## Environment setup for a fresh container
 ```

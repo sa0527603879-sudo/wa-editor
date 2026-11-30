@@ -1,7 +1,9 @@
 """Minimal Telegram Bot API mock for end-to-end tests of the test bot (no network, no token).
-Usage: python3 -m editor.bot.mock_telegram <port> <media_file> "<caption>" <out_dir>
-Serves one audio message from the owner, then records everything the bot sends into out_dir."""
-import json, sys, time, shutil
+Usage: python -m editor.bot.mock_telegram <port> <media_file> "<caption>" <out_dir>
+Serves one audio message from the owner, then records everything the bot sends into out_dir.
+Learning loop: with MOCK_FEEDBACK="<rating>|<comment>" (e.g. "4|the captions are too small"), after every video the
+mock owner taps that rating button and then sends the comment as a plain message."""
+import json, os, sys, time, shutil, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
@@ -9,8 +11,24 @@ from email.parser import BytesParser
 from email.policy import HTTP
 
 PORT, MEDIA, CAPTION, OUT = int(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
-OUT.mkdir(parents=True, exist_ok=True); LOG = OUT / "sent.jsonl"; served = {"done": False}
+OUT.mkdir(parents=True, exist_ok=True); LOG = OUT / "sent.jsonl"
 OWNER = 8589910216
+FEEDBACK = os.environ.get("MOCK_FEEDBACK", "")
+queue_ = [{"message_id": 1, "from": {"id": OWNER}, "chat": {"id": OWNER}, "caption": CAPTION,
+           "audio": {"file_id": "F1", "file_name": MEDIA.name, "file_size": MEDIA.stat().st_size}}]
+state = {"update_id": 0, "message_id": 100}; lock = threading.Lock()
+
+def enqueue_feedback(params: dict, message_id: int):
+    """Simulate the owner: tap the rating button under the video just sent, then type a comment."""
+    if not FEEDBACK or "reply_markup" not in params:
+        return
+    rating, _, comment = FEEDBACK.partition("|")
+    buttons = json.loads(params["reply_markup"])["inline_keyboard"][0]
+    data = next(b["callback_data"] for b in buttons if b["text"].lstrip("✓") == rating)
+    queue_.append({"_callback": {"id": f"cq{message_id}", "from": {"id": OWNER}, "data": data,
+                                 "message": {"message_id": message_id, "chat": {"id": OWNER}}}})
+    if comment:
+        queue_.append({"message_id": message_id + 1000, "from": {"id": OWNER}, "chat": {"id": OWNER}, "text": comment})
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -40,17 +58,25 @@ class H(BaseHTTPRequestHandler):
         if method == "getMe":
             return self.reply({"ok": True, "result": {"id": 1, "username": "wa_v2_mock_bot"}})
         if method == "getUpdates":
-            if served["done"]:
+            with lock:
+                item = queue_.pop(0) if queue_ else None
+                if item: state["update_id"] += 1
+            if not item:
                 time.sleep(2); return self.reply({"ok": True, "result": []})
-            served["done"] = True
-            msg = {"message_id": 1, "from": {"id": OWNER}, "chat": {"id": OWNER}, "caption": CAPTION,
-                   "audio": {"file_id": "F1", "file_name": MEDIA.name, "file_size": MEDIA.stat().st_size}}
-            return self.reply({"ok": True, "result": [{"update_id": 1, "message": msg}]})
+            upd = {"update_id": state["update_id"]}
+            if "_callback" in item: upd["callback_query"] = item["_callback"]
+            else: upd["message"] = item
+            return self.reply({"ok": True, "result": [upd]})
         if method == "getFile":
             return self.reply({"ok": True, "result": {"file_id": "F1", "file_path": "music/" + MEDIA.name}})
-        if method in ("sendMessage", "sendVideo"):
-            with open(LOG, "a") as f: f.write(json.dumps(dict(t=round(time.time(), 1), method=method, **params), ensure_ascii=False) + "\n")
-            return self.reply({"ok": True, "result": {"message_id": 99}})
+        if method in ("sendMessage", "sendVideo", "answerCallbackQuery", "editMessageReplyMarkup"):
+            with lock:
+                state["message_id"] += 1; mid = state["message_id"]
+            with open(LOG, "a", encoding="utf-8") as f:
+                f.write(json.dumps(dict(t=round(time.time(), 1), method=method, message_id=mid, **params), ensure_ascii=False) + "\n")
+            if method == "sendVideo":
+                with lock: enqueue_feedback(params, mid)
+            return self.reply({"ok": True, "result": True if method != "sendMessage" and method != "sendVideo" else {"message_id": mid}})
         self.reply({"ok": False, "description": "unknown " + method}, 400)
 
 ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

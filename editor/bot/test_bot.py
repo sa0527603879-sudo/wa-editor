@@ -1,12 +1,18 @@
 """Telegram TEST bot for the v2 engine. Separate from the live bot (app/): own token, own data dir, owner only.
 Runs by long polling (no public URL). Every stage is the real system; nothing is edited by hand.
 
-  WA_TEST_BOT_TOKEN=... python3 -m editor.bot.test_bot
-Env: WA_TEST_BOT_TOKEN (required), WA_TEST_BOT_OWNER (Telegram user id, default the owner's), TELEGRAM_API_BASE
-(default https://api.telegram.org; a mock server in tests). No paid APIs are called by this bot."""
+  python -X utf8 -m editor.bot.test_bot        (Windows: run_bot.ps1 does this with the local .venv)
+Env (from the environment or the git-ignored .env): WA_TEST_BOT_TOKEN (required), WA_TEST_BOT_OWNER (Telegram user id,
+default the owner's), TELEGRAM_API_BASE (default https://api.telegram.org; a mock server in tests), ANTHROPIC_API_KEY
+(optional: Claude picks moments + hooks, capped by WA_LLM_CAP_USD per month), WA_LLM_MODEL.
+Learning loop: every reel gets 1-5 rating buttons; after a rating the bot asks for a free comment (a text reply to a
+reel also counts). Feedback is stored by editor.feedback.store and fed into the next jobs (Claude prompt, default style)."""
 import json, os, re, shutil, subprocess, threading, time, traceback, queue, urllib.parse
 from pathlib import Path
+from editor import env as _env
+_env.load()
 import httpx
+from editor.feedback import store as fb
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "bot"
@@ -46,12 +52,14 @@ class Telegram:
         r = self.c.post(f"{self.base}/{method}", data=params); r.raise_for_status(); d = r.json()
         if not d.get("ok"): raise RuntimeError(f"{method}: {d}")
         return d["result"]
-    def send(self, chat, text):
-        return self.call("sendMessage", chat_id=chat, text=text[:4000])
-    def send_video(self, chat, path: Path, caption: str):
+    def send(self, chat, text, reply_markup: dict | None = None):
+        extra = dict(reply_markup=json.dumps(reply_markup)) if reply_markup else {}
+        return self.call("sendMessage", chat_id=chat, text=text[:4000], **extra)
+    def send_video(self, chat, path: Path, caption: str, reply_markup: dict | None = None):
+        data = dict(chat_id=chat, caption=caption[:1000], supports_streaming="true")
+        if reply_markup: data["reply_markup"] = json.dumps(reply_markup)
         with open(path, "rb") as f:
-            r = self.c.post(f"{self.base}/sendVideo", data=dict(chat_id=chat, caption=caption[:1000], supports_streaming="true"),
-                            files={"video": (path.name, f, "video/mp4")}, timeout=600)
+            r = self.c.post(f"{self.base}/sendVideo", data=data, files={"video": (path.name, f, "video/mp4")}, timeout=600)
         r.raise_for_status(); return r.json()
     def download(self, file_id, dest: Path):
         info = self.call("getFile", file_id=file_id)
@@ -61,6 +69,10 @@ class Telegram:
             r.raise_for_status()
             for chunk in r.iter_bytes(1 << 20): f.write(chunk)
         return dest
+
+def rating_keyboard(key: str, chosen: int | None = None) -> dict:
+    """Inline 1-5 buttons under a reel. callback_data 'r|<job>/<reelN>|<n>' stays well under Telegram's 64 bytes."""
+    return {"inline_keyboard": [[{"text": (f"✓{n}" if n == chosen else str(n)), "callback_data": f"r|{key}|{n}"} for n in range(1, 6)]]}
 
 def drive_direct(url: str) -> str:
     m = re.search(r"drive\.google\.com/(?:file/d/|open\?id=)([\w-]+)", url)
@@ -110,7 +122,7 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
     from editor.artdirect import slop
     from editor.podcast.run import master
     log = dict(request=req, stages={}, failures=[], cost_usd=0.0, paid_calls=0, src=src.name, started=time.strftime("%Y-%m-%d %H:%M:%S"))
-    save = lambda: (job_dir / "job.json").write_text(json.dumps(log, ensure_ascii=False, indent=1))
+    save = lambda: (job_dir / "job.json").write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
     met = Metrics(); T0 = time.time()
     def stage(name, fn):
         t = time.time()
@@ -136,8 +148,10 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
             if os.environ.get("ANTHROPIC_API_KEY"):
                 from editor.podcast import moments_llm
                 model = os.environ.get("WA_LLM_MODEL", "claude-sonnet-5-5"); cap = float(os.environ.get("WA_LLM_CAP_USD", "100"))
+                taste = fb.as_prompt(); log["feedback_items_in_prompt"] = taste.count("\n- ") + (1 if taste.startswith("- ") else 0)
                 try:
-                    r = moments_llm.mine(idx, lang, model, cap, n=req["n"], min_s=req["min_s"], max_s=req["max_s"], label="bot-moments")
+                    r = moments_llm.mine(idx, lang, model, cap, n=req["n"], min_s=req["min_s"], max_s=req["max_s"], label="bot-moments",
+                                         feedback=taste, request=req.get("raw", ""))
                     log["cost_usd"] += r["meta"].get("cost_usd") or 0; log["paid_calls"] += 1; log["llm"] = dict(model=model, returned=r["returned"], valid=r["valid"], summary=r["summary"])
                     out = [dict(m, score=m["standalone"] + m["payoff"]) for m in r["moments"]][:req["n"]]
                     if out:
@@ -152,8 +166,11 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
         if not moments:
             tg.send(chat, "לא מצאתי קטעים מתאימים באורך שביקשת. נכשל בשלב בחירת הקטעים."); return
         lst = "\n".join(f"{i + 1}. {time.strftime('%M:%S', time.gmtime(m['s']))}-{time.strftime('%M:%S', time.gmtime(m['e']))}: {m['hook_text'][:80]}" for i, m in enumerate(moments))
-        style = req["style"] or ("editorial-clean" if audio_only else "cinematic")
-        tg.send(chat, (f"על מה הפרק: {summary}\n\n" if summary else "") + f"בחרתי {len(moments)} קטעים (המוח: {brain}):\n{lst}\n\nסגנון: {style}{' (ברירת מחדל)' if not req['style'] else ''}. מתחיל לרנדר.")
+        learned = None if req["style"] else fb.best_style()
+        style = req["style"] or learned or ("editorial-clean" if audio_only else "cinematic")
+        why_style = "" if req["style"] else (" (הכי אהבת אותו עד עכשיו לפי הציונים)" if learned else " (ברירת מחדל)")
+        log["style"] = dict(id=style, source="request" if req["style"] else ("feedback" if learned else "default"))
+        tg.send(chat, (f"על מה הפרק: {summary}\n\n" if summary else "") + f"בחרתי {len(moments)} קטעים (המוח: {brain}):\n{lst}\n\nסגנון: {style}{why_style}. מתחיל לרנדר.")
         pub = job_dir / "public"; pub.mkdir(exist_ok=True)
         if not (pub / src.name).exists(): os.link(src, pub / src.name)
         for k, m in enumerate(moments):
@@ -164,7 +181,7 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
                         return build_audio(idx, m, src.name, lang, style, envelope=envelope(src, m["s"], m["e"]))
                     return build(idx, m, src.name, lang, style, src_path=str(src))
                 tl = stage(f"reel{k + 1}.timeline", make)
-                (d / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False))
+                (d / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False), encoding="utf-8")
                 v = slop.check(tl)
                 def render():
                     r = subprocess.run(["node", "scripts/render.mjs", str(d / "timeline.json"), str(d / "raw.mp4"), str(pub)], cwd=ROOT / "render",
@@ -176,7 +193,11 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
                 if out.stat().st_size > SEND_LIMIT:
                     raise RuntimeError(f"file {out.stat().st_size // 2**20} MB exceeds Telegram's 50 MB bot upload limit")
                 cap = f"ריל {k + 1}/{len(moments)} · {m['e'] - m['s']:.0f} שניות · מקור {time.strftime('%M:%S', time.gmtime(m['s']))}" + (f"\nאזהרות עיצוב: {', '.join(x['rule'] for x in v)}" if v else "")
-                stage(f"reel{k + 1}.send", lambda: tg.send_video(chat, out, cap))
+                key = f"{job_dir.name}/reel{k + 1}"
+                sent = stage(f"reel{k + 1}.send", lambda: tg.send_video(chat, out, cap + "\nאיך יצא? דרג 1-5:", reply_markup=rating_keyboard(key)))
+                fb.register_sent(key, (sent.get("result") or {}).get("message_id"), style=style, hook=m.get("hook_text", "")[:200],
+                                 first=m.get("first_sentence_text", m.get("hook_text", ""))[:200], s=m["s"], e=m["e"], lang=lang,
+                                 brain=brain, why=m.get("why"), src=src.name, request=req.get("raw", "")[:300])
             except Exception as e:
                 tg.send(chat, f"ריל {k + 1} נכשל: {str(e)[:300]}")
         log.update(total_seconds=round(time.time() - T0, 1), resources=met.stop()); save()
@@ -184,7 +205,8 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
         tg.send(chat, "סיכום בדיקה:\n"
                 f"• זמן כולל: {log['total_seconds'] / 60:.1f} דקות\n• ניתוח: {st.get('index', {}).get('seconds', 0) / 60:.1f} דקות\n"
                 f"• רינדור: {', '.join(f'{x / 60:.1f}' for x in rs)} דקות לריל\n• זיכרון שיא: {log['resources']['peak_rss_mb']} MB, מעבד ממוצע {log['resources']['mean_cpu_pct']}%\n"
-                + (f"• עלות Claude: ${log['cost_usd']:.3f} ({log['paid_calls']} קריאות)\n" if log["paid_calls"] else "• עלות: $0 (אין קריאות בתשלום)\n") + f"• תקלות: {len(log['failures'])}")
+                + (f"• עלות Claude: ${log['cost_usd']:.3f} ({log['paid_calls']} קריאות)\n" if log["paid_calls"] else "• עלות: $0 (אין קריאות בתשלום)\n") + f"• תקלות: {len(log['failures'])}\n\n"
+                "דרג כל ריל בכפתורים שמתחתיו. אחרי הדירוג אפשר לכתוב הערה חופשית (מה לשנות). כל זה נשמר ומשפיע על הרילים הבאים.")
     except Exception as e:
         log.update(total_seconds=round(time.time() - T0, 1), resources=met.stop()); save()
         tg.send(chat, f"העבודה נכשלה בשלב {list(log['stages'])[-1] if log['stages'] else 'התחלה'}: {str(e)[:300]}")
@@ -201,51 +223,103 @@ def main():
             try: run_job(tg, chat, job_dir, src, req)
             except Exception: traceback.print_exc()
     threading.Thread(target=worker, daemon=True).start()
-    offset = 0
+    offset = 0; awaiting = {}   # chat -> reel key whose comment we are waiting for (set after a rating tap)
     while True:
         try:
-            ups = tg.call("getUpdates", offset=offset, timeout=50, allowed_updates='["message"]')
+            ups = tg.call("getUpdates", offset=offset, timeout=50, allowed_updates='["message","callback_query"]')
         except Exception as e:
             print("poll error", str(e)[:200], flush=True); time.sleep(5); continue
         for u in ups:
-            offset = u["update_id"] + 1; msg = u.get("message") or {}
-            chat = msg.get("chat", {}).get("id"); user = msg.get("from", {}).get("id")
-            if user != OWNER:
-                continue  # owner only, silently
-            text = msg.get("text") or msg.get("caption") or ""
-            if text.strip() in ("/start", "/help"):
-                tg.send(chat, "בוט בדיקות של המנוע החדש. שלח פודקאסט (שמע או וידאו) עם הוראה חופשית, למשל: 'תוציא 3 רילסים ויראליים'. "
-                              "קבצים עד 20MB עוברים ישירות; לקובץ גדול יותר שלח קישור הורדה (למשל מגוגל דרייב, משותף לכל מי שיש לו קישור)."); continue
-            media = msg.get("audio") or msg.get("voice") or msg.get("video") or msg.get("document")
-            url = re.search(r"https?://\S+", text)
-            job_dir = DATA / "jobs" / time.strftime("%Y%m%d-%H%M%S"); job_dir.mkdir(parents=True, exist_ok=True)
-            if media:
-                size = media.get("file_size", 0)
-                if size > CLOUD_GETFILE_LIMIT:
-                    pending[chat] = text
-                    tg.send(chat, f"הקובץ שוקל {size / 2**20:.0f}MB. טלגרם מאפשרת לבוט להוריד עד 20MB בלבד (במצב בדיקה בלי שרת Bot API מקומי). "
-                                  "אפשרויות: לשלוח קישור הורדה, או לשלוח את השמע דחוס (למשל MP3 ב-32kbps), שעה = כ-14MB."); continue
-                name = media.get("file_name") or ("audio.ogg" if msg.get("voice") else "input.bin")
-                src = job_dir / ("source" + (Path(name).suffix or ".bin"))
-                t = time.time(); tg.download(media["file_id"], src)
-                req = parse_request(text or pending.pop(chat, ""))
-            elif url:
-                src = job_dir / "source.bin"; t = time.time()
-                try:
-                    with httpx.stream("GET", drive_direct(url.group(0)), follow_redirects=True, timeout=600) as r, open(src, "wb") as f:
-                        r.raise_for_status()
-                        for chunk in r.iter_bytes(1 << 20): f.write(chunk)
-                except Exception as e:
-                    host = urllib.parse.urlparse(url.group(0)).hostname
-                    tg.send(chat, f"לא הצלחתי להוריד מהקישור ({str(e)[:160]}). אם השרת {host} לא ברשימת הרשת המותרת, צריך להוסיף אותו."); continue
-                req = parse_request(text.replace(url.group(0), " "))
-            else:
-                pending[chat] = text
-                tg.send(chat, "קיבלתי את ההוראה. עכשיו שלח את הפודקאסט (קובץ או קישור)."); continue
-            (job_dir / "download.json").write_text(json.dumps(dict(seconds=round(time.time() - t, 1), bytes=src.stat().st_size)))
-            notes = ("\n" + "\n".join(req["notes"])) if req["notes"] else ""
-            tg.send(chat, f"התחלתי. הבנתי: {req['n']} רילסים, {req['min_s']}-{req['max_s']} שניות, סגנון: {req['style'] or 'יבחר לפי התוכן'}.{notes}")
-            jobs.put((chat, job_dir, src, req))
+            offset = u["update_id"] + 1
+            try:
+                handle_update(tg, u, jobs, pending, awaiting)
+            except Exception:
+                traceback.print_exc()
+
+def handle_feedback(tg: Telegram, u: dict, awaiting: dict) -> bool:
+    """Rating taps, comments and text replies to a reel. Returns True when the update was feedback (consumed)."""
+    cq = u.get("callback_query")
+    if cq:
+        if cq.get("from", {}).get("id") != OWNER:
+            return True
+        parts = (cq.get("data") or "").split("|")
+        if len(parts) == 3 and parts[0] == "r" and parts[2].isdigit():
+            key, n = parts[1], int(parts[2]); chat = cq["message"]["chat"]["id"]
+            fb.add_rating(key, n); awaiting[chat] = key
+            tg.call("answerCallbackQuery", callback_query_id=cq["id"], text=f"נשמר: {n}/5")
+            try:
+                tg.call("editMessageReplyMarkup", chat_id=chat, message_id=cq["message"]["message_id"], reply_markup=json.dumps(rating_keyboard(key, n)))
+            except Exception:
+                pass  # cosmetic only
+            tg.send(chat, f"קיבלתי {n}/5. מה לשנות או מה אהבת? כתוב הערה חופשית (או 'דלג').")
+        else:
+            tg.call("answerCallbackQuery", callback_query_id=cq["id"])
+        return True
+    msg = u.get("message") or {}
+    chat = msg.get("chat", {}).get("id"); text = (msg.get("text") or "").strip()
+    if msg.get("from", {}).get("id") != OWNER or not text or text.startswith("/") or msg.get("audio") or msg.get("video") or msg.get("voice") or msg.get("document"):
+        return False
+    reply_to = (msg.get("reply_to_message") or {}).get("message_id")
+    key = fb.key_for_message(reply_to) if reply_to else None
+    if key:  # a text reply to a reel: optional leading rating, the rest is a comment
+        m = re.match(r"^\s*([1-5])(?:\s*/\s*5)?\b[\s.,:-]*(.*)$", text, re.S)
+        if m: fb.add_rating(key, int(m.group(1))); text = m.group(2).strip()
+        fb.add_comment(key, text); awaiting.pop(chat, None)
+        tg.send(chat, "נשמר. זה ישפיע על הרילים הבאים."); return True
+    if chat in awaiting and not re.search(r"https?://", text):
+        key = awaiting.pop(chat)
+        if text in ("דלג", "skip", "-"):
+            tg.send(chat, "בסדר, בלי הערה."); return True
+        fb.add_comment(key, text)
+        tg.send(chat, "נשמר. זה ישפיע על הרילים הבאים."); return True
+    return False
+
+def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
+    if handle_feedback(tg, u, awaiting):
+        return
+    msg = u.get("message") or {}
+    chat = msg.get("chat", {}).get("id"); user = msg.get("from", {}).get("id")
+    if user != OWNER:
+        return  # owner only, silently
+    text = msg.get("text") or msg.get("caption") or ""
+    if text.strip() in ("/start", "/help"):
+        tg.send(chat, "בוט בדיקות של המנוע החדש. שלח פודקאסט (שמע או וידאו) עם הוראה חופשית, למשל: 'תוציא 3 רילסים ויראליים'. "
+                      "קבצים עד 20MB עוברים ישירות; לקובץ גדול יותר שלח קישור הורדה (למשל מגוגל דרייב, משותף לכל מי שיש לו קישור).\n"
+                      "אחרי כל ריל: דרג 1-5 בכפתורים וכתוב הערה. /feedback מראה מה למדתי עד עכשיו."); return
+    if text.strip() == "/feedback":
+        tg.send(chat, fb.summary()); return
+    media = msg.get("audio") or msg.get("voice") or msg.get("video") or msg.get("document")
+    url = re.search(r"https?://\S+", text)
+    job_dir = DATA / "jobs" / time.strftime("%Y%m%d-%H%M%S")
+    if media or url:
+        job_dir.mkdir(parents=True, exist_ok=True)
+    if media:
+        size = media.get("file_size", 0)
+        if size > CLOUD_GETFILE_LIMIT:
+            pending[chat] = text
+            tg.send(chat, f"הקובץ שוקל {size / 2**20:.0f}MB. טלגרם מאפשרת לבוט להוריד עד 20MB בלבד (במצב בדיקה בלי שרת Bot API מקומי). "
+                          "אפשרויות: לשלוח קישור הורדה, או לשלוח את השמע דחוס (למשל MP3 ב-32kbps), שעה = כ-14MB."); return
+        name = media.get("file_name") or ("audio.ogg" if msg.get("voice") else "input.bin")
+        src = job_dir / ("source" + (Path(name).suffix or ".bin"))
+        t = time.time(); tg.download(media["file_id"], src)
+        req = parse_request(text or pending.pop(chat, ""))
+    elif url:
+        src = job_dir / "source.bin"; t = time.time()
+        try:
+            with httpx.stream("GET", drive_direct(url.group(0)), follow_redirects=True, timeout=600) as r, open(src, "wb") as f:
+                r.raise_for_status()
+                for chunk in r.iter_bytes(1 << 20): f.write(chunk)
+        except Exception as e:
+            host = urllib.parse.urlparse(url.group(0)).hostname
+            tg.send(chat, f"לא הצלחתי להוריד מהקישור מ-{host} ({str(e)[:160]}). בדוק שהקישור פתוח לכל מי שיש לו קישור."); return
+        req = parse_request(text.replace(url.group(0), " "))
+    else:
+        pending[chat] = text
+        tg.send(chat, "קיבלתי את ההוראה. עכשיו שלח את הפודקאסט (קובץ או קישור)."); return
+    (job_dir / "download.json").write_text(json.dumps(dict(seconds=round(time.time() - t, 1), bytes=src.stat().st_size)), encoding="utf-8")
+    notes = ("\n" + "\n".join(req["notes"])) if req["notes"] else ""
+    tg.send(chat, f"התחלתי. הבנתי: {'ריל אחד' if req['n'] == 1 else str(req['n']) + ' רילסים'},{req['min_s']}-{req['max_s']} שניות, סגנון: {req['style'] or 'יבחר לפי התוכן'}.{notes}")
+    jobs.put((chat, job_dir, src, req))
 
 if __name__ == "__main__":
     main()

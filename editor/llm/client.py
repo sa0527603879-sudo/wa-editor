@@ -1,13 +1,35 @@
 """Claude calls with a hard dollar cap. Every call: reserve worst case -> call -> settle with real usage -> log.
-The cap is cumulative across runs (data/llm/ledger.json). Raises BudgetExceeded BEFORE a call that could cross it.
-Key comes from ANTHROPIC_API_KEY in the environment only."""
-import fcntl, json, os, time
+The cap is per calendar month (data/llm/ledger-YYYY-MM.json; the owner's budget frame is monthly).
+Raises BudgetExceeded BEFORE a call that could cross it. Key comes from ANTHROPIC_API_KEY in the environment only.
+Works on Linux and Windows (file lock via fcntl or msvcrt)."""
+import contextlib, json, os, time
 from pathlib import Path
 import anthropic
 
 ROOT = Path(__file__).resolve().parents[2]
-LEDGER = ROOT / "data" / "llm" / "ledger.json"
-LOG = ROOT / "data" / "llm" / "calls.jsonl"
+LLM_DIR = ROOT / "data" / "llm"
+LEDGER = LLM_DIR / f"ledger-{time.strftime('%Y-%m')}.json"   # monthly; computed at import (bot restarts are frequent)
+LOG = LLM_DIR / "calls.jsonl"
+
+@contextlib.contextmanager
+def _file_lock(path: Path):
+    with open(path, "a+") as lf:
+        if os.name == "nt":
+            import msvcrt
+            lf.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(lf.fileno(), msvcrt.LK_LOCK, 1); break
+                except OSError:
+                    time.sleep(0.1)
+            try:
+                yield
+            finally:
+                lf.seek(0); msvcrt.locking(lf.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lf, fcntl.LOCK_EX)
+            yield
 # USD per 1M tokens (input, output). Source: Anthropic price list cached 2026-11-03 (claude-api skill).
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}
 
@@ -20,8 +42,7 @@ def cost(model: str, tin: int, tout: int) -> float:
 
 def _locked(fn):
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
-    with open(LEDGER.with_suffix(".lock"), "w") as lf:
-        fcntl.flock(lf, fcntl.LOCK_EX)
+    with _file_lock(LEDGER.with_suffix(".lock")):
         d = json.loads(LEDGER.read_text()) if LEDGER.exists() else {"spent_usd": 0.0, "reserved_usd": 0.0, "calls": 0}
         out = fn(d); LEDGER.write_text(json.dumps(d)); return out
 
@@ -59,5 +80,5 @@ def call(label: str, model: str, system: str, user_content, schema, cap_usd: flo
         total = _locked(settle)
         entry.update(in_tokens=usage.input_tokens if usage else None, out_tokens=usage.output_tokens if usage else None,
                      cost_usd=round(actual, 6), total_usd=total, seconds=round(time.time() - t0, 1), billed_as="actual" if usage else "worst-case (no usage returned)")
-        with open(LOG, "a") as f:
+        with open(LOG, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry) + "\n")
