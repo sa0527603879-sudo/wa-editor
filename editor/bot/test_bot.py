@@ -70,6 +70,25 @@ class Telegram:
             for chunk in r.iter_bytes(1 << 20): f.write(chunk)
         return dest
 
+PLAN_TIMEOUT_S = int(os.environ.get("WA_PLAN_TIMEOUT_S", "1800"))
+MAX_PLAN_ROUNDS = 4
+APPROVALS: dict[str, "queue.Queue"] = {}   # job name -> decisions from the owner (filled by the main polling thread)
+
+def plan_keyboard(job: str) -> dict:
+    return {"inline_keyboard": [[{"text": "✅ מאשר, תרנדר", "callback_data": f"p|{job}|ok"},
+                                 {"text": "✏️ לשנות", "callback_data": f"p|{job}|edit"}]]}
+
+def ask_plan(tg, chat: int, job: str, plan: str) -> tuple[str, str | None]:
+    """Send the plan and block this worker until the owner approves, asks for a change, or the timeout passes."""
+    q = APPROVALS.setdefault(job, queue.Queue())
+    tg.send(chat, plan + "\n\nלאשר, או לשנות משהו?", reply_markup=plan_keyboard(job))
+    try:
+        return q.get(timeout=PLAN_TIMEOUT_S)
+    except queue.Empty:
+        return "timeout", None
+    finally:
+        APPROVALS.pop(job, None)
+
 def rating_keyboard(key: str, chosen: int | None = None) -> dict:
     """Inline 1-5 buttons under a reel. callback_data 'r|<job>/<reelN>|<n>' stays well under Telegram's 64 bytes."""
     return {"inline_keyboard": [[{"text": (f"✓{n}" if n == chosen else str(n)), "callback_data": f"r|{key}|{n}"} for n in range(1, 6)]]}
@@ -107,9 +126,10 @@ def envelope(path, s, e, fps=10):
     env = np.clip(rms / (np.percentile(rms, 95) + 1e-9), 0, 1)
     return np.convolve(env, np.ones(3) / 3, mode="same").round(3).tolist()
 
+_LID = {}
 def detect_language(path) -> tuple[str, float]:
     from faster_whisper import WhisperModel, decode_audio
-    m = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
+    m = _LID.get("m") or _LID.setdefault("m", WhisperModel("large-v3-turbo", device="cpu", compute_type="int8"))  # load once per bot run
     audio = decode_audio(str(path), sampling_rate=16000)
     mid = len(audio) // 2; clip = audio[max(0, mid - 16000 * 15): mid + 16000 * 15]
     lang, p, _ = m.detect_language(clip)
@@ -147,11 +167,14 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
             nonlocal brain, summary
             if os.environ.get("ANTHROPIC_API_KEY"):
                 from editor.podcast import moments_llm
+                from editor.feedback import rules
+                from editor.bot.understand import request_for_prompt
                 model = os.environ.get("WA_LLM_MODEL", "claude-sonnet-5-5"); cap = float(os.environ.get("WA_LLM_CAP_USD", "100"))
-                taste = fb.as_prompt(); log["feedback_items_in_prompt"] = taste.count("\n- ") + (1 if taste.startswith("- ") else 0)
+                taste = "\n\n".join(x for x in (rules.as_prompt(), fb.as_prompt()) if x)
+                log["feedback_in_prompt"] = dict(rules=len(rules.load()["rules"]), reels=fb.as_prompt().count("\n- "))
                 try:
                     r = moments_llm.mine(idx, lang, model, cap, n=req["n"], min_s=req["min_s"], max_s=req["max_s"], label="bot-moments",
-                                         feedback=taste, request=req.get("raw", ""))
+                                         feedback=taste, request=request_for_prompt(req))
                     log["cost_usd"] += r["meta"].get("cost_usd") or 0; log["paid_calls"] += 1; log["llm"] = dict(model=model, returned=r["returned"], valid=r["valid"], summary=r["summary"])
                     out = [dict(m, score=m["standalone"] + m["payoff"]) for m in r["moments"]][:req["n"]]
                     if out:
@@ -161,16 +184,33 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
                     log["failures"].append(dict(stage="moments.llm", error=f"{type(e).__name__}: {e}"[:400]))
                 brain = "כללים (Claude נכשל, ראה דוח)"
             return mine(idx, lang, n=req["n"], min_s=req["min_s"], max_s=req["max_s"])
-        moments = stage("moments", pick)
-        log["moments"] = [dict(s=m["s"], e=m["e"], score=m["score"], first=m["hook_text"][:120], why=m.get("why")) for m in moments]; save()
-        if not moments:
-            tg.send(chat, "לא מצאתי קטעים מתאימים באורך שביקשת. נכשל בשלב בחירת הקטעים."); return
-        lst = "\n".join(f"{i + 1}. {time.strftime('%M:%S', time.gmtime(m['s']))}-{time.strftime('%M:%S', time.gmtime(m['e']))}: {m['hook_text'][:80]}" for i, m in enumerate(moments))
-        learned = None if req["style"] else fb.best_style()
-        style = req["style"] or learned or ("editorial-clean" if audio_only else "cinematic")
-        why_style = "" if req["style"] else (" (הכי אהבת אותו עד עכשיו לפי הציונים)" if learned else " (ברירת מחדל)")
-        log["style"] = dict(id=style, source="request" if req["style"] else ("feedback" if learned else "default"))
-        tg.send(chat, (f"על מה הפרק: {summary}\n\n" if summary else "") + f"בחרתי {len(moments)} קטעים (המוח: {brain}):\n{lst}\n\nסגנון: {style}{why_style}. מתחיל לרנדר.")
+        smart = bool(os.environ.get("ANTHROPIC_API_KEY"))
+        for rnd in range(MAX_PLAN_ROUNDS if smart else 1):
+            moments = stage("moments" if rnd == 0 else f"moments.round{rnd + 1}", pick)
+            log["moments"] = [dict(s=m["s"], e=m["e"], score=m["score"], first=m["hook_text"][:120], why=m.get("why")) for m in moments]; save()
+            if not moments:
+                tg.send(chat, "לא מצאתי קטעים מתאימים באורך שביקשת. נכשל בשלב בחירת הקטעים."); return
+            lst = "\n".join(f"{i + 1}. {time.strftime('%M:%S', time.gmtime(m['s']))}-{time.strftime('%M:%S', time.gmtime(m['e']))} "
+                            f"({m['e'] - m['s']:.0f} שנ'): «{m['hook_text'][:80]}»" + (f"\n   למה: {m['why']}" if m.get("why") else "")
+                            for i, m in enumerate(moments))
+            learned = None if req["style"] else fb.best_style()
+            style = req["style"] or learned or ("editorial-clean" if audio_only else "cinematic")
+            why_style = "" if req["style"] else (" (הכי אהבת אותו עד עכשיו לפי הציונים)" if learned else " (ברירת מחדל)")
+            log["style"] = dict(id=style, source="request" if req["style"] else ("feedback" if learned else "default"))
+            plan = (f"על מה הפרק: {summary}\n\n" if summary else "") + f"התוכנית ({brain}):\n{lst}\n\nסגנון: {style}{why_style}."
+            if not smart:
+                tg.send(chat, plan + " מתחיל לרנדר."); break
+            decision, change = ask_plan(tg, chat, job_dir.name, plan)
+            log.setdefault("plan_rounds", []).append(dict(decision=decision, change=change)); save()
+            if decision == "ok":
+                tg.send(chat, "מעולה, מתחיל לרנדר."); break
+            if decision == "timeout":
+                tg.send(chat, f"לא קיבלתי תשובה {PLAN_TIMEOUT_S // 60} דקות, אז ממשיך עם התוכנית הזאת."); break
+            if rnd == MAX_PLAN_ROUNDS - 1:
+                tg.send(chat, "זה היה הסבב האחרון לשינויים בעבודה הזאת. מרנדר את התוכנית האחרונה."); break
+            from editor.bot.understand import understand
+            u = understand(change); req = dict(req, change=change, style=u.get("style") or req["style"])
+            tg.send(chat, "מעדכן את התוכנית לפי מה שביקשת…")
         pub = job_dir / "public"; pub.mkdir(exist_ok=True)
         if not (pub / src.name).exists(): os.link(src, pub / src.name)
         for k, m in enumerate(moments):
@@ -242,7 +282,24 @@ def handle_feedback(tg: Telegram, u: dict, awaiting: dict) -> bool:
     if cq:
         if cq.get("from", {}).get("id") != OWNER:
             return True
-        parts = (cq.get("data") or "").split("|")
+        parts = (cq.get("data") or "").split("|"); chat = cq["message"]["chat"]["id"]
+        if len(parts) == 3 and parts[0] == "p":   # plan approval buttons
+            job, what = parts[1], parts[2]
+            if job not in APPROVALS:
+                tg.call("answerCallbackQuery", callback_query_id=cq["id"], text="התוכנית הזאת כבר לא פעילה"); return True
+            tg.call("answerCallbackQuery", callback_query_id=cq["id"])
+            if what == "ok":
+                PLAN_EDIT.pop(chat, None); APPROVALS[job].put(("ok", None))
+            else:
+                PLAN_EDIT[chat] = job; tg.send(chat, "מה לשנות? כתוב במילים שלך (למשל: 'בלי הקטע השני, תחפש משהו מצחיק יותר').")
+            return True
+        if len(parts) == 2 and parts[0] == "x" and parts[1].isdigit():   # delete a learned rule
+            from editor.feedback import rules
+            gone = rules.delete(int(parts[1]))
+            tg.call("answerCallbackQuery", callback_query_id=cq["id"], text="נמחק" if gone else "לא נמצא")
+            if gone:
+                tg.send(chat, f"מחקתי את הכלל: {gone}\n\n" + rules.summary_he(), reply_markup=rules_keyboard())
+            return True
         if len(parts) == 3 and parts[0] == "r" and parts[2].isdigit():
             key, n = parts[1], int(parts[2]); chat = cq["message"]["chat"]["id"]
             fb.add_rating(key, n); awaiting[chat] = key
@@ -265,14 +322,44 @@ def handle_feedback(tg: Telegram, u: dict, awaiting: dict) -> bool:
         m = re.match(r"^\s*([1-5])(?:\s*/\s*5)?\b[\s.,:-]*(.*)$", text, re.S)
         if m: fb.add_rating(key, int(m.group(1))); text = m.group(2).strip()
         fb.add_comment(key, text); awaiting.pop(chat, None)
-        tg.send(chat, "נשמר. זה ישפיע על הרילים הבאים."); return True
+        tg.send(chat, "נשמר. זה ישפיע על הרילים הבאים."); learn_async(tg, chat); return True
+    if chat in PLAN_EDIT and not re.search(r"https?://", text):   # the owner's change request for a pending plan
+        job = PLAN_EDIT.pop(chat)
+        if job in APPROVALS:
+            APPROVALS[job].put(("edit", text)); return True
     if chat in awaiting and not re.search(r"https?://", text):
         key = awaiting.pop(chat)
         if text in ("דלג", "skip", "-"):
             tg.send(chat, "בסדר, בלי הערה."); return True
         fb.add_comment(key, text)
-        tg.send(chat, "נשמר. זה ישפיע על הרילים הבאים."); return True
+        tg.send(chat, "נשמר. זה ישפיע על הרילים הבאים."); learn_async(tg, chat); return True
     return False
+
+PLAN_EDIT: dict[int, str] = {}   # chat -> job whose plan the owner is about to change (after tapping "לשנות")
+
+def rules_keyboard() -> dict | None:
+    from editor.feedback import rules
+    n = len(rules.load()["rules"])
+    if not n:
+        return None
+    btn = [{"text": f"🗑 {i}", "callback_data": f"x|{i}"} for i in range(1, n + 1)]
+    return {"inline_keyboard": [btn[i:i + 6] for i in range(0, n, 6)]}
+
+def learn_async(tg: Telegram, chat: int):
+    """After a new comment: let Claude rewrite the standing rules in the background (never blocks the bot)."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return
+    def run():
+        from editor.feedback import rules
+        try:
+            before = [r["rule_he"] for r in rules.load()["rules"]]
+            after = [r["rule_he"] for r in rules.distill()["rules"]]
+            new = [r for r in after if r not in before]
+            if new:
+                tg.send(chat, "למדתי מההערה שלך:\n" + "\n".join(f"• {r}" for r in new[:3]) + "\n\nכל הכללים: /feedback")
+        except Exception:
+            traceback.print_exc()
+    threading.Thread(target=run, daemon=True).start()
 
 def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
     if handle_feedback(tg, u, awaiting):
@@ -285,9 +372,12 @@ def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
     if text.strip() in ("/start", "/help"):
         tg.send(chat, "בוט בדיקות של המנוע החדש. שלח פודקאסט (שמע או וידאו) עם הוראה חופשית, למשל: 'תוציא 3 רילסים ויראליים'. "
                       "קבצים עד 20MB עוברים ישירות; לקובץ גדול יותר שלח קישור הורדה (למשל מגוגל דרייב, משותף לכל מי שיש לו קישור).\n"
-                      "אחרי כל ריל: דרג 1-5 בכפתורים וכתוב הערה. /feedback מראה מה למדתי עד עכשיו."); return
+                      "לפני הרינדור אשלח לך תוכנית עם כפתורים: לאשר או לשנות.\n"
+                      "אחרי כל ריל: דרג 1-5 בכפתורים וכתוב הערה. /feedback מראה מה למדתי עד עכשיו. אפשר גם סתם לשאול אותי שאלה."); return
     if text.strip() == "/feedback":
-        tg.send(chat, fb.summary()); return
+        from editor.feedback import rules
+        kb = rules_keyboard()
+        tg.send(chat, fb.summary() + "\n\n" + rules.summary_he() + ("\n\nכלל שלא מתאים לך? לחץ על המספר שלו כדי למחוק." if kb else ""), reply_markup=kb); return
     media = msg.get("audio") or msg.get("voice") or msg.get("video") or msg.get("document")
     url = re.search(r"https?://\S+", text)
     job_dir = DATA / "jobs" / time.strftime("%Y%m%d-%H%M%S")
@@ -296,13 +386,13 @@ def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
     if media:
         size = media.get("file_size", 0)
         if size > CLOUD_GETFILE_LIMIT:
-            pending[chat] = text
+            if text.strip(): pending[chat] = understand(text)
             tg.send(chat, f"הקובץ שוקל {size / 2**20:.0f}MB. טלגרם מאפשרת לבוט להוריד עד 20MB בלבד (במצב בדיקה בלי שרת Bot API מקומי). "
                           "אפשרויות: לשלוח קישור הורדה, או לשלוח את השמע דחוס (למשל MP3 ב-32kbps), שעה = כ-14MB."); return
         name = media.get("file_name") or ("audio.ogg" if msg.get("voice") else "input.bin")
         src = job_dir / ("source" + (Path(name).suffix or ".bin"))
         t = time.time(); tg.download(media["file_id"], src)
-        req = parse_request(text or pending.pop(chat, ""))
+        req = understand(text) if text.strip() else (pending.pop(chat, None) or understand(""))
     elif url:
         src = job_dir / "source.bin"; t = time.time()
         try:
@@ -312,14 +402,24 @@ def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
         except Exception as e:
             host = urllib.parse.urlparse(url.group(0)).hostname
             tg.send(chat, f"לא הצלחתי להוריד מהקישור מ-{host} ({str(e)[:160]}). בדוק שהקישור פתוח לכל מי שיש לו קישור."); return
-        req = parse_request(text.replace(url.group(0), " "))
+        rest = text.replace(url.group(0), " ").strip()
+        req = understand(rest) if rest else (pending.pop(chat, None) or understand(""))
     else:
-        pending[chat] = text
-        tg.send(chat, "קיבלתי את ההוראה. עכשיו שלח את הפודקאסט (קובץ או קישור)."); return
+        u = understand(text)
+        if u.get("intent") == "question" and u.get("reply_he"):
+            tg.send(chat, u["reply_he"]); return
+        pending[chat] = u
+        tg.send(chat, (u.get("reply_he") or "קיבלתי את ההוראה.") + "\nעכשיו שלח את הפודקאסט (קובץ או קישור)."); return
     (job_dir / "download.json").write_text(json.dumps(dict(seconds=round(time.time() - t, 1), bytes=src.stat().st_size)), encoding="utf-8")
     notes = ("\n" + "\n".join(req["notes"])) if req["notes"] else ""
-    tg.send(chat, f"התחלתי. הבנתי: {'ריל אחד' if req['n'] == 1 else str(req['n']) + ' רילסים'},{req['min_s']}-{req['max_s']} שניות, סגנון: {req['style'] or 'יבחר לפי התוכן'}.{notes}")
+    wish = "".join(f"\n{label}: {req[k]}" for k, label in (("focus", "מחפש"), ("avoid", "בלי")) if req.get(k))
+    tg.send(chat, f"התחלתי. הבנתי: {'ריל אחד' if req['n'] == 1 else str(req['n']) + ' רילסים'}, {req['min_s']}-{req['max_s']} שניות, "
+                  f"סגנון: {req['style'] or 'יבחר לפי התוכן'}.{wish}{notes}")
     jobs.put((chat, job_dir, src, req))
+
+def understand(text: str) -> dict:
+    from editor.bot.understand import understand as _u
+    return _u(text)
 
 if __name__ == "__main__":
     main()

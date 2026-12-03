@@ -46,6 +46,13 @@ def _locked(fn):
         d = json.loads(LEDGER.read_text()) if LEDGER.exists() else {"spent_usd": 0.0, "reserved_usd": 0.0, "calls": 0}
         out = fn(d); LEDGER.write_text(json.dumps(d)); return out
 
+STALE_S = 15 * 60   # a reservation older than this belongs to a process that died mid-call (never settled)
+
+def _expire(d):
+    """Drop stale reservations and recompute reserved_usd (also migrates ledgers written before per-call ids)."""
+    now = time.time(); d["open"] = {k: v for k, v in d.get("open", {}).items() if now - v[1] < STALE_S}
+    d["reserved_usd"] = round(sum(v[0] for v in d["open"].values()), 6)
+
 def spent() -> float:
     return json.loads(LEDGER.read_text())["spent_usd"] if LEDGER.exists() else 0.0
 
@@ -54,11 +61,12 @@ def call(label: str, model: str, system: str, user_content, schema, cap_usd: flo
     client = anthropic.Anthropic()
     msgs = [{"role": "user", "content": user_content}]
     tin = client.messages.count_tokens(model=model, system=system, messages=msgs).input_tokens  # free endpoint
-    worst = cost(model, tin, max_tokens)
+    worst = cost(model, tin, max_tokens); rid = f"{os.getpid()}-{time.time_ns()}"
     def reserve(d):
+        _expire(d)
         if d["spent_usd"] + d["reserved_usd"] + worst > cap_usd:
             raise BudgetExceeded(f"cap ${cap_usd:.2f}: spent ${d['spent_usd']:.4f} + worst-case ${worst:.4f}")
-        d["reserved_usd"] += worst
+        d.setdefault("open", {})[rid] = [worst, time.time()]; d["reserved_usd"] = sum(v[0] for v in d["open"].values())
     _locked(reserve)
     t0 = time.time(); usage = None; entry = {"label": label, "model": model, "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     try:
@@ -75,7 +83,8 @@ def call(label: str, model: str, system: str, user_content, schema, cap_usd: flo
     finally:
         actual = cost(model, usage.input_tokens + (usage.cache_creation_input_tokens or 0) + (usage.cache_read_input_tokens or 0), usage.output_tokens) if usage else worst
         def settle(d):
-            d["reserved_usd"] = max(0.0, d["reserved_usd"] - worst); d["spent_usd"] = round(d["spent_usd"] + actual, 6); d["calls"] += 1
+            d.setdefault("open", {}).pop(rid, None); _expire(d)
+            d["spent_usd"] = round(d["spent_usd"] + actual, 6); d["calls"] += 1
             return d["spent_usd"]
         total = _locked(settle)
         entry.update(in_tokens=usage.input_tokens if usage else None, out_tokens=usage.output_tokens if usage else None,

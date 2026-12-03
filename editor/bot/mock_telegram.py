@@ -18,6 +18,22 @@ queue_ = [{"message_id": 1, "from": {"id": OWNER}, "chat": {"id": OWNER}, "capti
            "audio": {"file_id": "F1", "file_name": MEDIA.name, "file_size": MEDIA.stat().st_size}}]
 state = {"update_id": 0, "message_id": 100}; lock = threading.Lock()
 
+PLAN = os.environ.get("MOCK_PLAN", "ok")   # "ok", or "edit|<change request>" (asks for one change, then approves)
+plan_state = {"edited": False}
+
+def enqueue_plan(params: dict, message_id: int):
+    """Simulate the owner answering a plan message (inline buttons with callback_data 'p|<job>|ok/edit')."""
+    if "reply_markup" not in params or '"p|' not in params["reply_markup"]:
+        return
+    buttons = json.loads(params["reply_markup"])["inline_keyboard"][0]
+    want_edit = PLAN.startswith("edit|") and not plan_state["edited"]
+    data = next(b["callback_data"] for b in buttons if b["callback_data"].endswith("|edit" if want_edit else "|ok"))
+    queue_.append({"_callback": {"id": f"pq{message_id}", "from": {"id": OWNER}, "data": data,
+                                 "message": {"message_id": message_id, "chat": {"id": OWNER}}}})
+    if want_edit:
+        plan_state["edited"] = True
+        queue_.append({"message_id": message_id + 2000, "from": {"id": OWNER}, "chat": {"id": OWNER}, "text": PLAN.split("|", 1)[1]})
+
 def enqueue_feedback(params: dict, message_id: int):
     """Simulate the owner: tap the rating button under the video just sent, then type a comment."""
     if not FEEDBACK or "reply_markup" not in params:
@@ -76,6 +92,8 @@ class H(BaseHTTPRequestHandler):
                 f.write(json.dumps(dict(t=round(time.time(), 1), method=method, message_id=mid, **params), ensure_ascii=False) + "\n")
             if method == "sendVideo":
                 with lock: enqueue_feedback(params, mid)
+            if method == "sendMessage":
+                with lock: enqueue_plan(params, mid)
             return self.reply({"ok": True, "result": True if method != "sendMessage" and method != "sendVideo" else {"message_id": mid}})
         self.reply({"ok": False, "description": "unknown " + method}, 400)
 

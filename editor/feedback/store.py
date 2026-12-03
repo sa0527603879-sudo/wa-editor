@@ -7,11 +7,11 @@ the system three ways:
   - best_style(): the default design language when the request names none (highest mean rating, enough votes);
   - summary(): plain Hebrew stats for the /feedback command.
 Plain JSONL, append-only, so nothing is ever lost and the files can be read by hand."""
-import json, time
+import json, os, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DIR = ROOT / "data" / "feedback"
+DIR = Path(os.environ.get("WA_FEEDBACK_DIR") or ROOT / "data" / "feedback")   # mock runs use their own dir
 SENT = DIR / "sent.jsonl"
 EVENTS = DIR / "feedback.jsonl"
 

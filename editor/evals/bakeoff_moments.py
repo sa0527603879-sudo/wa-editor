@@ -63,4 +63,6 @@ def main(index_path, lang, out_path, cap):
     print(json.dumps(table, indent=1)); print("spent total $", client.spent())
 
 if __name__ == "__main__":
+    from editor import env
+    env.load()   # ANTHROPIC_API_KEY from the git-ignored .env on the owner's computer
     main(*sys.argv[1:5])

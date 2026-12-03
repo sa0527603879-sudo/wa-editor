@@ -3,6 +3,16 @@
 Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `docs/v2/PLAN.md` → `docs/v2/ART_DIRECTION.md`
 → `docs/v2/OPEN_SOURCE.md`. Answer the owner (Shlomo) in Hebrew. No keys or secrets in the repo, ever.
 
+## LATEST (2026-11-30 evening, session 3b) - read PROGRESS.md "session 3b" first
+- Goal now: multi-cam TV-production editor in Telegram. Agreed 5-stage plan: 1 brain (DONE: understand.py, plan
+  approval, rules.py, bake-off round 1), 2 real in-reel editing, 3 long-form via ffmpeg, 4 multi-cam (sync by audio,
+  diarization, angle choice by director rules), 5 move to Contabo (owner keeps the VPS; ask before any server change).
+- Keys are in the owner's local `.env` (WA_TEST_BOT_TOKEN for @sligi_editor_test_bot, ANTHROPIC_API_KEY). Promo credit
+  expires 2026-12-14. The bot runs on the owner's laptop via `run_bot.ps1` (Intel Core 5 120U, 16 GB, no GPU).
+- Reusable assets found on the owner's PC (see chat research): rea-video (speakers/stems/faces/shots), ad-video-studio
+  and motion-studio QA scripts, Mixkit SFX 6.6 GB + Video FX 6.1 GB on the Desktop, 201 Hebrew fonts in
+  C:\Users\sa052\hebrew-fonts, SOUND-RULES.md in the X-ray workspace.
+
 ## FIRST: owner decisions of 2026-11-30 (read before anything else)
 - The owner works ONLY with Claude now. Instinct (WhatsApp agent with server access) is out of the loop.
 - Development moves to the owner's own computer ("שלומיס", folder `sligi-rebuild`) via Claude Code desktop.

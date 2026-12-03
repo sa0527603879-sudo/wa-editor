@@ -2,6 +2,41 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-11-30 · session 3b (stage 1 "the brain": first real Claude runs)
+
+Owner direction: the bot is "dumb"; long-term goal is a multi-cam TV-production editor in Telegram (research summary
+and 5-stage plan agreed in chat: 1 brain, 2 real in-reel editing, 3 long-form, 4 multi-cam, 5 move to Contabo).
+Owner answers: footage = podcasts/interviews + events/weddings + social content; compute = keep the Contabo VPS
+(4 vCPU / 8 GB, no GPU; owner decided to keep it, never cancelled); he will shoot multi-cam test footage himself.
+Claude promo credit: $97.97 left, expires 2026-12-14 (checked in the console).
+
+Done (code)
+- `editor/bot/understand.py`: free-text Hebrew messages -> structured request (n, style, length, focus, avoid) or a
+  question answered in Hebrew (Haiku 5.5, ~$0.0002 per message; regex fallback without key or on error).
+- Plan approval: before rendering, the bot sends the plan (moments, why, hook, style) with buttons approve / change;
+  a change request re-runs Claude with the owner's words (max 4 rounds; 30 min without answer -> proceeds).
+- `editor/feedback/rules.py`: after each comment Claude (Sonnet) rewrites up to 12 standing rules from all feedback;
+  rules go into every moments prompt; `/feedback` lists them with delete buttons; deleted rules are never re-learned.
+- LLM ledger: per-call reservations with 15-min expiry (a reservation leaked when a call died mid-way).
+- `editor/env.py` never loads the real .env under pytest (a test had made one real $0.0002 call before this fix).
+- Language-ID model cached per bot run (was reloaded every job, ~57 s). Mock Telegram: `MOCK_PLAN="ok"|"edit|<text>"`,
+  `WA_FEEDBACK_DIR` keeps mock feedback out of the owner's real profile.
+- Tests: `tests/test_stage1_brain.py` (understand, plan flow, rules, ledger expiry).
+
+Verified
+- Mock end-to-end with real Claude (3 min Hebrew audio): understood "מספרים מפתיעים" as focus; plan -> change request
+  -> new plan -> approve -> render -> rating 3 + comment -> 2 rules learned. 8.9 min total, $0.024, 0 failures.
+- Bake-off round 1 (15 min of osim-history EP137, 6 clips per miner, blind Opus judge, /20):
+  heuristic 10.8 (1 publishable) · Haiku 14.7 (3, $0.002) · Sonnet 14.2 (2, $0.041) · Opus 14.5 (2, $0.073);
+  judge $0.065. Every Claude model beats the rules clearly; between models the gap is within noise on one episode.
+  Heuristic failures: openings like "the second reason…", "the reason for this is…", garbled fragments.
+  Output: `data/e2e/bakeoff_round1.json` (not in git). Spend today: $0.22.
+
+Next
+1. Bake-off round 2 on a different genre (geekonomy-656) before changing the default model (now Sonnet 5.5).
+2. Stage 2: real in-reel editing (tighten pauses/fillers, punch-ins, music bed + ducking, SFX by SOUND-RULES,
+   caption rules applied as builder knobs, automatic QA gates from ad-video-studio/motion-studio).
+
 ## 2026-11-30 · session 3 (owner's Windows computer, learning loop)
 
 Context: development moved to the owner's own Windows 11 computer (Claude Code desktop, repo cloned to
