@@ -45,7 +45,7 @@ def render(src: str, start: float, dur: float, keys, out: str, size=None, fps: f
     n_src = int(round(dur * fps))
     pos = plan(n_src, keys, fps)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
-                            "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", out],
+                            "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", "-g", "15", "-bf", "0", out],
                             stdin=subprocess.PIPE)
     it = frames(src, W, H, fps, start, dur + 0.2)
     buf: deque = deque(); base = 0  # buf[0] is source frame `base`

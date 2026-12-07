@@ -7,7 +7,7 @@ so the renderer can never fall back to tofu boxes.
 
 Classes: Display_Poster, Luxury_Serif, Bold_Modern, Handwritten_Accent.
 
-usage: python scripts/assets/fonts_master.py <hebrew-fonts dir> <out FONTS_MASTER> [--personal <dir>]
+usage: python scripts/assets/fonts_master.py <hebrew-fonts dir> <out FONTS_MASTER> [--personal <dir>]...  (repeatable)
 """
 import hashlib, json, shutil, sys
 from pathlib import Path
@@ -90,9 +90,64 @@ def pick_files(rec, root):
     return [(root / rec["dir"] / x["file"], x) for x in out]
 
 
+NOVELTY = ("keyboard", "initials", "icons", "braille", "dingbat", "caladings")
+SKIP_PERSONAL = ("braille", "icons", "caladings", "mono", "stam ", "rashi", "keter", "/community/", "cascadia", "cousine", "italic", "-color.")
+SERIF_HINTS = ("frank", "david", "serif", "bona", "bellefair", "cardo", "tinos", "libertinus", "drugulin", "hadasim", "shofar", "hadar")
+HAND_HINTS = ("amatic", "gveret", "dana yad", "playpen", "solitreo", "noa shalev", "hug", "sofer", "kulmus", "handjet")
+DISPLAY_HINTS = ("karantina", "suez", "secular", "monumentim", "maarvon", "archay", "migdal", "shovav", "block", "fredoka")
+
+
+def guess_category(fam, weight):
+    n = fam.lower()
+    if any(h in n for h in HAND_HINTS):
+        return "handwriting"
+    if any(h in n for h in SERIF_HINTS):
+        return "serif"
+    if any(h in n for h in DISPLAY_HINTS) or (n.startswith("rubik ") and n != "rubik"):
+        return "display"
+    return "sans"
+
+
+def lic_files(p):
+    return [x.name for x in p.parent.iterdir() if x.suffix.lower() in (".txt", ".md") and x.name.lower().startswith(("ofl", "license", "licence", "copying"))]
+
+
+def personal_meta(p):
+    """(family, category tag, licence, weight) from the font's own name table; None for variable masters."""
+    try:
+        f = TTFont(str(p), fontNumber=0, lazy=True)
+    except Exception:  # noqa: BLE001
+        return None
+    if "fvar" in f:
+        f.close(); return None
+    fam = f["name"].getDebugName(16) or f["name"].getDebugName(1) or p.stem
+    w = f["OS/2"].usWeightClass if "OS/2" in f else 400
+    f.close()
+    texts = ""
+    for d in (p.parent, p.parent.parent):
+        for x in d.glob("*"):
+            if x.is_file() and x.suffix.lower() in (".txt", ".md") and x.name.lower().startswith(("ofl", "license", "licence")):
+                texts += x.read_text(encoding="utf-8", errors="replace")[:4000]
+    if "BeSimcha" in fam:
+        lic = "OFL-1.1 (owner)"
+    elif "Open Font License" in texts or "OFL" in texts[:200]:
+        lic = "OFL-1.1"
+    elif "GNU GENERAL PUBLIC" in texts.upper() or "/culmus/" in str(p).replace(chr(92), "/").lower():
+        lic = "GPL-2.0+FE"
+    elif "Apache" in texts:
+        lic = "Apache-2.0"
+    else:
+        lic = "unverified (owner-provided; check before commercial use)"
+    return fam, "personal-static", lic, int(w)
+
+
+def meta_style(w):
+    return {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black"}.get(w, str(w))
+
+
 def main():
     src = Path(sys.argv[1]); out = Path(sys.argv[2])
-    personal = Path(sys.argv[sys.argv.index("--personal") + 1]) if "--personal" in sys.argv else None
+    personal = [Path(sys.argv[i + 1]) for i, a in enumerate(sys.argv) if a == "--personal"]
     idx = json.loads((src / "fonts.json").read_text(encoding="utf-8"))["index"]
     jobs = []  # (family, category, licence, licence_files_dir, files)
     for rec in idx:
@@ -100,17 +155,24 @@ def main():
             continue
         jobs.append((rec["family"], rec["category"], rec["licence"], src / rec["dir"],
                      [(p, x.get("style"), rec.get("licence_files") or []) for p, x in pick_files(rec, src)], rec.get("designer")))
-    if personal and personal.exists():
-        seen = {j[0].lower() for j in jobs}
-        for p in sorted(list(personal.rglob("*.ttf")) + list(personal.rglob("*.otf"))):
-            if "_needs-licence-check" in str(p) or "hebrew-fonts" in str(p):
+    seen = {(j[0].lower(), None) for j in jobs}
+    for pdir in personal:
+        for p in sorted(list(pdir.rglob("*.ttf")) + list(pdir.rglob("*.otf"))):
+            low = str(p).lower().replace(chr(92), "/")
+            if "_needs-licence-check" in low or "hebrew-fonts" in low or any(k in low for k in SKIP_PERSONAL):
                 continue
-            fam = p.stem.split("-")[0]
-            if fam.lower() in seen:
+            meta = personal_meta(p)
+            if not meta:
                 continue
-            jobs.append((fam, "personal", "owner-personal", p.parent, [(p, "Regular", [])], "owner"))
+            fam, cat, lic, w = meta
+            if (fam.lower(), w) in seen or (fam.lower(), None) in seen and cat != "personal-static":
+                continue
+            seen.add((fam.lower(), w))
+            jobs.append((fam, cat, lic, p.parent, [(p, meta_style(w), lic_files(p))], "owner" if lic == "OFL-1.1 (owner)" else ""))
     catalog, rejected = [], []
     for fam, cat, lic, ldir, files, designer in jobs:
+        if any(k in fam.lower() for k in NOVELTY):
+            rejected.append({"family": fam, "file": "*", "reason": "novelty face (glyphs are pictures, not letters)"}); continue
         for p, style, lfiles in files:
             if not p.exists():
                 continue
@@ -124,11 +186,13 @@ def main():
                 rejected.append({"family": fam, "file": p.name, "reason": "missing glyphs", "missing": "".join(hard)})
                 continue
             c = cat
-            if cat == "personal":  # owner fonts: guess from weight/name
-                c = "display" if r["weight"] >= 600 or "display" in fam.lower() else "sans"
+            if cat.startswith("personal"):  # owner fonts: guess from the family name and weight
+                c = guess_category(fam, r["weight"])
             klass = classify(fam, c, r["weight"], r["name"] + " " + fam)
             if not klass:
                 rejected.append({"family": fam, "file": p.name, "reason": f"category {c} (weight {r['weight']}) not used in reels"})
+                continue
+            if cat == "personal-static" and any(c["family"] == fam and c["weight"] == r["weight"] for c in catalog):
                 continue
             dest = out / klass / fam.replace(" ", "_")
             dest.mkdir(parents=True, exist_ok=True)

@@ -2,6 +2,84 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-12-07 · session 5 (overnight autonomous run: asset masters, FX pack, studio engine + QA loop)
+
+Owner brief (overnight, until 10:00): build and test the editing engine and its assets. Iron rules: real
+royalty-free music only (no synthesis); no denoiser on speech; -14 LUFS, true peak < -1.2 dBTP; big text always
+readable (above the head or in side space, never behind the face); talking clips break the uniform template (fonts,
+sizes, compositions and subject position change between beats); no-speech fashion/visual clips carry zero text by
+default; auto-SFX placed at cut_ms - peak_ms on 30-40% of main transitions. Owner note: the focus is regular and
+"crazy" reels, not podcasts (keep the podcast infrastructure anyway).
+
+Stage 1 - MUSIC_MASTER (commit abf54e8): `scripts/assets/` collector + analyser (BPM, beat grid, downbeats, drops,
+loudness) over the owner's local Mixkit music, sorted into mood folders (01_Luxury_Fashion_Runway ...
+05_Talking_Head_Clean_Bed). Drive: MUSIC_MASTER folder 1I22uHnCCSSIG1-tSiXfDN53MrtYbMzCe. Four tracks over the
+connector's ~7 MB upload limit are still local only (mixkit_623, 188, 565, 605; ~9 MB each) - upload by hand.
+
+Stage 2 - FONTS_MASTER (commit abf54e8 + this session): 151 fonts (Display 33, Serif 46, Bold 56, Hand 16), each
+glyph-checked for full Hebrew + punctuation, classified, with specimens. Variable Google fonts are instanced to static
+weights (`scripts/assets/font_instances.py`); the owner's personal fonts get licence detection (OFL / GPL+FE /
+unverified) in `fonts_master.py --personal`; novelty families (keyboard, initials, icons, braille, dingbats) are
+rejected. The owner's BeSimcha fonts are OFL but miss "%" so they are excluded. Old catalog kept as
+FONTS_MASTER_prev_20261207 on the Desktop. Drive: FONTS_MASTER folder 1CpMeEOPHAbHqtgVzYGYeTUAdK5VoHC5f (catalog
+json, specimens zip, one zip per class split into <= 5 MB parts).
+
+Stage 3 - FX pack (commit e9f8a6a): `editor/fx/` subject separation (MediaPipe matte, clean plate, rim light,
+edge decontamination), speed ramps, whip pan + chroma split, real Mixkit light leaks as screen-blended overlays,
+4 grade presets (`design/fx/grades.json`). Renderer: `render/src/Studio.jsx` composition.
+
+Stage 4 - studio engine (`editor/engine/`):
+- `talking_head.py` (Talking-Head Pro): retake removal (keeps the last take), dead-air tightening, chunking at
+  punctuation / pauses > 0.32 s / max 6 words, occupancy-grid layout from the subject masks (free rectangle in the
+  composition zone, fitted with the real font file, min 64 px). Compositions side_left / side_right / above /
+  depth_top / close rotate per beat with different font casts; the subject is moved and zoomed per composition;
+  hard cuts (whip + whoosh) on ~1/3 of composition changes; light leak, film burn on the last beat; music from
+  MUSIC_MASTER 05_Talking_Head_Clean_Bed starting on a downbeat, ducked under the voice.
+- `fashion.py` (Luxury Visual): cut grid from the track's beat grid (one shot per bar before the drop, every two
+  beats after), speed ramp into the drop, flash + chroma on the drop, whips, riser/whoosh/impact SFX, zero text.
+- `mix.py`: voice (highpass only, no denoise) + ducked music + peak-aligned SFX, two-pass loudnorm -14 / -1.5 +
+  limiter; music-only mode for fashion. `qa_studio.py`: pre-render (geometry: text never touches the subject mask;
+  glyph coverage; logical word order; sound rules) and post-render (loudness, 12-frame sheet, halo/fringe score on
+  the subject frames, frame fidelity of the rendered subject sequence). `run.py` loops up to 3 fix iterations.
+- Tests: `tests/test_engine_rules.py` (12) encode the iron rules.
+
+QA loop on META_REEL_TEST (genuine iterations, each found by looking at frames):
+1. out_th: passed the first checks (I -14.0, TP -4.4).
+2. out_th2: heavier fonts after visual review; then a white glow around fast hands was seen at 5.3 s -> new halo
+   metric (fails out_th2 at 2.06) -> matte fixes in `editor/fx/subject.py` (rim only inside the solid subject,
+   stronger decontamination, alpha choke, bright-fringe suppression).
+3. out_th3: halo still flagged (2.28); looking at the frame showed grey 16x16 squares on the body. Cause:
+   ffmpeg's libwebp encoder runs "conditional replenishment" on yuva420p image sequences and rewrites unchanged
+   blocks with stale data. Fix: export the subject frames as bgra (same size, 0 bad px); new QA gate
+   `seq_fidelity` compares the rendered frames with the matte video (fails out_th3 at 856 px).
+4. out_th4: PASSED. I -14.0 LUFS, TP -4.4 dBTP, pre-render checks clean on the first iteration, seq_fidelity 0 bad
+   px, 12-frame sheet reviewed: Hebrew in the right order, no tofu, text never over the head, no white halo around
+   the hands (A/B crops at 5.3 s against out_th2), 5 compositions and font changes between beats, subject moves.
+   Delivered: `data/meta_test/out_th4/reel.mp4` (+ `reel_phone.mp4`, crf 21, 18 MB) and `qa_sheet.png`.
+   Blocker documented: no automatic halo metric found. The fringe score is driven by the white shirt collar and
+   does not separate out_th2 (visible glow) from out_th4 (clean); five variants were tried (outer edge band, alpha
+   band, visible brightness, outer ring, plate-colour contamination). It is now advisory in qa.json; the halo gate
+   is the sheet + full-res frames by eye.
+
+Fashion (Luxury Visual) demo: `data/fashion_test/out2/reel.mp4` - Cat Walk (Mixkit, 129 BPM), 14.9 s, 12 shots
+from local Mixkit abstract/bokeh/dancer/ink/city footage, speed ramp into the drop at 7.38 s, flash + chroma on
+the drop, 2 real light-leak overlays, 4 SFX (share 0.36), 0 text, every cut on a beat; I -13.9, TP -1.6. First two
+renders failed with Remotion "No frame found at position" (stock file, then the ramp file). Fix: every shot and
+overlay is cut to the used piece and re-encoded at constant 30 fps, GOP 15, no B-frames (`fashion._normalize`,
+`speed_ramp.render -bf 0`). Visual note: the night-city shot is too dark on its own (stock choice, not engine).
+
+Windows notes: Remotion 4.0.547 OffthreadVideo fails on alpha VP9 ("No frame found at position") at random
+frames, so the subject is pre-cut into output order and rendered as a WebP sequence through <Img>. Pre-existing test
+failures on Windows (not from this work): fcntl, libraqm missing, charmap decode, network tests.
+
+Open / next
+- Fashion mode was tested on Mixkit abstract/bokeh/dancer footage only; real runway footage from the owner needed.
+- Upload the 4 large MUSIC_MASTER tracks to Drive by hand (connector limit ~7 MB; Chrome upload needs the OS file
+  picker). Demo videos are also over the limit: they stay in `data/` and were sent in chat.
+- A reliable automatic halo metric (idea: compare edge colour with the clean plate after aligning to the reframed
+  subject, or a small learned classifier on labelled crops from out_th2 vs out_th4).
+- Fashion: dark-shot guard (reject shots whose mean luma is below a floor) and a per-shot exposure match.
+
 ## 2026-12-03 · session 4 (stage 2 "real in-reel editing", part 1)
 
 Done (code)

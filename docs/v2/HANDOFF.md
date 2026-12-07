@@ -3,7 +3,17 @@
 Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `docs/v2/PLAN.md` → `docs/v2/ART_DIRECTION.md`
 → `docs/v2/OPEN_SOURCE.md`. Answer the owner (Shlomo) in Hebrew. No keys or secrets in the repo, ever.
 
-## LATEST (2026-12-03, session 4) - stage 2 part 1 done: read PROGRESS.md "session 4"
+## LATEST (2026-12-07, session 5, overnight autonomous run) - read PROGRESS.md "session 5"
+- Asset masters on the Desktop (`עריכת סרטונים/MUSIC_MASTER`, `FONTS_MASTER`) and on Drive (MUSIC_MASTER
+  1I22uHnCCSSIG1-tSiXfDN53MrtYbMzCe, FONTS_MASTER 1CpMeEOPHAbHqtgVzYGYeTUAdK5VoHC5f). 4 large tracks not on Drive yet.
+- New studio engine `editor/engine/` (talking_head, fashion, mix, qa_studio, run) + FX pack `editor/fx/` +
+  `render/src/Studio.jsx`. Run: `.venv/Scripts/python.exe -m editor.engine.run talking|fashion --src ... --out ...`
+  (see run.py for flags). Iron-rule tests: `tests/test_engine_rules.py`.
+- Remotion on Windows: alpha subject = WebP sequence exported as bgra (never yuva420p: libwebp conditional
+  replenishment corrupts 16x16 blocks); every video input normalised to CFR 30, GOP 15, no B-frames.
+- Halo QA is advisory (no reliable metric yet); review the sheet by eye. Real runway footage needed from the owner.
+
+## Before that (2026-12-03, session 4) - stage 2 part 1 done: read PROGRESS.md "session 4"
 - New: `editor/reel/tighten.py` (dead air cut by audio energy), jump-cut punch framing in `build.py`,
   `editor/reel/qa.py` (gates after every reel, Hebrew result under each reel), `editor/sound/sfx.py` (effects by the
   owner's SOUND-RULES.md, from his local Mixkit folder; never commit those files). Open: music source + Mixkit OK.
