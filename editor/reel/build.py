@@ -8,12 +8,30 @@ General rules only; the design language (data) decides how a moment is treated:
 import re, statistics, subprocess
 import numpy as np
 from editor.artdirect.tokens import resolve
+from editor.reel.tighten import plan, pace_for, whole, remap_envelope
 
 STOP_EN = set("the a an and or but so of to in on at for with from by as is are was were be been being it its this that these those i you he she we they me my your our their not no yes do does did have has had will would can could should just very really like about into over than then there here what which who when where why how all any some more most much many one two".split())
 STOP_HE = set("של את על עם זה זו זאת הוא היא הם הן אני אתה את אנחנו אתם לא כן גם כי אם או אבל אז יש אין היה היתה היו מה מי איך למה כל עוד רק כמו כדי אל מן עד בין לפני אחרי כך ככה שם פה כאן".split())
 
+def _presence_cuts(idx, s, e, min_run=1.5):
+    """Where a person appears or disappears for good (>= min_run s on both sides). Talk recordings switch between
+    the camera and full-screen slides with soft dissolves that shot detection misses (38c3 test, 2026-12-03:
+    one 'shot' of 4 minutes, the crop tracked an empty corner of a slide)."""
+    smp = [x for x in (idx.get("vision") or {}).get("samples", []) if s - min_run <= x["t"] <= e + min_run]
+    if len(smp) < 4:
+        return []
+    on = [bool([f for f in x["faces"] if f["h"] > 0.04] or [p for p in x["people"] if p["h"] > 0.3]) for x in smp]
+    runs, k = [], 0
+    while k < len(on):
+        j = k
+        while j < len(on) and on[j] == on[k]: j += 1
+        runs.append((on[k], smp[k]["t"], smp[j - 1]["t"])); k = j
+    dt = smp[1]["t"] - smp[0]["t"]
+    long_runs = [r for r in runs if r[2] - r[1] + dt >= min_run]
+    return [round((a[2] + b[1]) / 2, 2) for a, b in zip(long_runs, long_runs[1:]) if a[0] != b[0] and s < (a[2] + b[1]) / 2 < e]
+
 def _shot_ranges(idx, s, e):
-    cuts = sorted({round(x["s"], 2) for x in idx["shots"] if s < x["s"] < e})
+    cuts = sorted({round(x["s"], 2) for x in idx["shots"] if s < x["s"] < e} | set(_presence_cuts(idx, s, e)))
     edges = [s] + cuts + [e]
     return [(a, b) for a, b in zip(edges, edges[1:]) if b - a >= 0.4]
 
@@ -118,13 +136,23 @@ def emphasis(words, lang, per_10s, min_gap=1.8):
             break
     return sorted(chosen)
 
-def caption_groups(words, max_words, t0, em=()):
+WEAK_HE = set("של את על עם אל כי אבל או גם אם כמו בין לפני אחרי עד מול לא זה זו יש אין שזה שהוא שהיא כש".split())
+WEAK_EN = set("the a an of to and or but in on at for with from by as that is are was my your our their this".split())
+
+def caption_groups(words, max_words, t0, em=(), lang=None):
+    """Phrase groups for captions. Breaks on punctuation, pauses and the line budget; a group broken only by the
+    budget never ends on a word that leans on the next one ("של", "the"): that word moves to the next group."""
+    weak = WEAK_HE if lang == "he" else WEAK_EN if lang else set()
     groups, cur = [], []
     for i, w in enumerate(words):
         cur.append((i, w))
         nxt_gap = words[i + 1]["s"] - w["e"] if i + 1 < len(words) else 9
-        if len(cur) >= max_words or re.search(r"[.?!,:;]$", w["w"]) or nxt_gap > 0.45:
-            groups.append(cur); cur = []
+        natural = re.search(r"[.?!,:;]$", w["w"]) or nxt_gap > 0.45
+        if natural or len(cur) >= max_words:
+            if not natural and len(cur) > 2 and i + 1 < len(words) and re.sub(r"[^\w֐-׿]", "", w["w"]).lower() in weak:
+                groups.append(cur[:-1]); cur = cur[-1:]
+            else:
+                groups.append(cur); cur = []
     if cur: groups.append(cur)
     # a group shorter than MIN_GROUP_S reads as a flash: merge it into its neighbour if that stays within max_words
     MIN_GROUP_S = 0.6; merged = []
@@ -182,18 +210,53 @@ def _framed(T, subj, crect, sw, sh, d, zoom_cfg):
     panel = dict(src=dict(x=cx - src_w / 2, y=cy - src_h / 2, w=src_w, h=src_h), dst=dict(x=side, y=y0, w=cw, h=ch), keys=keys, radius=6)
     return [panel], y0 + ch + 75
 
-def build(idx, moment, src_name, lang, language_id, footage_hue=None, with_title=True, meta=None, src_path=None):
-    """meta: optional dict(speaker=..., role=..., series=...) for lower third and title label."""
+def _shift_keys(keys, dt):
+    return [dict(k, t=round(k["t"] - dt, 3)) for k in keys] if keys else keys
+
+def _pieces(template, a, b, cut, fps, cut_zoom, toggle):
+    """Split one shot's framing over the kept segments. Camera keys continue across jump cuts (shifted to each
+    piece's clock); every jump cut inside a shot alternates the framing between 1x and cut_zoom so the cut reads
+    as a deliberate punch, not a glitch. Returns (pieces, toggle)."""
+    fr = lambda t: round(t * fps) / fps; out = []
+    for x, y in cut.segments:
+        x0, y0 = fr(max(a, x)), fr(min(b, y))
+        if y0 - x0 < 1 / fps:
+            continue
+        c = {k: v for k, v in template.items() if k != "punch"}
+        c.update({"in": round(x0, 4), "out": round(y0, 4), "at": round(cut.to_out(x0), 4)})
+        if c.get("reframe") and c["reframe"].get("keys"):
+            c["reframe"] = dict(c["reframe"], keys=_shift_keys(c["reframe"]["keys"], x0 - a))
+        if c.get("panels"):
+            c["panels"] = [dict(p, keys=_shift_keys(p.get("keys"), x0 - a)) for p in c["panels"]]
+        if out and x0 > out[-1]["out"] + 1e-6:   # a jump cut inside this shot
+            toggle = not toggle
+        elif not out:
+            toggle = False                        # a real shot change resets the framing
+        if toggle and cut_zoom > 1 and c.get("layout") != "fit":
+            c["zoom_mul"] = cut_zoom
+        if x0 > cut.segments[0][0] + 1e-6: c["fade_in"] = 2   # 2-frame audio ramps on cut edges: no clicks
+        if y0 < cut.segments[-1][1] - 1e-6: c["fade_out"] = 2
+        punches = [dict(p, t=round(p["t"] + a - x0, 3)) for p in template.get("punch", []) if x0 <= p["t"] + a < y0 - 0.6]
+        if punches: c["punch"] = punches
+        out.append(c)
+    return out, toggle
+
+def build(idx, moment, src_name, lang, language_id, footage_hue=None, with_title=True, meta=None, src_path=None, tighten=True):
+    """meta: optional dict(speaker=..., role=..., series=...) for lower third and title label.
+    tighten: cut dead air and fillers by the language's pace (editor/reel/tighten.py)."""
     T = resolve(language_id, footage_hue=footage_hue); meta = meta or {}
     W_, H_ = T["width"], T["height"]; sw, sh = idx["probe"]["width"], idx["probe"]["height"]
     s, e = moment["s"], moment["e"]; zc = T["motion"]["zoom"]; fxc = T.get("fx") or {}
     words = idx["asr"]["words"][moment["i0"]:moment["i1"]]
-    em = emphasis(words, lang, fxc.get("emphasis_per_10s", 0))
+    pace = pace_for(T)
+    cut = plan(words, s, e, lang, pace, src_path) if tighten else whole(words, s, e)
+    kept = set(cut.kept)
+    em = [i for i in emphasis(words, lang, fxc.get("emphasis_per_10s", 0)) if i in kept]
     # punch-ins are a subset of the emphasised words, capped by the language's zoom budget and spread evenly
-    n_punch = int((e - s) / zc["per_seconds"]) if zc.get("allowed") and zc.get("style") == "punch" else 0
+    n_punch = int(cut.out_s / zc["per_seconds"]) if zc.get("allowed") and zc.get("style") == "punch" else 0
     punch_idx = set(em if len(em) <= n_punch else [em[round(k * (len(em) - 1) / max(1, n_punch - 1))] for k in range(n_punch)])
-    clips, fx = [], []
-    for a, b in _shot_ranges(idx, s, e):
+    clips, fx, toggle = [], [], False
+    for a, b in _shot_ranges(idx, cut.segments[0][0], cut.segments[-1][1]):   # the cut may keep air outside [s, e]
         subj = _subject(idx, a, b); d = b - a
         clip = dict(src=src_name, **{"in": round(a, 3)}, out=round(b, 3), at=round(a - s, 3), sw=sw, sh=sh)
         crect = None
@@ -216,36 +279,47 @@ def build(idx, moment, src_name, lang, language_id, footage_hue=None, with_title
                 t = words[i]["s"] - 0.04
                 if a <= t < b - 0.6:
                     clip.setdefault("punch", []).append(dict(t=round(t - a, 3), d=1.1, amount=zc.get("max", 1.1)))
-                    if imp: fx.append(dict(type="impact", kind="impact", t=round(t - s, 3), d=imp.get("seconds", 0.2), zoom_blur=imp.get("zoom_blur", 0), chromatic=imp.get("chromatic", 0)))
-        clips.append(clip)
+                    if imp: fx.append(dict(type="impact", kind="impact", t=round(cut.to_out(t), 3), d=imp.get("seconds", 0.2), zoom_blur=imp.get("zoom_blur", 0), chromatic=imp.get("chromatic", 0)))
+        pieces, toggle = _pieces(clip, a, b, cut, 30, pace.get("cut_zoom", 1.0), toggle)
+        clips.extend(pieces)
     intro = fxc.get("intro") or {}
     if intro.get("kind") and intro["kind"] != "none":
         fx.append(dict(type="intro", kind=intro["kind"], s=0.0, d=intro.get("seconds", 0.5), amount=intro.get("amount", 40)))
     cap_max = T["type"]["caption"]["max_words_per_line"] * T["type"]["caption"]["max_lines"]
-    tl = dict(version=3, width=W_, height=H_, fps=30, duration=round(e - s, 3), lang=lang, tokens=T, clips=clips, fx=fx,
-              captions=caption_groups(words, cap_max, s, em if T["caption"].get("emphasis", "none") != "none" else ()),
-              titles=[], overlays=[], transitions=[])
+    dur = round(cut.out_s, 3); wo = cut.words_out(words)
+    em_out = [k for k, w in enumerate(wo) if w["src_i"] in set(em)] if T["caption"].get("emphasis", "none") != "none" else ()
+    tl = dict(version=3, width=W_, height=H_, fps=30, duration=dur, lang=lang, tokens=T, clips=clips, fx=fx,
+              captions=caption_groups(wo, cap_max, 0.0, em_out, lang=lang), titles=[], overlays=[], transitions=[], edit=cut.report())
+    for c in tl["captions"]: c["e"] = min(c["e"], dur)
     hs = T["title"].get("hook_seconds", 3.2)
     if with_title and moment.get("hook_text"):
-        tl["titles"].append(dict(s=0.0, e=min(hs, e - s), text=hook_title(moment["hook_text"]), role="hook", label=meta.get("series")))
+        tl["titles"].append(dict(s=0.0, e=min(hs, dur), text=hook_title(moment["hook_text"]), role="hook", label=meta.get("series")))
     if T["layout"].get("lower_third") and meta.get("speaker"):
         y = T["layout"].get("lower_third_y") or T["caption"]["y"] - round(T["type"]["caption"]["size"] * 5.2)
-        tl["overlays"].append(dict(type="lower-third", s=min(hs + 0.4, e - s - 1), e=min(hs + 5.0, e - s), name=meta["speaker"], role=meta.get("role"), y=y))
+        tl["overlays"].append(dict(type="lower-third", s=min(hs + 0.4, dur - 1), e=min(hs + 5.0, dur), name=meta["speaker"], role=meta.get("role"), y=y))
     return tl
 
-def build_audio(idx, moment, src_name, lang, language_id, label=None, envelope=None):
-    """Audio-only source (podcast): designed plate + captions centred; same tokens and caption rules."""
+def build_audio(idx, moment, src_name, lang, language_id, label=None, envelope=None, src_path=None, tighten=True):
+    """Audio-only source (podcast): designed plate + captions centred; same tokens and caption rules.
+    envelope: loudness per 0.1 s over the source moment; it is moved onto the tightened clock here."""
     T = resolve(language_id); T["caption"]["y"] = round(T["height"] * 0.5); T["look"] = None
     # No footage: the type is the picture. Large, few words per line, words light up as they are spoken.
     cap = T["type"]["caption"]; cap.update(size=round(T["width"] * 0.098), max_words_per_line=3, max_lines=3, line_height=1.12)
     T["caption"].update(mode="phrase-karaoke", highlight="opacity", inactive_opacity=0.32)
     s, e = moment["s"], moment["e"]
     words = idx["asr"]["words"][moment["i0"]:moment["i1"]]
+    cut = plan(words, s, e, lang, pace_for(T), src_path) if tighten else whole(words, s, e)
+    n = len(cut.segments)
+    segs = [dict(**{"in": round(a, 4)}, out=round(b, 4), at=round(cut.to_out(a), 4), fade_in=2 if k else 0, fade_out=2 if k < n - 1 else 0)
+            for k, (a, b) in enumerate(cut.segments)]
     cap_max = T["type"]["caption"]["max_words_per_line"] * T["type"]["caption"]["max_lines"]
-    tl = dict(version=3, width=T["width"], height=T["height"], fps=30, duration=round(e - s, 3), lang=lang, tokens=T, clips=[],
+    dur = round(cut.out_s, 3)
+    tl = dict(version=3, width=T["width"], height=T["height"], fps=30, duration=dur, lang=lang, tokens=T, clips=[],
               background=dict(kind="plate", ground="#0E1012", label=label),
-              audio=dict(src=src_name, **{"in": round(s, 3)}, out=round(e, 3), envelope=envelope or [], envelope_fps=10),
-              captions=caption_groups(words, cap_max, s), titles=[], transitions=[])
+              audio=dict(src=src_name, **{"in": segs[0]["in"]}, out=segs[-1]["out"], segments=segs,
+                         envelope=remap_envelope(envelope or [], cut, s), envelope_fps=10),
+              captions=caption_groups(cut.words_out(words), cap_max, 0.0, lang=lang), titles=[], transitions=[], edit=cut.report())
+    for c in tl["captions"]: c["e"] = min(c["e"], dur)
     if moment.get("hook_text") and moment.get("hook_authored"):  # a verbatim hook would only repeat the first caption
-        tl["titles"].append(dict(s=0.0, e=min(3.2, e - s), text=hook_title(moment["hook_text"]), role="hook"))
+        tl["titles"].append(dict(s=0.0, e=min(3.2, dur), text=hook_title(moment["hook_text"]), role="hook"))
     return tl

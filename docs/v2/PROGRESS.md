@@ -2,6 +2,53 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-12-03 · session 4 (stage 2 "real in-reel editing", part 1)
+
+Done (code)
+- `editor/reel/tighten.py`: cuts dead air inside each reel. Silences come from the audio (10 ms energy, threshold
+  max(floor + 12 dB, loud speech - 35 dB)), not from ASR gaps: ivrit-ai Whisper writes no fillers ("אממ" = 0 of 1641
+  words in the 15-min test) and smears word ends into pauses. A pause longer than the language's `max_gap` keeps
+  `keep_gap` of silence; filler words the ASR did write are removed too. Cuts sit on the 30 fps grid. Pace comes from
+  the language (`edit` block) or its intensity: calm 0.70/0.34 s, editorial 0.45/0.20, cinematic 0.60/0.28,
+  viral 0.26/0.10. `tighten=False` keeps the old single-take clock.
+- `editor/reel/build.py`: both builders follow the cut. A shot's framing is split over the kept pieces; the slow
+  push continues across a cut (keys shifted); every jump cut inside one shot flips the framing between 1x and
+  `cut_zoom` (1.05-1.14 by intensity) so it reads as an intentional punch. Captions, emphasis, punch-ins and impact
+  fx are retimed to the output clock. Caption groups broken by the line budget never end on a leaning word
+  ("של", "the"). 2-frame audio ramps on every cut edge.
+- `editor/reel/qa.py`: gates after every reel - timeline (captions inside the reel, no overlaps, reading speed for
+  static captions, no holes/overlaps between pieces) and file (duration, loudness, true peak, dead air left in,
+  clicks at cut points, black and frozen picture). The bot writes the result in Hebrew under each reel and in job.json.
+- `editor/sound/sfx.py`: sound effects by the owner's SOUND-RULES.md (voice first, a reason on screen for every
+  effect, never on captions/labels/plain jump cuts, no sound twice in a row, peak one frame after the picture,
+  >= 10% energy in 500-8000 Hz for phone speakers, 4-8 dB under the voice). Events: hook title (whoosh), layout
+  change (whoosh), punch-in (soft hit, loud languages only), cinematic opening (swell, once). Library = the owner's
+  local Mixkit folder (`WA_SFX_DIR`); the files are never copied into git (Mixkit forbids redistribution; it is also
+  not one of the repo's standard licences, so the owner was asked to confirm). `WA_SFX=0` turns effects off.
+- Renderer: `zoom_mul`, per-piece volume ramps, multi-segment podcast audio, `tl.sfx`; `public.mjs` links sfx files.
+
+Verified
+- Unit tests `tests/test_stage2_edit.py` (11). Whole suite: 166 passed; the same 9 v1 failures + 6 fcntl errors.
+- Mock bot end-to-end (3 min Hebrew audio, Claude plan, approve, rate, comment): 2 reels, 0 failures, 7.4 min,
+  $0.015. Reel 1: 3.8 s of pauses cut (10 cuts); reel 2: 2.4 s (5 cuts). QA passed on both.
+  First run failed: sfx files were not linked into the render bundle (fixed in public.mjs).
+- Video (English talk, 5 min cut of 38c3 BEESAT, CC BY 4.0): viral-bold 33.6 s -> 28.4 s (8 cuts, punch framing
+  on jump cuts, 2 emphasis punch-ins, 4 effects: title, layout change, 2 punches); editorial-clean -> 29.8 s (5 cuts,
+  title + layout whoosh). Render 2.1-2.4 min per reel on the laptop (concurrency 8), QA passes on both.
+- Failure found by looking at frames (QA had passed): the first 10 s of every version showed a dark empty crop.
+  Cause (pre-stage-2): the talk dissolves from camera to full-screen slides, AdaptiveDetector saw one 4-minute shot,
+  and the crop tracked the speaker's position over a slide. Fixes: `_presence_cuts` splits a shot where a person
+  appears/disappears for >= 1.5 s (slides now use `fit`); new QA gate `empty-picture` (>= 65% flat tiles for 1.5 s);
+  QA `pieces-gap` now also catches a hole at the start (the cut's lead-in started 4 frames before the first shot).
+- Delivered to the owner: viral before/after, editorial after, Hebrew podcast reel from the mock bot run.
+
+Known issues / next
+- A full-screen slide in a 9:16 reel is small and the hook title can overlap it (`fit` placement, pre-existing).
+- Music: no licensed music library on disk; the renderer supports `tl.music` but nothing is placed. Owner decision
+  needed on the source (and on keeping Mixkit SFX).
+- Next in stage 2: music bed with ducking under speech, B-roll/visual inserts, caption rules learned from comments
+  (size, position), punch-ins chosen by Claude on meaning instead of the word heuristic.
+
 ## 2026-11-30 · session 3b (stage 1 "the brain": first real Claude runs)
 
 Owner direction: the bot is "dumb"; long-term goal is a multi-cam TV-production editor in Telegram (research summary

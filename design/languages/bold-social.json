@@ -6,4 +6,6 @@
  "caption": {"mode": "burst-karaoke", "highlight": "accent-fill", "inactive_opacity": 1.0, "position": "center-low"},
  "color": {"text": "#FFFFFF", "accent_policy": "active-word", "scrim": "text-shadow"},
  "motion": {"enter_ms": [140, 180], "exit_ms": [80, 120], "easing": "cubic-bezier(0.3,1.4,0.5,1)", "rise_px": 0, "scale_from": 0.9, "word_stagger_ms": 0, "zoom": {"allowed": true, "max": 1.14, "per_seconds": 6}},
- "transitions": {"default": "cut", "designed_max_per_minute": 2}}
+ "transitions": {"default": "cut", "designed_max_per_minute": 2},
+ "edit": {"max_gap": 0.3, "keep_gap": 0.12, "fillers": true, "cut_zoom": 1.12}
+}

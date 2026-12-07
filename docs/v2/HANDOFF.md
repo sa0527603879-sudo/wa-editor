@@ -3,7 +3,12 @@
 Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `docs/v2/PLAN.md` → `docs/v2/ART_DIRECTION.md`
 → `docs/v2/OPEN_SOURCE.md`. Answer the owner (Shlomo) in Hebrew. No keys or secrets in the repo, ever.
 
-## LATEST (2026-11-30 evening, session 3b) - read PROGRESS.md "session 3b" first
+## LATEST (2026-12-03, session 4) - stage 2 part 1 done: read PROGRESS.md "session 4"
+- New: `editor/reel/tighten.py` (dead air cut by audio energy), jump-cut punch framing in `build.py`,
+  `editor/reel/qa.py` (gates after every reel, Hebrew result under each reel), `editor/sound/sfx.py` (effects by the
+  owner's SOUND-RULES.md, from his local Mixkit folder; never commit those files). Open: music source + Mixkit OK.
+
+## Before that (2026-11-30 evening, session 3b) - read PROGRESS.md "session 3b"
 - Goal now: multi-cam TV-production editor in Telegram. Agreed 5-stage plan: 1 brain (DONE: understand.py, plan
   approval, rules.py, bake-off round 1), 2 real in-reel editing, 3 long-form via ffmpeg, 4 multi-cam (sync by audio,
   diarization, angle choice by director rules), 5 move to Contabo (owner keeps the VPS; ask before any server change).

@@ -47,16 +47,24 @@ const punchZoom = (clip, t) => {
   return z;
 };
 
+// Audio of a piece cut out of a longer take: short ramps on cut edges (clip.fade_in / fade_out, in frames)
+// so a cut never clicks. Returns a Remotion volume callback, or the plain number when there is nothing to ramp.
+const pieceVolume = (o, base, fps) => {
+  const n = Math.max(1, Math.round((o.out - o.in) * fps)), fi = o.fade_in || 0, fo = o.fade_out || 0;
+  if (!fi && !fo) return base;
+  return (f) => base * Math.min(1, fi ? (f + 1) / (fi + 1) : 1, fo ? (n - f) / (fo + 1) : 1);
+};
+
 // One source rectangle (normalised) mapped into a destination box (px), with optional slow zoom keys.
 const Panel = ({ clip, panel, t, fps }) => {
-  const z = lerpKeys(panel.keys, t, "zoom", 1) * (panel.punch ? punchZoom(clip, t) : 1);
+  const z = lerpKeys(panel.keys, t, "zoom", 1) * (panel.punch ? punchZoom(clip, t) * (clip.zoom_mul ?? 1) : 1);
   const { x, y, w, h } = panel.dst; const s = panel.src;
   const scale = Math.max(w / (s.w * clip.sw), h / (s.h * clip.sh)) * z;
   const vw = clip.sw * scale, vh = clip.sh * scale;
   const left = w / 2 - (s.x + s.w / 2) * vw, top = h / 2 - (s.y + s.h * (panel.anchor_y ?? 0.5)) * vh + (panel.anchor_y !== undefined ? h * (panel.anchor_dst_y ?? 0.5) - h / 2 : 0);
   return (
     <div style={{ position: "absolute", left: x, top: y, width: w, height: h, overflow: "hidden", borderRadius: panel.radius || 0, background: "#000" }}>
-      <OffthreadVideo src={staticFile(clip.src)} startFrom={Math.round(clip.in * fps)} endAt={Math.round(clip.out * fps)} volume={panel.audio === false ? 0 : (clip.volume ?? 1)}
+      <OffthreadVideo src={staticFile(clip.src)} startFrom={Math.round(clip.in * fps)} endAt={Math.round(clip.out * fps)} volume={panel.audio === false ? 0 : pieceVolume(clip, clip.volume ?? 1, fps)}
         style={{ position: "absolute", left: Math.min(0, Math.max(w - vw, left)), top: Math.min(0, Math.max(h - vh, top)), width: vw, height: vh }} />
     </div>
   );
@@ -65,7 +73,7 @@ const Panel = ({ clip, panel, t, fps }) => {
 const Clip = ({ clip, W, H, ground }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig(); const t = frame / fps;
   if (clip.panels) return <AbsoluteFill style={{ background: ground }}>{clip.panels.map((p, i) => <Panel key={i} clip={clip} panel={{ ...p, audio: i === 0 }} t={t} fps={fps} />)}</AbsoluteFill>;
-  const zoom = lerpKeys(clip.reframe?.keys, t, "zoom", 1) * punchZoom(clip, t);
+  const zoom = lerpKeys(clip.reframe?.keys, t, "zoom", 1) * punchZoom(clip, t) * (clip.reframe?.mode === "fit" ? 1 : (clip.zoom_mul ?? 1));
   const cx = lerpKeys(clip.reframe?.keys, t, "cx", 0.5), cy = lerpKeys(clip.reframe?.keys, t, "cy", 0.5);
   const fit = clip.reframe?.mode === "fit";
   const scale = (fit ? W / clip.sw : Math.max(H / clip.sh, W / clip.sw)) * zoom;
@@ -75,7 +83,7 @@ const Clip = ({ clip, W, H, ground }) => {
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: ground }}>
       <OffthreadVideo src={staticFile(clip.src)} startFrom={Math.round(clip.in * fps)} endAt={Math.round(clip.out * fps)}
-        volume={clip.volume ?? 1} style={{ position: "absolute", left, top, width: vw, height: vh }} />
+        volume={pieceVolume(clip, clip.volume ?? 1, fps)} style={{ position: "absolute", left, top, width: vw, height: vh }} />
     </AbsoluteFill>
   );
 };
@@ -266,7 +274,11 @@ export const Reel = ({ timeline: tl }) => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {tl.background && <Plate tl={tl} T={T} />}
-      {tl.audio && <Audio src={staticFile(tl.audio.src)} startFrom={Math.round(tl.audio.in * fps)} endAt={Math.round(tl.audio.out * fps)} />}
+      {tl.audio && !tl.audio.segments && <Audio src={staticFile(tl.audio.src)} startFrom={Math.round(tl.audio.in * fps)} endAt={Math.round(tl.audio.out * fps)} />}
+      {(tl.audio?.segments || []).map((g, i) => (
+        <Sequence key={"a" + i} from={Math.round(g.at * fps)} durationInFrames={Math.max(1, Math.round((g.out - g.in) * fps))}>
+          <Audio src={staticFile(tl.audio.src)} startFrom={Math.round(g.in * fps)} endAt={Math.round(g.out * fps)} volume={pieceVolume(g, 1, fps)} />
+        </Sequence>))}
       {!tl.background && <Picture tl={tl} T={T} />}
       {!tl.background && <Scrim T={T} />}
       <Letterbox T={T} H={H} />
@@ -276,6 +288,10 @@ export const Reel = ({ timeline: tl }) => {
       {(tl.titles || []).map((t, i) => seq(t, i, "t", <Title title={t} T={T} dir={dir} />))}
       {T.ui?.progress && <Progress tl={tl} T={T} />}
       {tl.music && <Audio src={staticFile(tl.music.src)} volume={tl.music.volume ?? 0.1} />}
+      {(tl.sfx || []).map((x, i) => (   /* levels and fades are baked into each file by editor/sound/sfx.py */
+        <Sequence key={"sfx" + i} from={Math.round(x.s * fps)} durationInFrames={Math.max(1, Math.round((x.e - x.s) * fps))}>
+          <Audio src={staticFile(x.src)} />
+        </Sequence>))}
     </AbsoluteFill>
   );
 };

@@ -54,4 +54,4 @@ def resolve(lang_id: str, width: int = 1080, height: int = 1920, footage_hue: fl
                 motion=dict(enter_ms=round(sum(m["enter_ms"]) / 2), exit_ms=round(sum(m["exit_ms"]) / 2), easing=m["easing"],
                             rise_px=m.get("rise_px", 0), scale_from=m.get("scale_from", 1.0), zoom=m.get("zoom", {"allowed": False})),
                 look=look or None, title=title, fx=L.get("fx") or {}, layout=L.get("layout") or {}, ui=L.get("ui") or {},
-                transitions=L["transitions"])
+                transitions=L["transitions"], edit=L.get("edit") or {}, sound=L.get("sound") or {})

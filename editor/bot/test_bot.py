@@ -141,6 +141,8 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
     from editor.reel.build import build, build_audio
     from editor.artdirect import slop
     from editor.podcast.run import master
+    from editor.reel import qa
+    from editor.reel.tighten import pace_for
     log = dict(request=req, stages={}, failures=[], cost_usd=0.0, paid_calls=0, src=src.name, started=time.strftime("%Y-%m-%d %H:%M:%S"))
     save = lambda: (job_dir / "job.json").write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
     met = Metrics(); T0 = time.time()
@@ -218,9 +220,19 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
             try:
                 def make():
                     if audio_only:
-                        return build_audio(idx, m, src.name, lang, style, envelope=envelope(src, m["s"], m["e"]))
+                        return build_audio(idx, m, src.name, lang, style, envelope=envelope(src, m["s"], m["e"]), src_path=str(src))
                     return build(idx, m, src.name, lang, style, src_path=str(src))
                 tl = stage(f"reel{k + 1}.timeline", make)
+                def sound():   # effects on on-screen events, by the owner's sound rules; never fatal
+                    if os.environ.get("WA_SFX", "1") == "0": return []
+                    try:
+                        from editor.sound import sfx
+                        ev = sfx.plan(tl, sfx.voice_level(str(src), m["s"], m["e"]), seed=f"{job_dir.name}/{k}")
+                        tl["sfx"] = sfx.materialize(ev, pub, prefix=f"reel{k + 1}_")
+                        return [dict(kind=x["kind"], title=x["title"], s=x["s"], gain_db=x["gain_db"]) for x in tl["sfx"]]
+                    except Exception as e:
+                        tl.pop("sfx", None); return [dict(error=f"{type(e).__name__}: {e}"[:200])]
+                log.setdefault("sound", {})[f"reel{k + 1}"] = stage(f"reel{k + 1}.sound", sound)
                 (d / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False), encoding="utf-8")
                 v = slop.check(tl)
                 def render():
@@ -230,9 +242,18 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
                 stage(f"reel{k + 1}.render", render)
                 stage(f"reel{k + 1}.master", lambda: (master(d / "raw.mp4", d / "reel.mp4"), (d / "raw.mp4").unlink()))
                 out = d / "reel.mp4"
+                def check():   # a bug in a check must never cost the owner the reel itself
+                    try: return qa.timeline(tl) + qa.video(out, tl, pace_for(tl["tokens"]))
+                    except Exception as e: return [dict(rule="qa-error", severity="warn", detail=f"{type(e).__name__}: {e}"[:200])]
+                issues = stage(f"reel{k + 1}.qa", check)
+                log.setdefault("qa", {})[f"reel{k + 1}"] = dict(issues=issues, edit=tl.get("edit")); save()
                 if out.stat().st_size > SEND_LIMIT:
                     raise RuntimeError(f"file {out.stat().st_size // 2**20} MB exceeds Telegram's 50 MB bot upload limit")
-                cap = f"ריל {k + 1}/{len(moments)} · {m['e'] - m['s']:.0f} שניות · מקור {time.strftime('%M:%S', time.gmtime(m['s']))}" + (f"\nאזהרות עיצוב: {', '.join(x['rule'] for x in v)}" if v else "")
+                ed = tl.get("edit") or {}
+                tight = f"\nקיצצתי {ed['saved_s']:.1f} שניות של שתיקות ({ed['cuts']} חיתוכים)" if ed.get("cuts") else ""
+                if tl.get("sfx"): tight += f"\nאפקטי סאונד: {len(tl['sfx'])} (" + ", ".join(sorted({dict(intro="פתיחה", title="כותרת", layout="מעבר", punch="זום").get(x['kind'], x['kind']) for x in tl['sfx']})) + ")"
+                cap = (f"ריל {k + 1}/{len(moments)} · {tl['duration']:.0f} שניות · מקור {time.strftime('%M:%S', time.gmtime(m['s']))}" + tight
+                       + f"\n{qa.he(issues)}" + (f"\nאזהרות עיצוב: {', '.join(x['rule'] for x in v)}" if v else ""))
                 key = f"{job_dir.name}/reel{k + 1}"
                 sent = stage(f"reel{k + 1}.send", lambda: tg.send_video(chat, out, cap + "\nאיך יצא? דרג 1-5:", reply_markup=rating_keyboard(key)))
                 fb.register_sent(key, (sent.get("result") or {}).get("message_id"), style=style, hook=m.get("hook_text", "")[:200],
