@@ -14,8 +14,13 @@ PORT, MEDIA, CAPTION, OUT = int(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Pa
 OUT.mkdir(parents=True, exist_ok=True); LOG = OUT / "sent.jsonl"
 OWNER = 8589910216
 FEEDBACK = os.environ.get("MOCK_FEEDBACK", "")
-queue_ = [{"message_id": 1, "from": {"id": OWNER}, "chat": {"id": OWNER}, "caption": CAPTION,
-           "audio": {"file_id": "F1", "file_name": MEDIA.name, "file_size": MEDIA.stat().st_size}}]
+KIND = os.environ.get("MOCK_KIND", "audio")   # "video" sends the file as a Telegram video (with its duration)
+_media = {"file_id": "F1", "file_name": MEDIA.name, "file_size": MEDIA.stat().st_size}
+if KIND == "video":
+    import subprocess
+    _media["duration"] = int(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(MEDIA)],
+                                                 capture_output=True, text=True).stdout.strip() or 0))
+queue_ = [{"message_id": 1, "from": {"id": OWNER}, "chat": {"id": OWNER}, "caption": CAPTION, KIND: _media}]
 state = {"update_id": 0, "message_id": 100}; lock = threading.Lock()
 
 PLAN = os.environ.get("MOCK_PLAN", "ok")   # "ok", or "edit|<change request>" (asks for one change, then approves)
@@ -67,6 +72,8 @@ class H(BaseHTTPRequestHandler):
                 name = part.get_param("name", header="content-disposition"); data = part.get_payload(decode=True)
                 if name == "video":
                     n = len(list(OUT.glob("video*.mp4"))) + 1; (OUT / f"video{n}.mp4").write_bytes(data); params["video"] = f"video{n}.mp4"
+                elif name == "photo":
+                    n = len(list(OUT.glob("photo*.png"))) + 1; (OUT / f"photo{n}.png").write_bytes(data); params["photo"] = f"photo{n}.png"
                 else:
                     params[name] = data.decode()
         else:
@@ -85,7 +92,7 @@ class H(BaseHTTPRequestHandler):
             return self.reply({"ok": True, "result": [upd]})
         if method == "getFile":
             return self.reply({"ok": True, "result": {"file_id": "F1", "file_path": "music/" + MEDIA.name}})
-        if method in ("sendMessage", "sendVideo", "answerCallbackQuery", "editMessageReplyMarkup"):
+        if method in ("sendMessage", "sendVideo", "sendPhoto", "answerCallbackQuery", "editMessageReplyMarkup"):
             with lock:
                 state["message_id"] += 1; mid = state["message_id"]
             with open(LOG, "a", encoding="utf-8") as f:
@@ -94,7 +101,7 @@ class H(BaseHTTPRequestHandler):
                 with lock: enqueue_feedback(params, mid)
             if method == "sendMessage":
                 with lock: enqueue_plan(params, mid)
-            return self.reply({"ok": True, "result": True if method != "sendMessage" and method != "sendVideo" else {"message_id": mid}})
+            return self.reply({"ok": True, "result": True if method not in ("sendMessage", "sendVideo", "sendPhoto") else {"message_id": mid}})
         self.reply({"ok": False, "description": "unknown " + method}, 400)
 
 ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

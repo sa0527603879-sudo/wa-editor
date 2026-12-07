@@ -61,6 +61,10 @@ class Telegram:
         with open(path, "rb") as f:
             r = self.c.post(f"{self.base}/sendVideo", data=data, files={"video": (path.name, f, "video/mp4")}, timeout=600)
         r.raise_for_status(); return r.json()
+    def send_photo(self, chat, path: Path, caption: str = ""):
+        with open(path, "rb") as f:
+            r = self.c.post(f"{self.base}/sendPhoto", data=dict(chat_id=chat, caption=caption[:1000]), files={"photo": (path.name, f, "image/png")}, timeout=120)
+        r.raise_for_status(); return r.json()
     def download(self, file_id, dest: Path):
         info = self.call("getFile", file_id=file_id)
         if os.path.isabs(info["file_path"]) and os.path.exists(info["file_path"]):  # local server returns a path on disk
@@ -156,6 +160,25 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
     try:
         pr = stage("probe", lambda: probe(str(src)))
         mins = pr["duration"] / 60; audio_only = pr.get("audio_only", False)
+        from editor.bot import studio_route
+        rt = studio_route.route(req.get("raw", ""), pr); log["route"] = rt
+        def register(key, msg_id, tl, mode, lang=None):
+            fb.register_sent(key, msg_id, style=f"studio-{mode}", hook="", first="", s=0.0, e=float(tl.get("duration", 0)), lang=lang or "he",
+                             brain="מנוע הסטודיו", why=None, src=src.name, request=req.get("raw", "")[:300])
+        def studio_summary():
+            log.update(total_seconds=round(time.time() - T0, 1), resources=met.stop()); save()
+            st = log["stages"]; sec = lambda k: st.get(k, {}).get("seconds", 0) / 60
+            tg.send(chat, "סיכום:\n"
+                    f"• זמן כולל: {log['total_seconds'] / 60:.1f} דקות"
+                    + (f"\n• תמלול: {sec('index'):.1f} דקות" if "index" in st else "")
+                    + (f"\n• הפרדה מהרקע: {sec('studio.separate'):.1f} דקות" if "studio.separate" in st else "")
+                    + f"\n• עריכה, בדיקה ורינדור: {sec('studio.edit'):.1f} דקות"
+                    f"\n• זיכרון שיא: {log['resources']['peak_rss_mb']} MB\n• עלות: $0\n• תקלות: {len(log['failures'])}\n\n"
+                    "דרג את הריל בכפתורים שמתחתיו וכתוב הערה. זה נשמר ומשפיע על הבאים.")
+        if rt == "fashion":
+            tg.send(chat, f"קיבלתי וידאו של {pr['duration']:.0f} שניות.")
+            studio_route.run(tg, chat, job_dir, src, "fashion", stage, log, None, SEND_LIMIT, rating_keyboard, register)
+            studio_summary(); return
         tg.send(chat, f"קיבלתי: {'שמע' if audio_only else 'וידאו'} באורך {mins:.0f} דקות. מזהה שפה…")
         lang, lp = stage("language", lambda: detect_language(src))
         log["language"] = dict(code=lang, p=lp)
@@ -164,6 +187,15 @@ def run_job(tg: Telegram, chat: int, job_dir: Path, src: Path, req: dict):
         idx_path = job_dir / "index.json"
         idx = stage("index", lambda: build_index(str(src), lang, str(idx_path)))
         log["asr"] = dict(words=len(idx["asr"]["words"]), mean_word_p=idx["asr"]["mean_word_p"], model=idx["asr"]["model"])
+        if rt == "decide":
+            wpm = studio_route.speech_wpm(idx); log["speech_wpm"] = round(wpm, 1)
+            rt = "fashion" if wpm < studio_route.SPEECH_WPM else "talking"; log["route"] = rt
+        if rt == "talking" and lang != "he":
+            tg.send(chat, "מצב הסטודיו לדיבור תומך כרגע רק בעברית, אז אני עורך במסלול הרגיל."); rt = "podcast"; log["route"] = rt
+        if rt in ("talking", "fashion"):
+            studio_route.run(tg, chat, job_dir, src, rt, stage, log, idx_path, SEND_LIMIT, rating_keyboard,
+                             lambda k, m, tl, mode: register(k, m, tl, mode, lang))
+            studio_summary(); return
         brain = "כללים, בלי מודל שפה"; summary = ""
         def pick():
             nonlocal brain, summary
@@ -391,7 +423,10 @@ def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
         return  # owner only, silently
     text = msg.get("text") or msg.get("caption") or ""
     if text.strip() in ("/start", "/help"):
-        tg.send(chat, "בוט בדיקות של המנוע החדש. שלח פודקאסט (שמע או וידאו) עם הוראה חופשית, למשל: 'תוציא 3 רילסים ויראליים'. "
+        tg.send(chat, "בוט בדיקות של המנוע החדש.\n"
+                      "• קליפ קצר (עד 3 דקות) של מישהו שמדבר למצלמה: אערוך אותו כריל אחד בסטודיו - טקסט שזז סביבך, מוזיקה, אפקטים ובדיקת איכות.\n"
+                      "• קליפ ויזואלי בלי דיבור (או כתוב 'אופנה'): חיתוכים על הביט, בלי טקסט.\n"
+                      "• פודקאסט (שמע או וידאו ארוך, או כתוב 'פודקאסט') עם הוראה חופשית, למשל: 'תוציא 3 רילסים ויראליים'. "
                       "קבצים עד 20MB עוברים ישירות; לקובץ גדול יותר שלח קישור הורדה (למשל מגוגל דרייב, משותף לכל מי שיש לו קישור).\n"
                       "לפני הרינדור אשלח לך תוכנית עם כפתורים: לאשר או לשנות.\n"
                       "אחרי כל ריל: דרג 1-5 בכפתורים וכתוב הערה. /feedback מראה מה למדתי עד עכשיו. אפשר גם סתם לשאול אותי שאלה."); return
@@ -434,8 +469,15 @@ def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
     (job_dir / "download.json").write_text(json.dumps(dict(seconds=round(time.time() - t, 1), bytes=src.stat().st_size)), encoding="utf-8")
     notes = ("\n" + "\n".join(req["notes"])) if req["notes"] else ""
     wish = "".join(f"\n{label}: {req[k]}" for k, label in (("focus", "מחפש"), ("avoid", "בלי")) if req.get(k))
-    tg.send(chat, f"התחלתי. הבנתי: {'ריל אחד' if req['n'] == 1 else str(req['n']) + ' רילסים'}, {req['min_s']}-{req['max_s']} שניות, "
-                  f"סגנון: {req['style'] or 'יבחר לפי התוכן'}.{wish}{notes}")
+    from editor.bot import studio_route
+    vdur = (msg.get("video") or {}).get("duration")
+    raw = req.get("raw", "")
+    short_video = msg.get("video") and vdur and vdur <= studio_route.STUDIO_MAX_S and not studio_route._has(raw, studio_route.PODCAST_WORDS)
+    if short_video or studio_route._has(raw, studio_route.FASHION_WORDS + studio_route.STUDIO_WORDS):
+        tg.send(chat, "התחלתי. זה קליפ קצר, אז אערוך אותו כריל אחד במנוע הסטודיו (דיבור למצלמה, או ויזואלי אם אין דיבור).")   # no "3 reels" default note: studio makes one reel
+    else:
+        tg.send(chat, f"התחלתי. הבנתי: {'ריל אחד' if req['n'] == 1 else str(req['n']) + ' רילסים'}, {req['min_s']}-{req['max_s']} שניות, "
+                      f"סגנון: {req['style'] or 'יבחר לפי התוכן'}.{wish}{notes}")
     jobs.put((chat, job_dir, src, req))
 
 def understand(text: str) -> dict:

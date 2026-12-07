@@ -2,6 +2,40 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-12-07 · session 6 (studio engine wired into the Telegram test bot)
+**What changed**
+- `editor/bot/studio_route.py` (new): routing + studio run for the test bot. Podcast words or long/audio-only
+  files keep the old podcast pipeline. Fashion words → fashion engine. Studio words, or any video ≤ 180 s
+  (`WA_STUDIO_MAX_S`), → "decide": after the transcript index, < 40 words/min → fashion, else talking head.
+  Non-Hebrew talking clips fall back to podcast. Sends the reel (rating keyboard, Hebrew QA caption), the
+  12-frame QA sheet (`sendPhoto`) and a stage summary; registers the reel in feedback as `studio-<mode>`.
+- `editor/engine/prepare.py` (new): separation → small masks → clean plate → studio plate, cached by
+  `prepare.json`, and resumable: if `subject.webm`/`boxes.json`/plate npys exist, separation is skipped.
+- `test_bot.py`: `Telegram.send_photo`, studio branch in `run_job` (before language detection for fashion,
+  after the index for talking/decide), short-video start message (no "3 reels" note), /help lists 3 modes.
+- `mock_telegram.py`: `MOCK_KIND=video` (sends a `video` with duration), saves sendPhoto as `photo{n}.png`.
+- **Bug fixed: OpenCV cannot read/write non-ASCII paths on Windows** (`cv2.imread` → None, `cv2.imwrite`
+  silently writes nothing). The project path contains "עורך טלגרם". `prepare.py` and `fx/studio.build_plates`
+  now use PIL. This also explains the missing `plate_raw.png` of the overnight run. Do not use cv2 file I/O.
+
+**Verified (mock Telegram on port 18431, `ANTHROPIC_API_KEY=` empty, cost $0)**
+- `data/meta_test/raw.mp4` (76 s, no caption) → route talking (50 wpm) → 31 s reel, QA passed,
+  −14.0 LUFS, peak −4.4 dBTP, 14 on-screen lines, 5 compositions, 8 fonts, 2 retakes removed, 4 SFX.
+  Bot sent: start/progress messages, sendVideo with caption + 1-5 keyboard, sendPhoto (sheet), summary.
+  Output: `data/bot_mock_studio/{video1.mp4, video1_phone.mp4, photo1.png, sent.jsonl}`.
+- Timings on the owner's laptop (CPU): language 82 s, index 253 s, separation 657 s on the first run
+  (≈ ×8.6 clip length; resumed run 41 s), edit + QA + render 19.1 min. Fresh end-to-end ≈ 36 min.
+  Peak memory 4.2 GB. Tests: `tests/test_studio_route.py` + `tests/test_engine_rules.py` 18 passed.
+- Mock recipe (Git Bash): `MOCK_KIND=video .venv/Scripts/python.exe -X utf8 -m editor.bot.mock_telegram 18431
+  <video> "<caption>" <outdir> &` then `TELEGRAM_API_BASE=http://127.0.0.1:18431 WA_TEST_BOT_TOKEN=dummy
+  ANTHROPIC_API_KEY= PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 -m editor.bot.test_bot`.
+
+**Next**
+- Render is the slowest stage (19 min for 31 s): profile Remotion concurrency / WebP sequence size.
+- The podcast path's analysis estimate ("כ-1 דקות") is far off on the laptop (253 s); recalibrate.
+- Fashion route through the bot not yet run end-to-end with a real clip (engine verified in session 5).
+- Deploying to the live bot (master / Contabo) needs the owner's approval.
+
 ## 2026-12-07 · session 5 (overnight autonomous run: asset masters, FX pack, studio engine + QA loop)
 
 Owner brief (overnight, until 10:00): build and test the editing engine and its assets. Iron rules: real

@@ -3,7 +3,13 @@
 Read in this order: `CLAUDE.md` → this file → `docs/v2/PROGRESS.md` → `docs/v2/PLAN.md` → `docs/v2/ART_DIRECTION.md`
 → `docs/v2/OPEN_SOURCE.md`. Answer the owner (Shlomo) in Hebrew. No keys or secrets in the repo, ever.
 
-## LATEST (2026-12-07, session 5, overnight autonomous run) - read PROGRESS.md "session 5"
+## LATEST (2026-12-07, session 6) - studio engine is wired into the test bot: read PROGRESS.md "session 6"
+- Short video (≤ 180 s) to the test bot → one studio reel (talking head, or fashion if < 40 wpm); "אופנה"
+  forces fashion, "פודקאסט" or a long file keeps the podcast pipeline. Routing: `editor/bot/studio_route.py`.
+- Never use `cv2.imread/imwrite` for files: they fail on the Hebrew project path. Use PIL.
+- Mock end-to-end recipe is in PROGRESS session 6 (port 18431; 8765 is taken on this machine).
+
+## Before that (2026-12-07, session 5, overnight autonomous run) - read PROGRESS.md "session 5"
 - Asset masters on the Desktop (`עריכת סרטונים/MUSIC_MASTER`, `FONTS_MASTER`) and on Drive (MUSIC_MASTER
   1I22uHnCCSSIG1-tSiXfDN53MrtYbMzCe, FONTS_MASTER 1CpMeEOPHAbHqtgVzYGYeTUAdK5VoHC5f). 4 large tracks not on Drive yet.
 - New studio engine `editor/engine/` (talking_head, fashion, mix, qa_studio, run) + FX pack `editor/fx/` +

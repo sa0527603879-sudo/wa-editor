@@ -85,13 +85,15 @@ def plate(raw_rgb: np.ndarray, preset: dict, size=(1080, 1920), seed: int = 7) -
 
 
 def build_plates(raw_png: str, out_dir: str, ids=None) -> dict:
-    raw = cv2.imread(raw_png)[..., ::-1]
+    # PIL, not cv2.imread/imwrite: OpenCV cannot open non-ASCII paths on Windows (returns None / writes nothing)
+    from PIL import Image
+    raw = np.array(Image.open(raw_png).convert("RGB"))
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     res = {}
     for k, p in presets().items():
         if ids and k not in ids:
             continue
         f = out / f"plate_{k}.png"
-        cv2.imwrite(str(f), plate(raw, p)[..., ::-1])
+        Image.fromarray(plate(raw, p)).save(f)
         res[k] = str(f)
     return res
