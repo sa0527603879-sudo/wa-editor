@@ -66,7 +66,11 @@ from local Mixkit abstract/bokeh/dancer/ink/city footage, speed ramp into the dr
 the drop, 2 real light-leak overlays, 4 SFX (share 0.36), 0 text, every cut on a beat; I -13.9, TP -1.6. First two
 renders failed with Remotion "No frame found at position" (stock file, then the ramp file). Fix: every shot and
 overlay is cut to the used piece and re-encoded at constant 30 fps, GOP 15, no B-frames (`fashion._normalize`,
-`speed_ramp.render -bf 0`). Visual note: the night-city shot is too dark on its own (stock choice, not engine).
+`speed_ramp.render -bf 0`). The third render still failed at random on a normalised shot, so fashion shots are now
+rendered like the subject: a bgra WebP sequence per shot through <Img> (`fashion._to_seq`). Visual review of out2
+found a near-black night-city shot; new dark-shot guard (`DARK_YHIGH` = 40 on the mean 90th-percentile luma; the
+city clip scores 30.6, the dancer-in-the-dark clip 49.6 and stays). out3 = final fashion demo: passed, I -13.8,
+TP -1.6, the dark clip rejected and listed in `timeline.rejected_dark`. Delivered out2 and out3.
 
 Windows notes: Remotion 4.0.547 OffthreadVideo fails on alpha VP9 ("No frame found at position") at random
 frames, so the subject is pre-cut into output order and rendered as a WebP sequence through <Img>. Pre-existing test
@@ -78,7 +82,7 @@ Open / next
   picker). Demo videos are also over the limit: they stay in `data/` and were sent in chat.
 - A reliable automatic halo metric (idea: compare edge colour with the clean plate after aligning to the reframed
   subject, or a small learned classifier on labelled crops from out_th2 vs out_th4).
-- Fashion: dark-shot guard (reject shots whose mean luma is below a floor) and a per-shot exposure match.
+- Fashion: per-shot exposure match between neighbouring shots.
 
 ## 2026-12-03 · session 4 (stage 2 "real in-reel editing", part 1)
 

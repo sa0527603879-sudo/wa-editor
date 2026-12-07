@@ -13,6 +13,7 @@ import json
 import random
 import shutil
 import subprocess
+import numpy as np
 from pathlib import Path
 
 from editor.engine import assets
@@ -30,6 +31,17 @@ def _probe(p: str) -> tuple[int, int, float]:
     s = j["streams"][0]
     return int(s["width"]), int(s["height"]), float(j["format"]["duration"])
 
+
+
+DARK_YHIGH = 40   # 90th-percentile luma (16-235) below this reads as an almost black frame on a phone
+
+
+def _yhigh(p: str) -> float:
+    """Mean 90th-percentile luma, one sample a second: low means the picture is mostly black (tiny lights only)."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-vf", "fps=1,scale=64:-2,signalstats,"
+                        "metadata=print:key=lavfi.signalstats.YHIGH:file=-", "-f", "null", "-"], capture_output=True, text=True)
+    vals = [float(x.split("=")[1]) for x in r.stdout.split() if x.startswith("lavfi.signalstats.YHIGH=")]
+    return float(np.mean(vals)) if vals else 255.0
 
 def _window(track: dict, bars: int) -> tuple[float, float, float | None]:
     bar = 4 * 60.0 / track["bpm"]
@@ -63,6 +75,19 @@ def _normalize(src: str, t0: float, d: float, dst: Path):
                     "-vf", f"fps={FPS},scale='min(1080,iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
                     "-pix_fmt", "yuv420p", "-g", "15", "-bf", "0", "-movflags", "+faststart", str(dst)], check=True)
 
+
+def _to_seq(mp4: Path) -> str:
+    """Frames of a shot as WebP images (rendered through <Img>): Remotion 4.0.547's video extractor on Windows fails
+    at random positions ("no frame found") even on CFR, GOP-15, B-frame-free files. bgra, never yuva420p (libwebp
+    conditional replenishment rewrites unchanged 16x16 blocks across a sequence)."""
+    d = mp4.with_name(mp4.stem + "_seq")
+    d.mkdir(exist_ok=True)
+    for f in d.glob("*.webp"):
+        f.unlink()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-c:v", "libwebp", "-pix_fmt", "bgra", "-quality", "90",
+                    "-compression_level", "2", "-start_number", "0", str(d / "%06d.webp")], check=True)
+    return f"shots/{d.name}"
+
 def build(sources: list[str], out_dir: str, music_folder: str = "01_Luxury_Fashion_Runway", track_id: str | None = None,
           bars: int = 8, preset_id: str = "paris_night", seed: int = 11, overlays: list[str] | None = None,
           english: str | None = None) -> dict:
@@ -87,6 +112,11 @@ def build(sources: list[str], out_dir: str, music_folder: str = "01_Luxury_Fashi
         cuts.append(round(drop, 4)); cuts.sort()
     edges = cuts + [total]
     # ---- shots ----
+    lum = {s: _yhigh(s) for s in sources}
+    bright = [s for s in sources if lum[s] >= DARK_YHIGH]
+    rejected_dark = [Path(s).name for s in sources if s not in bright] if len(bright) >= 4 else []
+    if rejected_dark:
+        sources = bright
     src_info = {s: _probe(s) for s in sources}
     order = list(sources); rng.shuffle(order)
     (out / "shots").mkdir(exist_ok=True)
@@ -114,7 +144,8 @@ def build(sources: list[str], out_dir: str, music_folder: str = "01_Luxury_Fashi
         z0, z1 = (1.0, 1.09) if push else (1.1, 1.02)
         dx = rng.choice([-0.012, 0.0, 0.012])
         keys = [{"t": a, "x": 0.5 - dx, "y": 0.5, "z": z0}, {"t": b, "x": 0.5 + dx, "y": 0.5, "z": z1}]
-        clips.append({"src": src_rel, "in": round(cin, 4), "out": round(cin + d, 4), "at": round(a, 4), "sw": sw, "sh": sh,
+        seq = _to_seq(out / src_rel)
+        clips.append({"src": src_rel, "seq": seq, "in": round(cin, 4), "out": round(cin + d, 4), "at": round(a, 4), "sw": sw, "sh": sh,
                       "ax": 0.5, "ay": 0.5, "keys": keys, "css": preset["subject"].get("css_visual") or None, "ramp": i == ramp_idx,
                       "source": Path(s).name})
     # ---- light, transitions ----
@@ -171,5 +202,5 @@ def build(sources: list[str], out_dir: str, music_folder: str = "01_Luxury_Fashi
           "audio": {"src": "mix.m4a"}, "ground": "#000",
           "grid": {"bpm": track["bpm"], "start": start, "beats": [round(b, 4) for b in beats], "cuts": cuts, "drop": drop},
           "sound": {"music": music, "sfx": sfx, "major_transitions": major, "sfx_share": round(len(sfx) / max(1, major), 2)},
-          "preset": preset_id, "mode": "fashion"}
+          "preset": preset_id, "mode": "fashion", "rejected_dark": rejected_dark}
     return tl
