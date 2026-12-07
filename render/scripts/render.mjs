@@ -16,7 +16,7 @@ const t0 = Date.now();
 const slim = slimPublic(path.resolve(pub), timeline);
 const serveUrl = await bundle({ entryPoint: path.resolve("src/Root.jsx"), publicDir: slim });
 const inputProps = { timeline };
-const composition = await selectComposition({ serveUrl, id: "Reel", inputProps, browserExecutable, chromiumOptions });
+const composition = await selectComposition({ serveUrl, id: timeline.kind === "studio" ? "Studio" : "Reel", inputProps, browserExecutable, chromiumOptions });
 const t1 = Date.now();
 await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: out, inputProps, browserExecutable, chromiumOptions, crf: 19,
   scale: Number(scaleArg || 1), ...(process.env.FRAMES ? { frameRange: process.env.FRAMES.split('-').map(Number) } : {}), concurrency, audioCodec: "aac" });

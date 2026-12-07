@@ -1,0 +1,31 @@
+{
+  "_doc": "FX_PACK colour presets. picture = whole-frame grade (Reel/Studio FastLook + @remotion/effects colorCorrection params). plate = how editor/fx/studio.py turns the person-free background into a studio set. subject = CSS filter on the separated subject layer + rim light baked by editor/fx/subject.py.",
+  "dark_edison_studio": {
+    "name_he": "סטודיו אדיסון כהה",
+    "picture": {"grade": {"exposure": 0.0, "contrast": 1.06, "saturation": 0.96, "temperature": 0.08, "tint": 0.0, "blacks": -0.02}, "vignette": 0.32, "grain": 0.05},
+    "plate": {"blur": 22, "darken": 0.16, "desat": 0.7, "tint": [255, 196, 140], "bulbs": {"count": 6, "rgb": [255, 170, 92], "size": [36, 90], "zone": [0.0, 0.0, 1.0, 0.42]}, "glow_from_lamps": 1.0, "vignette": 0.75},
+    "subject": {"css": "brightness(1.04) contrast(1.06) saturate(0.97)", "rim_rgb": [255, 186, 120], "rim_side": "left", "rim_gain": 0.55},
+    "accent": "#E8B26A"
+  },
+  "golden_sunset": {
+    "name_he": "שקיעה זהובה",
+    "picture": {"grade": {"exposure": 0.05, "contrast": 1.08, "saturation": 1.12, "temperature": 0.32, "tint": 0.04, "highlights": 0.06, "blacks": 0.01}, "vignette": 0.22, "grain": 0.04},
+    "plate": {"blur": 26, "darken": 0.42, "desat": 0.25, "tint": [255, 170, 96], "sun": {"xy": [0.85, 0.12], "rgb": [255, 176, 80], "r": 0.75}, "bulbs": {"count": 4, "rgb": [255, 200, 120], "size": [40, 110], "zone": [0.4, 0.0, 1.0, 0.35]}, "glow_from_lamps": 0.6, "vignette": 0.5},
+    "subject": {"css": "brightness(1.05) contrast(1.05) saturate(1.08) sepia(0.08)", "rim_rgb": [255, 170, 70], "rim_side": "right", "rim_gain": 0.7},
+    "accent": "#FFB25C"
+  },
+  "paris_night": {
+    "name_he": "לילה בפריז",
+    "picture": {"grade": {"exposure": -0.05, "contrast": 1.14, "saturation": 0.9, "temperature": -0.28, "tint": 0.12, "blacks": -0.04}, "vignette": 0.45, "grain": 0.06},
+    "plate": {"blur": 24, "darken": 0.14, "desat": 0.85, "tint": [90, 120, 220], "bulbs": {"count": 9, "rgb": [255, 120, 190], "rgb2": [120, 190, 255], "size": [26, 70], "zone": [0.0, 0.05, 1.0, 0.55]}, "glow_from_lamps": 0.4, "vignette": 0.8},
+    "subject": {"css": "brightness(1.02) contrast(1.1) saturate(0.92)", "rim_rgb": [140, 190, 255], "rim_side": "left", "rim_gain": 0.7},
+    "accent": "#FF7AC8"
+  },
+  "clean_editorial": {
+    "name_he": "עריכה נקייה",
+    "picture": {"grade": {"exposure": 0.1, "contrast": 1.02, "saturation": 0.9, "temperature": 0.03, "blacks": 0.03}, "vignette": 0.08, "grain": 0.02},
+    "plate": {"blur": 14, "darken": 0.95, "desat": 0.55, "tint": [245, 240, 232], "bulbs": null, "glow_from_lamps": 0.0, "vignette": 0.15},
+    "subject": {"css": "brightness(1.03) contrast(1.03) saturate(0.95)", "rim_rgb": [255, 255, 255], "rim_side": "top", "rim_gain": 0.12},
+    "accent": "#1F1F1F"
+  }
+}
