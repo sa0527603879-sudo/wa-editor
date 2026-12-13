@@ -2,6 +2,34 @@
 
 Newest first. Each entry: what changed, what was verified (and how), videos delivered, next steps, blockers.
 
+## 2026-12-13 · session 7 (publishing assistant: video + caption -> Instagram, YouTube, TikTok via Buffer)
+**Owner request:** turn the Telegram bot into a personal assistant that posts his videos to Instagram, YouTube and
+TikTok: he sends a video and the caption, the bot uploads everywhere. No paid services, no extra server.
+
+**Decision: Buffer, not three developer apps.** His free Buffer plan has exactly 3 channels and a free API key.
+Direct TikTok posting needs a TikTok audit; unaudited apps can only post SELF_ONLY from private accounts (TikTok
+content sharing guidelines), and the audit targets apps for a wide audience. Buffer is already approved.
+
+**What changed**
+- `editor/publish/buffer.py`: GraphQL client (api.buffer.com), one tus upload (uploads.buffer.com, max 100 MB in one
+  request), `createPost` per channel with `shareNow`, post status + external link. Per-network metadata: Instagram
+  reel + shouldShareToFeed, YouTube short/regularVideo + title + categoryId 22, TikTok none.
+- `editor/publish/flow.py`: bot flow. Video with caption -> preview (caption as written, YouTube title suggested by
+  Haiku or the caption's first line, one toggle per connected network) -> "🚀 לפרסם" -> upload, post, follow status
+  for up to 4 minutes, report a link per network. Video without caption -> the bot asks for it. Reply to the
+  preview with new text = new caption; "כותרת: ..." = new YouTube title. Log in `data/bot/jobs/<ts>/publish.json`.
+- `test_bot.py`: `u|<job>|...` buttons, caption/title text hook, video -> publish when `BUFFER_API_KEY` is set and
+  the caption has no edit word ("תערוך", "פודקאסט", "אופנה", "סטודיו", ...). Without the key nothing changes.
+- `tests/test_publish.py`: 8 tests, fake Buffer + fake Telegram, no network.
+
+**Verified:** 8/8 tests pass (run with a stub HTTP module; the cloud session had no project venv). Not yet run
+against the real Buffer API: no key and no connected channels on 2026-12-13.
+
+**To go live (needs the owner):** connect Instagram (professional account), YouTube and TikTok in Buffer; create the
+API key at publish.buffer.com/settings/api; add `BUFFER_API_KEY=` to the bot's env file on the server; deploy this
+branch and restart `wa-v2-test`. Open: Buffer's exact single-request upload headers and post status values are taken
+from the docs text, confirm on the first real post.
+
 ## 2026-12-07 · session 6 (studio engine wired into the Telegram test bot)
 **What changed**
 - `editor/bot/studio_route.py` (new): routing + studio run for the test bot. Podcast words or long/audio-only
