@@ -336,6 +336,9 @@ def handle_feedback(tg: Telegram, u: dict, awaiting: dict) -> bool:
         if cq.get("from", {}).get("id") != OWNER:
             return True
         parts = (cq.get("data") or "").split("|"); chat = cq["message"]["chat"]["id"]
+        if len(parts) == 3 and parts[0] == "u":   # publishing assistant buttons (editor.publish.flow)
+            from editor.publish import flow
+            flow.on_callback(tg, cq, parts[1], parts[2]); return True
         if len(parts) == 3 and parts[0] == "p":   # plan approval buttons
             job, what = parts[1], parts[2]
             if job not in APPROVALS:
@@ -369,6 +372,9 @@ def handle_feedback(tg: Telegram, u: dict, awaiting: dict) -> bool:
     chat = msg.get("chat", {}).get("id"); text = (msg.get("text") or "").strip()
     if msg.get("from", {}).get("id") != OWNER or not text or text.startswith("/") or msg.get("audio") or msg.get("video") or msg.get("voice") or msg.get("document"):
         return False
+    from editor.publish import flow
+    if flow.on_text(tg, msg):   # caption for a waiting video, a new caption, or "כותרת: ..."
+        return True
     reply_to = (msg.get("reply_to_message") or {}).get("message_id")
     key = fb.key_for_message(reply_to) if reply_to else None
     if key:  # a text reply to a reel: optional leading rating, the rest is a comment
@@ -423,6 +429,11 @@ def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
         return  # owner only, silently
     text = msg.get("text") or msg.get("caption") or ""
     if text.strip() in ("/start", "/help"):
+        from editor.publish import flow
+        if flow.enabled():
+            tg.send(chat, "שלח סרטון עם הכיתוב שלו, ואני אכין פרסום לאינסטגרם, יוטיוב וטיקטוק. "
+                          "תקבל תצוגה מקדימה עם כפתורים, ושום דבר לא עולה לפני שתלחץ 'לפרסם'.\n"
+                          "רוצה עריכה במקום פרסום? כתוב 'תערוך' בכיתוב של הסרטון.")
         tg.send(chat, "בוט בדיקות של המנוע החדש.\n"
                       "• קליפ קצר (עד 3 דקות) של מישהו שמדבר למצלמה: אערוך אותו כריל אחד בסטודיו - טקסט שזז סביבך, מוזיקה, אפקטים ובדיקת איכות.\n"
                       "• קליפ ויזואלי בלי דיבור (או כתוב 'אופנה'): חיתוכים על הביט, בלי טקסט.\n"
@@ -448,6 +459,9 @@ def handle_update(tg: Telegram, u: dict, jobs, pending: dict, awaiting: dict):
         name = media.get("file_name") or ("audio.ogg" if msg.get("voice") else "input.bin")
         src = job_dir / ("source" + (Path(name).suffix or ".bin"))
         t = time.time(); tg.download(media["file_id"], src)
+        from editor.publish import flow
+        if flow.enabled() and flow.is_video_message(msg) and not flow.wants_edit(text):   # publishing assistant
+            threading.Thread(target=flow.start, args=(tg, chat, job_dir, src, text), daemon=True).start(); return
         req = understand(text) if text.strip() else (pending.pop(chat, None) or understand(""))
     elif url:
         src = job_dir / "source.bin"; t = time.time()
